@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+230,date=2010-06-18|tagClass=Architect,1319,2,659.500000,1317
+287,date=2010-06-19|tagClass=ComicsCreator,1311,2,655.500000,1309
+205,date=2010-06-22|tagClass=Governor,1302,2,651.000000,1300
+141,date=2010-06-22|tagClass=Thing,1276,2,638.000000,1274
+358,date=2010-06-18|tagClass=FictionalCharacter,1260,2,630.000000,1258

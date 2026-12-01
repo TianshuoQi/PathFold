@@ -1,0 +1,26 @@
+{
+  "TCR6": {
+    "sha256": "551e3efe5f366a77d6a1e44ffc8e29221838b7f50b598f52fa8983d2d266cc64",
+    "path": "experiments/exp-3/sources/neug/cases-finbench-tcr-6-p01-sql.cypher"
+  },
+  "TCR7": {
+    "sha256": "7f4a489d86d7371ebf91f201b2f08e5c5618b28c25333ab6188ea1e2461726b1",
+    "path": "experiments/exp-3/sources/neug/cases-finbench-tcr-7-p01-sql.cypher"
+  },
+  "TCR9": {
+    "sha256": "7f027ce1661423068657d24fca724e7a6a4b3be85293ea75948ff45e40950931",
+    "path": "experiments/exp-3/sources/neug/cases-finbench-tcr-9-p01-sql.cypher"
+  },
+  "TCR10": {
+    "sha256": "a0bf807d4ee00269eabeeaf903b46df5e6af2b878936c714fff1dfe7361f6bcd",
+    "path": "experiments/exp-3/sources/neug/cases-finbench-tcr-10-p01-sql.cypher"
+  },
+  "TCR11": {
+    "sha256": "3ed06bdaa30930a22f6a2fb783bdb2da244b70d32f309ee9ac4089bc268f9377",
+    "path": "experiments/exp-3/sources/neug/cases-finbench-tcr-11-p01-sql.cypher"
+  },
+  "TCR13": {
+    "sha256": "a6caf58671249b024b06bba442519ca57b7823844a86e7d708656018a9a03044",
+    "path": "experiments/exp-3/sources/neug/cases-finbench-tcr-13-p01-sql.cypher"
+  }
+}

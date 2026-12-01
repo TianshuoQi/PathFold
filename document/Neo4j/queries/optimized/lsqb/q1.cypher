@@ -1,0 +1,1 @@
+MATCH (cico_n1:City)-[cico_r5:IS_PART_OF]->(cico_n2:Country), (cico_n3:Person)-[cico_r6:IS_LOCATED_IN]->(cico_n1), (cico_n4:Forum)-[cico_r7:HAS_MEMBER]->(cico_n3) WHERE (cico_n4.lsqb_q1_path_count > 0) RETURN sum(cico_n4.lsqb_q1_path_count) AS `count`;

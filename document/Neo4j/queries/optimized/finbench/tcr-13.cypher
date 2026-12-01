@@ -1,0 +1,1 @@
+MATCH (person:Person)-[edge1:own]->(pAcc:Account), (pAcc)-[FINBENCH_TCR13_TRANSFER_AGG:FINBENCH_TCR13_TRANSFER_AGG]->(compAcc:Account) WHERE (person.id = $id) RETURN compAcc.id AS compAccountId, (round((sum(FINBENCH_TCR13_TRANSFER_AGG.transferAmount) * 1000.000000), 0) / 1000.000000) AS sumEdge2Amount ORDER BY sumEdge2Amount DESC, compAccountId;

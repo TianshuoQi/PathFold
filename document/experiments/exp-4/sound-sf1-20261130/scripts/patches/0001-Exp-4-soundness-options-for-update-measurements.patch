@@ -1,0 +1,247 @@
+From b3f6a39d4ba1138006dc39d9c4bb18c60bb0fe51 Mon Sep 17 00:00:00 2001
+From: TianshuoQi <TianshuoQi@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 14:07:33 +0800
+Subject: [PATCH 1/5] Exp-4 soundness options for update measurements
+
+Opt-in through environment variables; unset keeps the previous behaviour.
+- NEUG_INC_THREADS: engine thread count of the verify/bench drivers.
+- NEUG_FILL_MAINTENANCE_MAX_THREADS: cap the ROOT_POST climb and sorted-run
+  pools, which otherwise size themselves to the machine.
+- NEUG_INC_FILL_REPEATS: build the index N times (drop + FILL) and use the
+  mean of the timed FILL statements; the last build is maintained.
+- NEUG_INC_SEED_BY_NAME: seed each update group by its name.
+- NEUG_INC_FINAL_REBUILD_CHECK: after all rounds, compare the maintained
+  index with a fresh build on the restored graph.
+---
+ src/transaction/fill_index_maintenance.cc | 18 ++++-
+ tests/inc/framework/test_driver.cpp       | 97 ++++++++++++++++++++---
+ 2 files changed, 100 insertions(+), 15 deletions(-)
+
+diff --git a/src/transaction/fill_index_maintenance.cc b/src/transaction/fill_index_maintenance.cc
+index 478e7c03..ba501db2 100644
+--- a/src/transaction/fill_index_maintenance.cc
++++ b/src/transaction/fill_index_maintenance.cc
+@@ -54,6 +54,18 @@
+ 
+ namespace neug {
+ 
++// Exp-4 single-thread measurement: the ROOT_POST climb and sorted-run pools size
++// themselves to the machine; NEUG_FILL_MAINTENANCE_MAX_THREADS caps them like the
++// configured engine thread count caps every other maintenance path.
++static size_t MaintenanceHardwareThreads() {
++  size_t threads = std::thread::hardware_concurrency();
++  if (const char* value = std::getenv("NEUG_FILL_MAINTENANCE_MAX_THREADS")) {
++    const long cap = std::atol(value);
++    if (cap > 0) threads = threads == 0 ? static_cast<size_t>(cap) : std::min(threads, static_cast<size_t>(cap));
++  }
++  return threads;
++}
++
+ using catalog::FillEntryType;
+ using catalog::FillIndexAuxInfo;
+ using catalog::IndexColumnType;
+@@ -1132,7 +1144,7 @@ void detail::VertexPushdownStrategy::ApplyBatchInsertAtHopParallel(
+ 
+   const size_t num_runs = runs.size();
+   auto num_threads = std::min<size_t>(
+-      std::thread::hardware_concurrency(),
++      MaintenanceHardwareThreads(),
+       (num_runs + kBatchMinEdgesPerThread - 1) / kBatchMinEdgesPerThread);
+   if (num_threads < 1)
+     num_threads = 1;
+@@ -2979,7 +2991,7 @@ void detail::VariadicRelStrategy::ApplyBatchInsertParallel(
+   // (SetRoot idempotence).
+   const size_t num_edges = depthEdges.size();
+   auto num_threads = std::min<size_t>(
+-      std::thread::hardware_concurrency(),
++      MaintenanceHardwareThreads(),
+       (num_edges + kBatchMinEdgesPerThread - 1) / kBatchMinEdgesPerThread);
+   if (num_threads < 1)
+     num_threads = 1;
+@@ -3129,7 +3141,7 @@ void detail::VariadicRelStrategy::ApplyBatchDeleteParallel(
+ 
+   const size_t num_edges = depthEdges.size();
+   auto num_threads = std::min<size_t>(
+-      std::thread::hardware_concurrency(),
++      MaintenanceHardwareThreads(),
+       (num_edges + kBatchMinEdgesPerThread - 1) / kBatchMinEdgesPerThread);
+   if (num_threads < 1)
+     num_threads = 1;
+diff --git a/tests/inc/framework/test_driver.cpp b/tests/inc/framework/test_driver.cpp
+index 707d20d7..01ae5212 100644
+--- a/tests/inc/framework/test_driver.cpp
++++ b/tests/inc/framework/test_driver.cpp
+@@ -25,6 +25,33 @@
+ namespace inc_test {
+ namespace {
+ 
++// Exp-4 soundness options (unset = previous behaviour).
++int incThreads(int fallback) {
++  if (const char* value = std::getenv("NEUG_INC_THREADS")) {
++    const int threads = std::atoi(value);
++    if (threads > 0) return threads;
++  }
++  return fallback;
++}
++
++// NEUG_INC_SEED_BY_NAME=1: seed each update group by its name (FNV-1a), so the
++// same edge table draws the same sample whatever its position in the spec.
++uint32_t sampleSeed(const EdgeGroup& group, size_t group_index) {
++  if (std::getenv("NEUG_INC_SEED_BY_NAME") == nullptr)
++    return 42U + static_cast<uint32_t>(group_index * 104729);
++  uint32_t hash = 2166136261U;
++  for (unsigned char c : group.name) { hash ^= c; hash *= 16777619U; }
++  return 42U + (hash & 0x7fffffffU);
++}
++
++int fillRepeats() {
++  if (const char* value = std::getenv("NEUG_INC_FILL_REPEATS")) {
++    const int repeats = std::atoi(value);
++    if (repeats > 0) return repeats;
++  }
++  return 1;
++}
++
+ struct Stats {
+   std::vector<double> values;
+ 
+@@ -324,7 +351,7 @@ int runCorrectness(const std::string& index_name, int argc, char* argv[]) {
+   std::cout << "Using working copy: " << source
+             << std::endl;
+   neug::NeugDB db;
+-  db.Open(source.string(), 4, neug::DBMode::READ_WRITE, "gopt", false, true,
++  db.Open(source.string(), incThreads(4), neug::DBMode::READ_WRITE, "gopt", false, true,
+           false, false);
+   auto connection = db.Connect();
+   DirectMutator mutator(db);
+@@ -355,7 +382,7 @@ int runCorrectness(const std::string& index_name, int argc, char* argv[]) {
+ 
+     bool sample_ok = false;
+     auto sample = sampleEdges(db, *connection, group, percentage,
+-                              42U + static_cast<uint32_t>(group_index * 104729),
++                              sampleSeed(spec->edge_groups[group_index], group_index),
+                               sample_ok);
+     ok = sample_ok && sampleSize(sample) > 0 && ok;
+     if (sampleSize(sample) == 0)
+@@ -481,7 +508,10 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+   const auto groups = selectedEdgeGroups(*spec);
+   if (groups.empty()) return 2;
+   neug::NeugDB db;
+-  if (!db.Open(source.string(), 24, neug::DBMode::READ_WRITE, "gopt", false, true, false, false)) return 1;
++  if (!db.Open(source.string(), incThreads(24), neug::DBMode::READ_WRITE, "gopt", false, true, false, false)) return 1;
++  std::cout << "BENCHMARK_THREADS engine=" << incThreads(24) << " maintenance_cap="
++            << (std::getenv("NEUG_FILL_MAINTENANCE_MAX_THREADS") ? std::getenv("NEUG_FILL_MAINTENANCE_MAX_THREADS") : "none")
++            << " fill_repeats=" << fillRepeats() << std::endl;
+   std::cout << "BENCHMARK_DB_OPEN index=" << index_name << " percentages=" << percentage_argument
+             << " opens=1" << std::endl;
+   auto connection = db.Connect();
+@@ -498,12 +528,12 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+       auto& master = masters[group_index];
+       bool ok = false;
+       master.rows = sampleEdges(db, *connection, spec->edge_groups[group_index], maximum,
+-          42U + static_cast<uint32_t>(group_index * 104729), ok, &master.populations);
++          sampleSeed(spec->edge_groups[group_index], group_index), ok, &master.populations);
+       master.fingerprint = baseEdgeFingerprint(db, spec->edge_groups[group_index]);
+       all_ok = ok && sampleSize(master.rows) > 0 && all_ok;
+       std::cout << "SAMPLE_MASTER group=" << spec->edge_groups[group_index].name
+                 << " maximum_percentage=" << maximum << " events=" << sampleSize(master.rows)
+-                << " seed=" << 42U + static_cast<uint32_t>(group_index * 104729) << std::endl;
++                << " seed=" << sampleSeed(spec->edge_groups[group_index], group_index) << std::endl;
+     }
+   }
+   for (const auto percentage : percentages) {
+@@ -538,10 +568,32 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+                 << " scope=query_session_before_updates targets=" << targets.size() << std::endl;
+       std::vector<double> seconds;
+       std::vector<double> writeback_seconds;
+-      bool ready = cleanupIndex(db, *connection, spec);
+-      if (ready)
+-        ready = setupIndexForBenchmark(*connection, *spec, targets, seconds,
+-                                      profile_writeback ? &writeback_seconds : nullptr);
++      // Build the index fill_repeats times (drop + FILL each time) and use the mean
++      // of the timed FILL statements; the last build is the one that is maintained.
++      const int fill_repeats = fillRepeats();
++      bool ready = true;
++      seconds.assign(targets.size(), 0.0);
++      writeback_seconds.assign(targets.size(), 0.0);
++      for (int run = 1; run <= fill_repeats && ready; ++run) {
++        std::vector<double> run_seconds, run_writeback;
++        ready = cleanupIndex(db, *connection, spec);
++        if (ready)
++          ready = setupIndexForBenchmark(*connection, *spec, targets, run_seconds,
++                                        profile_writeback ? &run_writeback : nullptr);
++        for (size_t i = 0; ready && i < targets.size(); ++i) {
++          seconds[i] += run_seconds[i] / fill_repeats;
++          std::cout << "SESSION_FILL_RUN target=" << targets[i] << " run=" << run
++                    << " seconds=" << run_seconds[i];
++          if (profile_writeback) {
++            writeback_seconds[i] += run_writeback[i] / fill_repeats;
++            const auto exclusive = run_seconds[i] - run_writeback[i];
++            std::cout << " writeback_seconds=" << run_writeback[i]
++                      << " compute_seconds=" << exclusive;
++            ready = run_writeback[i] >= 0 && exclusive > 0 && ready;
++          }
++          std::cout << std::endl;
++        }
++      }
+       if (ready) {
+         mutator.refresh();
+         for (const auto group_index : groups)
+@@ -551,7 +603,7 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+         for (size_t i = 0; i < targets.size(); ++i) {
+           session_fill_baselines.emplace(targets[i], seconds[i]);
+           std::cout << "SESSION_FILL_BASELINE target=" << targets[i]
+-                    << " samples=1 seconds=" << seconds[i];
++                    << " samples=" << fillRepeats() << " seconds=" << seconds[i];
+           if (profile_writeback) {
+             const auto exclusive = seconds[i] - writeback_seconds[i];
+             const bool covered = writeback_seconds[i] >= 0 && exclusive > 0;
+@@ -607,7 +659,7 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+         }
+       } else {
+         individual = sampleEdges(db, *connection, group, percentage,
+-            42U + static_cast<uint32_t>(group_index * 104729), sample_ok);
++            sampleSeed(spec->edge_groups[group_index], group_index), sample_ok);
+         selected = &individual;
+       }
+       const auto& sample = *selected;
+@@ -656,7 +708,7 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+       for (size_t target = 0; target < target_count; ++target) {
+         hot_fill_execution_stats[target].add(fill_execution_seconds[target]);
+         std::cout << "FILL_BASELINE target=" << group.fill_targets[target]
+-                  << " samples=1 seconds=" << fill_execution_seconds[target]
++                  << " samples=" << (session_mode ? fillRepeats() : 1) << " seconds=" << fill_execution_seconds[target]
+                   << " scope=" << (session_mode ? "query_session" : "mutation_group")
+                   << " reused=" << session_mode
+                   << std::endl;
+@@ -779,6 +831,27 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+               << " ok=" << point_ok << " base_restoration_checked=" << session_mode << std::endl;
+     all_ok = point_ok && all_ok;
+   }
++  if (session_mode && all_ok && std::getenv("NEUG_INC_FINAL_REBUILD_CHECK") != nullptr) {
++    // Timed configuration check: the index maintained through every round must
++    // equal a fresh build on the restored graph (outside all timing).
++    std::vector<std::string> targets;
++    for (const auto group_index : groups)
++      for (const auto& target : spec->edge_groups[group_index].fill_targets)
++        if (std::find(targets.begin(), targets.end(), target) == targets.end())
++          targets.push_back(target);
++    bool snap_ok = true;
++    const auto maintained = snapshot(*connection, *spec, snap_ok);
++    std::vector<double> ignored;
++    bool rebuilt_ok = snap_ok && cleanupIndex(db, *connection, spec) &&
++                      setupIndexForBenchmark(*connection, *spec, targets, ignored);
++    std::vector<std::string> rebuilt;
++    if (rebuilt_ok) rebuilt = snapshot(*connection, *spec, snap_ok);
++    const bool equal = rebuilt_ok && snap_ok &&
++                       compareIndexSnapshots(*spec, maintained, rebuilt, "session-final-rebuild");
++    std::cout << "SESSION_FINAL_REBUILD index=" << index_name << " rows=" << maintained.size()
++              << " equal=" << equal << std::endl;
++    all_ok = equal && all_ok;
++  }
+   if (session_mode) {
+     std::cout << "BENCHMARK_UPDATES_END index=" << index_name << " ok=" << all_ok << std::endl;
+     all_ok = cleanupIndex(db, *connection, spec) && all_ok;
+-- 
+2.34.1
+

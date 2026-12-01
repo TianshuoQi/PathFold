@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+3,date=2010-06-11|tagClass=Saint,1247,3,415.666667,1244
+16,date=2010-06-11|tagClass=Thing,1237,3,412.333333,1234
+17,date=2010-06-11|tagClass=SoccerPlayer,1229,3,409.666667,1226
+14,date=2010-06-11|tagClass=Artist,1221,3,407.000000,1218
+19,date=2010-06-11|tagClass=BaseballPlayer,1220,3,406.666667,1217

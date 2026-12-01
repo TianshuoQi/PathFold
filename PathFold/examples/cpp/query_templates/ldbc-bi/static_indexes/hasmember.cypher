@@ -1,0 +1,1 @@
+FILL BI4_MESSAGE_COUNT() FROM (MATCH (forum:FORUM)-[:CONTAINEROF]->(post:POST)<-[:REPLYOF*0..]-(message:COMMENT:POST)-[:HASCREATOR]->(person:PERSON) RETURN forum.id, person.id, count(DISTINCT message));

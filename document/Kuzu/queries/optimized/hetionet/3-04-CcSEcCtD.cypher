@@ -1,0 +1,1 @@
+MATCH (c2:Compound)-[cico_r1:TREATS_CtD]-(d:Disease), (se:SideEffect)-[cico_r2:CAUSES_CcSE]-(c2) WHERE (se.het_causes_ccse_from_compound_count > 0) RETURN COALESCE(CAST(sum(se.het_causes_ccse_from_compound_count) AS INT64), 0) AS `count`;

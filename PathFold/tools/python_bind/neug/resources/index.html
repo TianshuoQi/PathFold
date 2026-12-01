@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neug Query - GraphScope Query Interface</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      function loadScript(url, isModule = false) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          script.type = isModule ? 'module' : 'text/javascript';
+          script.src = url;
+          script.crossOrigin = 'anonymous';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+      
+      function loadCSS(url) {
+        return new Promise(function (resolve, reject) {
+          var link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = url;
+          link.onload = resolve;
+          link.onerror = reject;
+          document.head.appendChild(link);
+        });
+      }
+      
+      // Load project dependencies (as ES modules)
+      loadScript('https://cdn.jsdelivr.net/npm/@graphscope/neug-query@latest/dist/assets/react-vendor.js', true)
+        .then(function () {
+          // Load routing dependencies
+          return loadScript('https://cdn.jsdelivr.net/npm/@graphscope/neug-query@latest/dist/assets/router.js', true);
+        })
+        .then(function () {
+          // Load Ant Design dependencies
+          return loadScript('https://cdn.jsdelivr.net/npm/@graphscope/neug-query@latest/dist/assets/antd.js', true);
+        })
+        .then(function () {
+          // Finally load the main application file and styles
+          return Promise.all([
+            loadScript('https://cdn.jsdelivr.net/npm/@graphscope/neug-query@latest/dist/assets/index.js', true),
+            loadCSS('https://cdn.jsdelivr.net/npm/@graphscope/neug-query@latest/dist/assets/index.css'),
+          ]);
+        })
+        .then(function () {
+          // All resources loaded; the application should initialize itself
+          console.log('Neug Query: all resources loaded');
+        })
+        .catch(function (error) {
+          console.error('Error while loading scripts:', error);
+          document.getElementById('root').innerHTML = 
+            '<div style="padding: 20px; text-align: center; color: #ff4d4f;">' +
+            '<h2>Loading failed</h2>' +
+            '<p>Could not load the Neug Query components; check the network connection.</p>' +
+            '</div>';
+        });
+    </script>
+  </body>
+</html>

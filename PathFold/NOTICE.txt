@@ -1,0 +1,162 @@
+PathFold
+Copyright 2026 The PathFold Authors.
+
+PathFold is a modified version of NeuG (https://github.com/alibaba/neug),
+Copyright 2020 Alibaba Group Holding Limited, distributed under the Apache
+License, Version 2.0. The PathFold authors added the path fold index
+components (index definition and construction, query rewriting,
+incremental maintenance and index selection, with their tests and tools)
+and modified other NeuG source files to integrate them. Files written by
+the PathFold authors carry the PathFold copyright notice; the remaining
+files keep their original notices.
+
+The standalone rewriter in CICO/ embeds the Cypher compiler of this
+modified NeuG (CICO/compiler/, Apache License 2.0).
+
+The NOTICE of NeuG follows.
+
+--------------------------------------------------------------------------------
+GraphScope
+Copyright 2020 Alibaba Group Holding Limited.
+
+--------------------------------------------------------------------------------
+Package Title: allure-pytest (2.14.1)
+--------------------------------------------------------------------------------
+
+which is available under license(s): Apache-2.0
+
+--------------------------------------------------------------------------------
+Package Title: black (23.3.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (c) 2018 Łukasz Langa
+
+--------------------------------------------------------------------------------
+Package Title: cibuildwheel (2.0.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): BSD-2-Clause
+Copyright (c) 2017-2019, Joe Rickerby and contributors. All rights reserved.
+
+--------------------------------------------------------------------------------
+Package Title: click (8.0.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): BSD-3-Clause
+Copyright 2014 Pallets
+
+--------------------------------------------------------------------------------
+Package Title: flake8 (6.0.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (C) 2011-2013 Tarek Ziade <tarek@ziade.org>
+Copyright (C) 2012-2016 Ian Cordasco <graffatcolmingov@gmail.com>
+
+--------------------------------------------------------------------------------
+Package Title: importlib-metadata (5.0.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): Apache-2.0
+
+--------------------------------------------------------------------------------
+Package Title: importlib-resources (6.5.2)
+--------------------------------------------------------------------------------
+
+which is available under license(s): Apache-2.0
+
+--------------------------------------------------------------------------------
+Package Title: isort (5.10.1)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (c) 2013 Timothy Edmund Crosley
+
+--------------------------------------------------------------------------------
+Package Title: neo4j (4.4.19)
+--------------------------------------------------------------------------------
+
+which is available under license(s): No licenses found
+
+--------------------------------------------------------------------------------
+Package Title: packaging (24.2)
+--------------------------------------------------------------------------------
+
+which is available under license(s): BSD-3-Clause, Apache-2.0, BSD-2-Clause
+Copyright (c) Donald Stufft and individual contributors.
+
+--------------------------------------------------------------------------------
+Package Title: protobuf (4.25.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): BSD-3-Clause
+Copyright (c) 2008 Google Inc. All rights reserved.
+
+--------------------------------------------------------------------------------
+Package Title: pybind11 (2.9.2)
+--------------------------------------------------------------------------------
+
+which is available under license(s): BSD-3-Clause
+Copyright (c) 2016 Wenzel Jakob <wenzel.jakob@epfl.ch>, All rights reserved.
+
+--------------------------------------------------------------------------------
+Package Title: pytest (8.3.5)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (c) 2004 Holger Krekel and others
+
+--------------------------------------------------------------------------------
+Package Title: pytest-asyncio (1.0.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): Apache-2.0
+
+--------------------------------------------------------------------------------
+Package Title: pytest-benchmark (5.1.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): BSD-2-Clause
+Copyright (c) 2014-2023, Ionel Cristian Mărieș. All rights reserved.
+
+--------------------------------------------------------------------------------
+Package Title: pytest-html (4.1.1)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MPL-2.0
+
+--------------------------------------------------------------------------------
+Package Title: PyYAML (6.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (c) 2017-2021 Ingy döt Net
+Copyright (c) 2006-2016 Kirill Simonov
+
+--------------------------------------------------------------------------------
+Package Title: PyYAML (6.0.2)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (c) 2017-2021 Ingy döt Net
+Copyright (c) 2006-2016 Kirill Simonov
+
+--------------------------------------------------------------------------------
+Package Title: requests (2.32.5)
+--------------------------------------------------------------------------------
+
+which is available under license(s): Apache-2.0
+
+--------------------------------------------------------------------------------
+Package Title: setuptools (80.9.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+
+--------------------------------------------------------------------------------
+Package Title: tabulate (0.9.0)
+--------------------------------------------------------------------------------
+
+which is available under license(s): MIT
+Copyright (c) 2011-2020 Sergey Astanin

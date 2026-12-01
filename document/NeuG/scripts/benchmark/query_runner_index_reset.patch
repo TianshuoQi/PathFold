@@ -1,0 +1,36 @@
+--- a/examples/cpp/query_runner.cc
++++ b/examples/cpp/query_runner.cc
+@@ -1177,6 +1177,33 @@
+   size_t statement_index = 0;
+   for (const auto& statement : statements) {
+     ++statement_index;
++    // Benchmark preparation is outside the statement timer. FILL catalogs
++    // survive DROP COLUMN in some engines, so parameter rebuilds explicitly
++    // remove the previous catalog entries before replacing their columns.
++    constexpr std::string_view resetMarker = "reset_fill_prefix:";
++    const auto marker = statement.find(resetMarker);
++    if (marker != std::string::npos) {
++      const auto begin = statement.find_first_not_of(" \t", marker + resetMarker.size());
++      const auto end = statement.find_first_of(" \t\r\n*", begin);
++      const auto prefix = statement.substr(begin, end - begin);
++      if (prefix.empty()) throw std::runtime_error("Empty FILL reset prefix");
++      const auto resetStarted = std::chrono::steady_clock::now();
++      auto indexes = conn->Query("CALL show_indexes() RETURN *;", "read");
++      if (!indexes) throw std::runtime_error(indexes.error().ToString());
++      const auto& response = indexes->response();
++      size_t removed = 0;
++      for (size_t row = 0; row < indexes->length(); ++row) {
++        const auto& name = response.arrays(1).string_array().values(row);
++        if (name.rfind(prefix, 0) != 0) continue;
++        const auto& table = response.arrays(0).string_array().values(row);
++        auto dropped = conn->Query("CALL drop_index('" + table + "', '" + name + "') RETURN *;", "schema");
++        if (!dropped) throw std::runtime_error(dropped.error().ToString());
++        ++removed;
++      }
++      LOG(INFO) << "FILL catalog reset prefix=" << prefix << " removed=" << removed
++                << " elapsed_ms=" << std::chrono::duration<double, std::milli>(
++                       std::chrono::steady_clock::now() - resetStarted).count();
++    }
+     if (statement_timings != nullptr) {
+       LogStatementStart(statement, statement_index, statements.size());
+     }

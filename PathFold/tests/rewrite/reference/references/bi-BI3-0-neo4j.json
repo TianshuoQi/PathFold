@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI3",
+  "parameters": {
+    "tagClass": "Congressman",
+    "country": "India"
+  },
+  "rows": [],
+  "seconds": 0.27436679881066084
+}

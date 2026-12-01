@@ -1,0 +1,1 @@
+MATCH (message:Message) USING SCAN message:Message WHERE EXISTS { (message)-[:q5_index]->() } WITH message, [(message)-[cico_r1:HAS_TAG]->(tag1:Tag) | tag1] AS cico_l WHERE size(cico_l) > 0 MATCH (message)-[q5_index:q5_index]->(tag2:Tag) RETURN sum((q5_index.q5_count) * size([tag1 IN cico_l WHERE tag1 <> tag2])) AS `count`

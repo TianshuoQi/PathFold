@@ -1,0 +1,36 @@
+{
+  "build": "/path/to/neug/build",
+  "data_root": "/path/to/work",
+  "build_parallelism": 4,
+  "min_available_memory_gib": 96,
+  "abort_below_available_memory_gib": 12,
+  "timeout_seconds": 21600,
+  "cmake_args": [],
+  "databases": {
+    "bi": {
+      "benchmark": "/path/to/work/databases/sf10/bi/baseline",
+      "validation": "/path/to/work/databases/sf1/bi/baseline",
+      "validation_scale": "SF1"
+    },
+    "ic": {
+      "benchmark": "/path/to/work/databases/sf10/ic/baseline",
+      "validation": "/path/to/work/databases/sf1/ic/baseline",
+      "validation_scale": "SF1"
+    },
+    "lsqb": {
+      "benchmark": "/path/to/work/databases/sf10/lsqb/baseline",
+      "validation": "/path/to/work/databases/sf10/lsqb/baseline",
+      "validation_scale": "SF10"
+    },
+    "finbench": {
+      "benchmark": "/path/to/work/databases/sf10/finbench/baseline",
+      "validation": "/path/to/work/databases/sf1/finbench/baseline",
+      "validation_scale": "SF1"
+    },
+    "hetionet": {
+      "benchmark": "/path/to/work/databases/hetionet/baseline",
+      "validation": "/path/to/work/databases/hetionet/baseline",
+      "validation_scale": "full"
+    }
+  }
+}

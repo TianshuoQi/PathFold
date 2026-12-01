@@ -1,0 +1,26 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI3",
+  "parameters": {
+    "tagClass": "NascarDriver",
+    "country": "India"
+  },
+  "rows": [
+    [
+      1099511637080,
+      "Group for Ira_Gershwin in Haldia",
+      "2011-05-17T07:01:49.393000",
+      9241,
+      2
+    ],
+    [
+      549755856762,
+      "Wall of Shweta Singh",
+      "2010-09-15T01:07:06.207000",
+      8796093028667,
+      1
+    ]
+  ],
+  "seconds": 0.016643065959215164
+}

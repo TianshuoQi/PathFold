@@ -1,0 +1,319 @@
+{
+ "workload": "bi",
+ "views": {
+  "VR": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VR MATCH (message:Message)-[:REPLY_OF*0..]->(root:Post) RETURN root,message",
+   "spec": {
+    "label": "Message",
+    "columns": "root,message",
+    "partition_query": "UNWIND $ids AS nid MATCH (message:Message) WHERE id(message)=nid MATCH (message)-[:REPLY_OF*0..]->(root:Post) RETURN DISTINCT id(root) AS root,id(message) AS message",
+    "batch_size": 10000,
+    "audit_query": "MATCH (root:Post)<-[:REPLY_OF*0..]-(message:Message) RETURN DISTINCT id(root) AS root,id(message) AS message"
+   }
+  },
+  "VPERSON_COUNTRY": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VPERSON_COUNTRY MATCH (person:Person)-[:IS_LOCATED_IN]->(city:City)-[:IS_PART_OF]->(country:Country) WITH DISTINCT person,country RETURN person,country",
+   "spec": {
+    "label": "Person",
+    "columns": "person,country",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid MATCH (person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) WITH DISTINCT person,country RETURN id(person) AS person,id(country) AS country",
+    "audit_query": "MATCH (person:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) WITH DISTINCT person,country RETURN id(person) AS person,id(country) AS country"
+   }
+  },
+  "VM": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VM MATCH (forum:Forum)-[:CONTAINER_OF]->(root:Post)<-[:REPLY_OF*0..]-(message:Message)-[:HAS_CREATOR]->(person:Person) WITH forum,person,COUNT(DISTINCT(message)) AS messageCount RETURN forum,person,messageCount",
+   "spec": {
+    "label": "Forum",
+    "columns": "forum,person,messageCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (forum:Forum) WHERE id(forum)=nid MATCH (forum)-[:CONTAINER_OF]->(:Post)<-[:REPLY_OF*0..]-(message:Message)-[:HAS_CREATOR]->(person:Person) RETURN id(forum) AS forum,id(person) AS person,count(DISTINCT message) AS messageCount",
+    "audit_query": "MATCH (person:Person)<-[:HAS_CREATOR]-(message:Message)-[:REPLY_OF*0..]->(:Post)<-[:CONTAINER_OF]-(forum:Forum) RETURN id(forum) AS forum,id(person) AS person,count(DISTINCT message) AS messageCount"
+   }
+  },
+  "VBI5": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VBI5 MATCH (message:Message) OPTIONAL MATCH (message)<-[like:LIKES]-(liker:Person) WITH message,count(like) AS likeCount OPTIONAL MATCH (message)<-[reply:REPLY_OF]-(replier:Comment) WITH message,likeCount,count(reply) AS replyCount RETURN message,likeCount,replyCount",
+   "spec": {
+    "label": "Message",
+    "columns": "message,likeCount,replyCount",
+    "batch_size": 10000,
+    "partition_query": "UNWIND $ids AS nid MATCH (message:Message) WHERE id(message)=nid OPTIONAL MATCH (message)<-[like:LIKES]-(liker:Person) WITH message,count(like) AS likeCount OPTIONAL MATCH (message)<-[reply:REPLY_OF]-(replier:Comment) WITH message,likeCount,count(reply) AS replyCount RETURN id(message) AS message,likeCount,replyCount",
+    "audit_query": "MATCH (message:Message) OPTIONAL MATCH (message)<-[like:LIKES]-(liker:Person) WITH message,count(like) AS likeCount OPTIONAL MATCH (message)<-[reply:REPLY_OF]-(replier:Comment) WITH message,likeCount,count(reply) AS replyCount RETURN id(message) AS message,likeCount,replyCount"
+   }
+  },
+  "VP": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VP MATCH (person2:Person) OPTIONAL MATCH (person2)<-[:HAS_CREATOR]-(message2:Message)<-[like:LIKES]-(person3:Person) WITH person2,COUNT(like) AS likeCount RETURN person2,likeCount",
+   "spec": {
+    "label": "Person",
+    "columns": "person2,likeCount",
+    "partition_query": "UNWIND $ids AS nid MATCH (person2:Person) WHERE id(person2)=nid OPTIONAL MATCH (person2)<-[:HAS_CREATOR]-(:Message)<-[like:LIKES]-(:Person) RETURN id(person2) AS person2,count(like) AS likeCount",
+    "batch_size": 1000,
+    "audit_query": "MATCH (person2:Person) OPTIONAL MATCH (:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(person2) RETURN id(person2) AS person2,count(like) AS likeCount"
+   }
+  },
+  "VA": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VA MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) OPTIONAL MATCH (personFrom)<-[:HAS_CREATOR]-(replyFrom:Comment)-[:REPLY_OF]->(repliedTo:Message)-[:HAS_CREATOR]->(personTo) WITH personFrom,personTo,COUNT(replyFrom) AS replyFromCount RETURN personFrom,personTo,replyFromCount",
+   "spec": {
+    "label": "Person",
+    "columns": "personFrom,personTo,replyFromCount",
+    "partition_query": "UNWIND $ids AS nid MATCH (personFrom:Person) WHERE id(personFrom)=nid CALL { WITH personFrom MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personTo,0 AS n UNION ALL WITH personFrom MATCH (personFrom:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(:Message)-[:HAS_CREATOR]->(personTo:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c",
+    "batch_size": 1000,
+    "audit_query": "CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personFrom:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(:Message)-[:HAS_CREATOR]->(personTo:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c"
+   }
+  },
+  "VB": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VB MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) OPTIONAL MATCH (personFrom)<-[:HAS_CREATOR]-(messageFrom:Message)<-[:REPLY_OF]-(replyTo:Comment)-[:HAS_CREATOR]->(personTo) WITH personFrom,personTo,COUNT(replyTo) AS replyToCount RETURN personFrom,personTo,replyToCount",
+   "spec": {
+    "label": "Person",
+    "columns": "personFrom,personTo,replyToCount",
+    "partition_query": "UNWIND $ids AS nid MATCH (personFrom:Person) WHERE id(personFrom)=nid CALL { WITH personFrom MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personTo,0 AS n UNION ALL WITH personFrom MATCH (personTo:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(:Message)-[:HAS_CREATOR]->(personFrom:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c",
+    "batch_size": 1000,
+    "audit_query": "CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personTo:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(:Message)-[:HAS_CREATOR]->(personFrom:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c"
+   }
+  },
+  "VC": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VC MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) OPTIONAL MATCH (personFrom)-[likeFrom:LIKES]->(likedMessageTo:Message)-[:HAS_CREATOR]->(personTo) WITH personFrom,personTo,COUNT(likeFrom) AS likeFromCount RETURN personFrom,personTo,likeFromCount",
+   "spec": {
+    "label": "Person",
+    "columns": "personFrom,personTo,likeFromCount",
+    "partition_query": "UNWIND $ids AS nid MATCH (personFrom:Person) WHERE id(personFrom)=nid CALL { WITH personFrom MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personTo,0 AS n UNION ALL WITH personFrom MATCH (personFrom:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(personTo:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c",
+    "batch_size": 1000,
+    "audit_query": "CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personFrom:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(personTo:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c"
+   }
+  },
+  "VD": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VD MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) OPTIONAL MATCH (personFrom)<-[:HAS_CREATOR]-(likedMessageFrom:Message)<-[likeTo:LIKES]-(personTo) WITH personFrom,personTo,COUNT(likeTo) AS likeToCount RETURN personFrom,personTo,likeToCount",
+   "spec": {
+    "label": "Person",
+    "columns": "personFrom,personTo,likeToCount",
+    "partition_query": "UNWIND $ids AS nid MATCH (personFrom:Person) WHERE id(personFrom)=nid CALL { WITH personFrom MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personTo,0 AS n UNION ALL WITH personFrom MATCH (personTo:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(personFrom:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c",
+    "batch_size": 1000,
+    "audit_query": "CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personTo:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(personFrom:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN id(personFrom) AS a,id(personTo) AS b,sum(n) AS c"
+   }
+  },
+  "VG": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VG MATCH (message:Message)-[:REPLY_OF*0..]->(root:Post)<-[:CONTAINER_OF]-(forum:Forum) WITH DISTINCT forum,message RETURN forum,message",
+   "spec": {
+    "label": "Message",
+    "columns": "forum,message",
+    "batch_size": 10000,
+    "partition_query": "UNWIND $ids AS nid MATCH (message:Message) WHERE id(message)=nid MATCH (message)-[:REPLY_OF*0..]->(:Post)<-[:CONTAINER_OF]-(forum:Forum) RETURN DISTINCT id(forum) AS forum,id(message) AS message",
+    "audit_query": "MATCH (forum:Forum)-[:CONTAINER_OF]->(:Post)<-[:REPLY_OF*0..]-(message:Message) RETURN DISTINCT id(forum) AS forum,id(message) AS message"
+   }
+  },
+  "VFC": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VFC MATCH (country:Country)<-[:IS_PART_OF]-(city:City)<-[:IS_LOCATED_IN]-(person:Person)<-[:HAS_MEMBER]-(forum:Forum) WITH country,forum,COUNT(person) AS memberCount RETURN country,forum,memberCount",
+   "spec": {
+    "label": "Forum",
+    "columns": "country,forum,memberCount",
+    "partition_query": "UNWIND $ids AS nid MATCH (forum:Forum) WHERE id(forum)=nid MATCH (forum)-[:HAS_MEMBER]->(person:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) RETURN id(country) AS country,id(forum) AS forum,count(person) AS memberCount",
+    "batch_size": 1000,
+    "audit_query": "MATCH (country:Country)<-[:IS_PART_OF]-(:City)<-[:IS_LOCATED_IN]-(person:Person)<-[:HAS_MEMBER]-(forum:Forum) RETURN id(country) AS country,id(forum) AS forum,count(person) AS memberCount"
+   }
+  },
+  "VPC": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VPC MATCH (post:Post)-[:HAS_CREATOR]->(person:Person) RETURN post,person",
+   "spec": {
+    "label": "Post",
+    "columns": "post,person",
+    "batch_size": 10000,
+    "partition_query": "UNWIND $ids AS nid MATCH (post:Post) WHERE id(post)=nid MATCH (post)-[:HAS_CREATOR]->(person:Person) RETURN id(post) AS post,id(person) AS person",
+    "audit_query": "MATCH (post:Post)-[:HAS_CREATOR]->(person:Person) RETURN id(post) AS post,id(person) AS person"
+   }
+  },
+  "VSCK": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VSCK MATCH (a:Person)-[knows:KNOWS]->(b:Person) MATCH (a)-[:IS_LOCATED_IN]->(cityA:City)-[:IS_PART_OF]->(country:Country) MATCH (b)-[:IS_LOCATED_IN]->(cityB:City)-[:IS_PART_OF]->(country) RETURN a,b,knows",
+   "spec": {
+    "label": "Person",
+    "columns": "a,b,knows",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (a:Person) WHERE id(a)=nid MATCH (a)-[knows:KNOWS]->(b:Person) MATCH (a)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) MATCH (b)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country) RETURN id(a) AS a,id(b) AS b,id(knows) AS knows",
+    "audit_query": "MATCH (a:Person)-[knows:KNOWS]->(b:Person) MATCH (a)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) MATCH (b)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country) RETURN id(a) AS a,id(b) AS b,id(knows) AS knows"
+   }
+  },
+  "VBI19_WEIGHT": {
+   "kind": "table",
+   "query": "MATCH (a:Person)-[knows:KNOWS]->(b:Person) OPTIONAL MATCH (a)<-[:HAS_CREATOR]-(m1:Message)-[replyOf:REPLY_OF]-(m2:Message)-[:HAS_CREATOR]->(b) WITH knows,count(replyOf) AS n WHERE n>0 RETURN id(knows) AS knows, toFloat(CASE WHEN round(40-sqrt(n))>1 THEN round(40-sqrt(n)) ELSE 1 END) AS weight"
+  },
+  "VBI20_WEIGHT": {
+   "kind": "table",
+   "query": "MATCH (a:Person)-[knows:KNOWS]->(b:Person) MATCH (a)-[studyA:STUDY_AT]->(university:University)<-[studyB:STUDY_AT]-(b) WITH knows,min(abs(studyA.classYear-studyB.classYear))+1 AS weight RETURN id(knows) AS knows,toFloat(weight) AS weight"
+  }
+ },
+ "dynamic": {
+  "BI2": [
+   {
+    "name": "VBI2",
+    "kind": "record",
+    "template": "CREATE VIEW AS VBI2 MATCH (tag:Tag) OPTIONAL MATCH (tag)<-[:HAS_TAG]-(message1:Message) WHERE message1.creationDate>=datetime({{date}}) AND message1.creationDate<datetime({{date_plus_100_days}}) WITH tag,count(message1) AS countWindow1 OPTIONAL MATCH (tag)<-[:HAS_TAG]-(message2:Message) WHERE message2.creationDate>=datetime({{date_plus_100_days}}) AND message2.creationDate<datetime({{date_plus_200_days}}) WITH tag,countWindow1,count(message2) AS countWindow2 RETURN tag,countWindow1,countWindow2",
+    "spec": {
+     "label": "Tag",
+     "columns": "tag,countWindow1,countWindow2",
+     "batch_size": 1000,
+     "partition_query": "UNWIND $ids AS nid MATCH (tag:Tag) WHERE id(tag)=nid OPTIONAL MATCH (tag)<-[:HAS_TAG]-(message1:Message) WHERE message1.creationDate>=datetime({{date}}) AND message1.creationDate<datetime({{date_plus_100_days}}) WITH tag,count(message1) AS countWindow1 OPTIONAL MATCH (tag)<-[:HAS_TAG]-(message2:Message) WHERE message2.creationDate>=datetime({{date_plus_100_days}}) AND message2.creationDate<datetime({{date_plus_200_days}}) WITH tag,countWindow1,count(message2) AS countWindow2 RETURN id(tag) AS tag,countWindow1,countWindow2",
+     "audit_query": "MATCH (tag:Tag) OPTIONAL MATCH (tag)<-[:HAS_TAG]-(message1:Message) WHERE message1.creationDate>=datetime({{date}}) AND message1.creationDate<datetime({{date_plus_100_days}}) WITH tag,count(message1) AS countWindow1 OPTIONAL MATCH (tag)<-[:HAS_TAG]-(message2:Message) WHERE message2.creationDate>=datetime({{date_plus_100_days}}) AND message2.creationDate<datetime({{date_plus_200_days}}) WITH tag,countWindow1,count(message2) AS countWindow2 RETURN id(tag) AS tag,countWindow1,countWindow2"
+    }
+   }
+  ],
+  "BI8": [
+   {
+    "name": "VBI8",
+    "kind": "record",
+    "template": "CREATE VIEW AS VBI8 MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message)-[:HAS_TAG]->(tag:Tag) WHERE tag.name = {{tag}} AND message.creationDate > datetime({{startDate}}) AND message.creationDate < datetime({{endDate}}) WITH person,COUNT(message) AS messageCount RETURN person,messageCount",
+    "spec": {
+     "label": "Person",
+     "columns": "person,messageCount",
+     "batch_size": 1000,
+     "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message)-[:HAS_TAG]->(tag:Tag) WHERE tag.name = {{tag}} AND message.creationDate > datetime({{startDate}}) AND message.creationDate < datetime({{endDate}}) WITH person,COUNT(message) AS messageCount RETURN id(person) AS person,messageCount",
+     "audit_query": "MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message)-[:HAS_TAG]->(tag:Tag) WHERE tag.name = {{tag}} AND message.creationDate > datetime({{startDate}}) AND message.creationDate < datetime({{endDate}}) WITH person,COUNT(message) AS messageCount RETURN id(person) AS person,messageCount"
+    }
+   }
+  ],
+  "BI13": [
+   {
+    "name": "VZ",
+    "kind": "record",
+    "template": "CREATE VIEW AS VZ MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message) WHERE message.creationDate < datetime({{endDate}}) WITH person,count(message) AS messageCount RETURN person,messageCount",
+    "spec": {
+     "label": "Person",
+     "columns": "person,messageCount",
+     "batch_size": 1000,
+     "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message) WHERE message.creationDate < datetime({{endDate}}) WITH person,count(message) AS messageCount RETURN id(person) AS person,messageCount",
+     "audit_query": "MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message) WHERE message.creationDate < datetime({{endDate}}) WITH person,count(message) AS messageCount RETURN id(person) AS person,messageCount"
+    }
+   }
+  ],
+  "BI15": [
+   {
+    "name": "VBI15_WEIGHT",
+    "kind": "table",
+    "template": "MATCH (a:Person)-[knows:KNOWS]->(b:Person) OPTIONAL MATCH (a)<-[:HAS_CREATOR]-(m1:Message)-[:REPLY_OF]-(m2:Message)-[:HAS_CREATOR]->(b) WITH knows,m1,m2,gview.records(\"VR\",id(m1))[0][0] AS rootId OPTIONAL MATCH (post:Post) WHERE id(post)=rootId OPTIONAL MATCH (forum:Forum)-[:CONTAINER_OF]->(post) WHERE forum.creationDate >= datetime({{startDate}}) AND forum.creationDate <= datetime({{endDate}}) WITH knows,sum(CASE WHEN forum IS NULL THEN 0.0 WHEN m1:Post OR m2:Post THEN 1.0 ELSE 0.5 END) AS interactionWeight RETURN id(knows) AS knows,1.0/(interactionWeight+1.0) AS weight"
+   }
+  ],
+  "BI16": [
+   {
+    "name": "VBI16",
+    "kind": "record",
+    "template": "CREATE VIEW AS VBI16 MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(messageA:Message)-[:HAS_TAG]->(tagA:Tag) WHERE tagA.name = {{tagA}} AND messageA.creationDate >= datetime({{dateA}}) AND messageA.creationDate < datetime({{dateA_plus_1_day}}) WITH person,count(DISTINCT messageA) AS messageCountA OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(messageB:Message)-[:HAS_TAG]->(tagB:Tag) WHERE tagB.name = {{tagB}} AND messageB.creationDate >= datetime({{dateB}}) AND messageB.creationDate < datetime({{dateB_plus_1_day}}) WITH person,messageCountA,count(DISTINCT messageB) AS messageCountB RETURN person,messageCountA,messageCountB",
+    "spec": {
+     "label": "Person",
+     "columns": "person,messageCountA,messageCountB",
+     "batch_size": 1000,
+     "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(messageA:Message)-[:HAS_TAG]->(tagA:Tag) WHERE tagA.name = {{tagA}} AND messageA.creationDate >= datetime({{dateA}}) AND messageA.creationDate < datetime({{dateA_plus_1_day}}) WITH person,count(DISTINCT messageA) AS messageCountA OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(messageB:Message)-[:HAS_TAG]->(tagB:Tag) WHERE tagB.name = {{tagB}} AND messageB.creationDate >= datetime({{dateB}}) AND messageB.creationDate < datetime({{dateB_plus_1_day}}) WITH person,messageCountA,count(DISTINCT messageB) AS messageCountB RETURN id(person) AS person,messageCountA,messageCountB",
+     "audit_query": "MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(messageA:Message)-[:HAS_TAG]->(tagA:Tag) WHERE tagA.name = {{tagA}} AND messageA.creationDate >= datetime({{dateA}}) AND messageA.creationDate < datetime({{dateA_plus_1_day}}) WITH person,count(DISTINCT messageA) AS messageCountA OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(messageB:Message)-[:HAS_TAG]->(tagB:Tag) WHERE tagB.name = {{tagB}} AND messageB.creationDate >= datetime({{dateB}}) AND messageB.creationDate < datetime({{dateB_plus_1_day}}) WITH person,messageCountA,count(DISTINCT messageB) AS messageCountB RETURN id(person) AS person,messageCountA,messageCountB"
+    }
+   }
+  ]
+ },
+ "query_views": {
+  "BI2": [
+   "VBI2"
+  ],
+  "BI3": [
+   "VR",
+   "VPERSON_COUNTRY"
+  ],
+  "BI4": [
+   "VFC",
+   "VM"
+  ],
+  "BI5": [
+   "VBI5"
+  ],
+  "BI6": [
+   "VP"
+  ],
+  "BI8": [
+   "VBI8"
+  ],
+  "BI9": [
+   "VR",
+   "VPC"
+  ],
+  "BI10": [
+   "VPERSON_COUNTRY"
+  ],
+  "BI11": [
+   "VPERSON_COUNTRY",
+   "VSCK"
+  ],
+  "BI12": [
+   "VR"
+  ],
+  "BI13": [
+   "VZ"
+  ],
+  "BI14": [
+   "VA",
+   "VB",
+   "VC",
+   "VD"
+  ],
+  "BI15": [
+   "VBI15_WEIGHT"
+  ],
+  "BI16": [
+   "VBI16"
+  ],
+  "BI17": [
+   "VG"
+  ],
+  "BI19": [
+   "VBI19_WEIGHT"
+  ],
+  "BI20": [
+   "VBI20_WEIGHT"
+  ]
+ },
+ "index_equivalence": {
+  "VBI2": "Tag.bi2Window1MessageCount, Tag.bi2Window2MessageCount (bi2/parameter.cypher)",
+  "VR": "ROOT_POST (bi3/index.cypher, bi4/index.cypher)",
+  "VPERSON_COUNTRY": "BI11_PERSON_COUNTRY (bi11/index.cypher); Person.countryName (bi10) as country node",
+  "VFC": "BI4_FORUM_COUNTRY_MEMBERS.memberCount (bi4/forum-country.cypher)",
+  "VM": "BI4_MESSAGE_COUNT.messageCount (bi4/message-count.cypher)",
+  "VBI5": "Message.likeCount, Message.replyCount (bi5/index.cypher)",
+  "VP": "Person.likeCount (bi6/index.cypher)",
+  "VBI8": "Person.bi8MessageCount (bi8/parameter.cypher)",
+  "VPC": "Post.creatorId/creatorFirstName/creatorLastName (bi9/post-creator.cypher) as creator node",
+  "VSCK": "BI11_SAME_COUNTRY_KNOWS {creationDate} (bi11/same-country-knows.cypher) as KNOWS id",
+  "VZ": "Person.bi13MessageCount (bi13/parameter.cypher)",
+  "VA/VB/VC/VD": "KNOWS.bi14_case1..4_fwd/rev (bi14/index.cypher), one record per direction",
+  "VBI15_WEIGHT": "KNOWS.bi15_weight (bi15/index.cypher)",
+  "VBI16": "Person.bi16MessageCountA/B (bi16/parameter.cypher)",
+  "VG": "ROOT_FORUM (bi17/root-forum.cypher)",
+  "VBI19_WEIGHT": "KNOWS.weight_bi19 (bi19/index.cypher)",
+  "VBI20_WEIGHT": "KNOWS.bi20_weight (bi20/index.cypher)"
+ },
+ "dependencies": {
+  "BI15": [
+   "VR"
+  ]
+ },
+ "lookup_indexes": {
+  "VR": 1
+ },
+ "graphs": {
+  "BI15": [
+   "bi15_gview"
+  ],
+  "BI19": [
+   "bi19_gview"
+  ],
+  "BI20": [
+   "bi20_gview"
+  ]
+ }
+}

@@ -1,0 +1,188 @@
+{
+  "indexes": {
+    "Gene.het_binds_cbg_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_binds_cbg_from_compound_count"
+        ]
+      ]
+    },
+    "Gene.het_downregulates_cdg_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_downregulates_cdg_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_resembles_crc_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_resembles_crc_from_compound_count"
+        ]
+      ]
+    },
+    "Disease.het_treats_ctd_from_compound_count": {
+      "columns": [
+        [
+          "Disease",
+          "het_treats_ctd_from_compound_count"
+        ]
+      ]
+    },
+    "Gene.het_upregulates_cug_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_upregulates_cug_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_binds_cbg_binds_cbg_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_binds_cbg_binds_cbg_from_compound_count"
+        ]
+      ]
+    },
+    "Anatomy.het_binds_cbg_expresses_aeg_from_compound_count": {
+      "columns": [
+        [
+          "Anatomy",
+          "het_binds_cbg_expresses_aeg_from_compound_count"
+        ]
+      ]
+    },
+    "Gene.het_binds_cbg_interacts_gig_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_binds_cbg_interacts_gig_from_compound_count"
+        ]
+      ]
+    },
+    "SideEffect.het_causes_ccse_from_compound_count": {
+      "columns": [
+        [
+          "SideEffect",
+          "het_causes_ccse_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_downregulates_cdg_downregulates_cdg_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_downregulates_cdg_downregulates_cdg_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_downregulates_cdg_upregulates_cug_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_downregulates_cdg_upregulates_cug_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_includes_pcic_includes_pcic_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_includes_pcic_includes_pcic_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_palliates_cpd_palliates_cpd_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_palliates_cpd_palliates_cpd_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_resembles_crc_resembles_crc_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_resembles_crc_resembles_crc_from_compound_count"
+        ]
+      ]
+    },
+    "Gene.het_resembles_crc_binds_cbg_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_resembles_crc_binds_cbg_from_compound_count"
+        ]
+      ]
+    },
+    "Gene.het_treats_ctd_downregulates_ddg_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_treats_ctd_downregulates_ddg_from_compound_count"
+        ]
+      ]
+    },
+    "Anatomy.het_treats_ctd_localizes_dla_from_compound_count": {
+      "columns": [
+        [
+          "Anatomy",
+          "het_treats_ctd_localizes_dla_from_compound_count"
+        ]
+      ]
+    },
+    "Symptom.het_treats_ctd_presents_dps_from_compound_count": {
+      "columns": [
+        [
+          "Symptom",
+          "het_treats_ctd_presents_dps_from_compound_count"
+        ]
+      ]
+    },
+    "Gene.het_treats_ctd_upregulates_dug_from_compound_count": {
+      "columns": [
+        [
+          "Gene",
+          "het_treats_ctd_upregulates_dug_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_upregulates_cug_downregulates_cdg_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_upregulates_cug_downregulates_cdg_from_compound_count"
+        ]
+      ]
+    },
+    "Compound.het_upregulates_cug_upregulates_cug_from_compound_count": {
+      "columns": [
+        [
+          "Compound",
+          "het_upregulates_cug_upregulates_cug_from_compound_count"
+        ]
+      ]
+    },
+    "BiologicalProcess.het_binds_cbg_participates_gpbp_from_compound_count": {
+      "columns": [
+        [
+          "BiologicalProcess",
+          "het_binds_cbg_participates_gpbp_from_compound_count"
+        ]
+      ]
+    },
+    "Pathway.het_binds_cbg_participates_gppw_from_compound_count": {
+      "columns": [
+        [
+          "Pathway",
+          "het_binds_cbg_participates_gppw_from_compound_count"
+        ]
+      ]
+    }
+  }
+}

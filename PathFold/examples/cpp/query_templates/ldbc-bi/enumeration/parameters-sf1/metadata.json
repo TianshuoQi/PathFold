@@ -1,0 +1,246 @@
+{
+  "database": "bi_sf1",
+  "domain_sizes": {
+    "companies": 1524,
+    "country_classes": 4782,
+    "country_pairs": 6857,
+    "forum_dates": 1,
+    "interest_tags": 9934,
+    "knows_dates": 1,
+    "languages": 81,
+    "lengths": 250,
+    "message_dates": 1,
+    "people": 10295,
+    "person_dates": 1,
+    "post_dates": 1,
+    "tag_classes": 53,
+    "tags": 12661
+  },
+  "domain_snapshot_sha256": "33b736d60a35425bf318165b25be6e7589a59fbcb7e9d89b23ac0e7ba713e778",
+  "files": {
+    "holdout": {
+      "file": "parameters-holdout.jsonl",
+      "rows": 640,
+      "sha256": "f6f082870d65e94a2adddf8c8218ec2d7d4d57a0fc46fa8f59d1f485128c9b1e"
+    },
+    "train": {
+      "file": "parameters-train.jsonl",
+      "rows": 2560,
+      "sha256": "349ab9a0086c2a49f605b2cdf1e6ad4b567d1ccf5c48cb5b393a578700f4c15b"
+    }
+  },
+  "holdout": "Disjoint complete parameter combinations; individual values can overlap; do not use holdout for selection",
+  "kind": "synthetic_bi_parameters_from_observed_domains",
+  "manifest_sha256": "7a4e619e1e522fec66b769b0c554b95eb7201f3dfef0a2634c809c5e9119fb45",
+  "producer_requirements": "BI15a/19a/20 still need their declared weight computations for real execution",
+  "sampling": "Stratified active-domain ranks, multiple time windows and structural path bounds; seeded random split",
+  "scope": "All combinations instantiate to distinct typed Cypher; complete-query result nonemptiness and latency are unverified",
+  "seed": 20261030,
+  "templates": {
+    "bi1": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "date": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi10": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "country": 83,
+        "maxPathDistance": 3,
+        "minPathDistance": 2,
+        "personId": 152,
+        "tagClass": 47
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi11": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "country": 111,
+        "endDate": 160,
+        "startDate": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi12": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "languages": 146,
+        "lengthThreshold": 160,
+        "startDate": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi13": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "country": 111,
+        "endDate": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi14a": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "country1": 82,
+        "country2": 75
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi15a": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "person1Id": 160,
+        "person2Id": 158
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi16": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "dateA": 160,
+        "dateAEnd": 160,
+        "dateB": 160,
+        "dateBEnd": 160,
+        "maxKnowsLimit": 5,
+        "tagA": 160,
+        "tagB": 159
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi17": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "delta": 7,
+        "tag": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi18": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "tag": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi19a": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "city1Id": 152,
+        "city2Id": 148
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi2": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "startDate": 160,
+        "tagClass": 53
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi20": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "company": 160,
+        "person2Id": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi3": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "country": 87,
+        "tagClass": 49
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi4": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "date": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi5": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "tag": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi6": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "tag": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi7": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "tag": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi8": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "endDate": 160,
+        "startDate": 160,
+        "tag": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    },
+    "bi9": {
+      "distinct_specialized_queries": 160,
+      "distinct_values": {
+        "endDate": 160,
+        "startDate": 160
+      },
+      "holdout": 32,
+      "total": 160,
+      "train": 128
+    }
+  }
+}

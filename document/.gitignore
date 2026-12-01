@@ -1,0 +1,35 @@
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/.benchmarks/
+
+# NeuG glog crash output in the repository root, not benchmark evidence logs
+/neug.INFO
+/neug.WARNING
+/neug.ERROR
+/neug.FATAL
+/neug.*.log.*
+
+# Local editor and operating-system files
+*~
+.DS_Store
+experiments/_shared/scripts/benchmark/*.local.toml
+
+# Local benchmark data and evidence remain outside the repository
+
+# Retired GraphDBLP, Color-DBLP and Wikidata workloads
+/Neo4j/**/*graphdblp*
+/Neo4j/**/*color?dblp*
+/Neo4j/**/*wikidata*
+/Kuzu/**/*graphdblp*
+/Kuzu/**/*color?dblp*
+/Kuzu/**/*wikidata*
+/NeuG/**/*graphdblp*
+/NeuG/**/*color?dblp*
+/NeuG/**/*wikidata*
+
+# Local editor project state
+/.qoder/

@@ -1,0 +1,9 @@
+add_neug_test(
+	execution_test
+	test_value_column.cc
+	test_runtime_column.cc
+	test_group_by.cc
+	test_group_by_parallel.cc
+	test_join_intersect_domain.cc
+	test_column_builder_append.cc
+	test_opr_timer.cc)

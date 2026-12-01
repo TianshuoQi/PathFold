@@ -1,0 +1,31 @@
+# Copy outside the checkout. All paths below are explicit machine inputs.
+timeout_seconds = 7200
+# Shared by all five Part1 SF10 workloads, including the separate TPC-H runner.
+neo4j_memory = ["160G", "32G", "160G"] # heap, page cache, transaction limit
+kuzu_threads = 1 # single query thread, the same as NeuG and Neo4j
+kuzu_build_threads = 64 # index construction; timed queries still use kuzu_threads
+kuzu_buffer_pool_gib = 128
+neug_query_threads = 1
+neug_fill_threads = 64
+neug_skip_fill_maintainers = true
+neug_require_prepared_build = true
+tpch_q5_workers = 8
+tpch_import_threads = 8
+
+[paths]
+# Contains <system>/<dataset>/{baseline,optimized}, where dataset is
+# bi-sf10, lsqb-sf10, finbench-sf10 or hetionet (v1.0).
+database_root = "/path/to/root/experiments/exp1/part1"
+# Must not already exist. Keep every repetition in a separate result directory.
+results_root = "/path/to/results/exp-1/reproduction-01"
+neo4j_home = "/path/to/software/neo4j-community-5.26.28"
+java_home = "/path/to/software/jdk-21.0.11+10-jre"
+plugin_dirs = []
+# Select one PathFold Release build for the complete Part1 run.
+neug_root = "/path/to/software/PathFold"
+neug_build_dir = "/path/to/software/PathFold/build"
+
+# Optional explicit database overrides:
+# [databases.neug]
+# hetionet_baseline = "/data/hetionet-baseline"
+# hetionet_optimized = "/data/hetionet-optimized"

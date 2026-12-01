@@ -1,0 +1,136 @@
+name: graphdblp_core
+store_type: mutable_csr
+schema:
+  vertex_types:
+    - type_id: 0
+      type_name: author
+      x_csr_params:
+        max_vertex_num: 5000000
+      properties:
+        - property_id: 0
+          property_name: id
+          property_type:
+            string:
+              varchar:
+                max_length: 96
+        - property_id: 1
+          property_name: name
+          property_type:
+            string:
+              varchar:
+                max_length: 256
+      primary_keys:
+        - id
+    - type_id: 1
+      type_name: publication
+      x_csr_params:
+        max_vertex_num: 15000000
+      properties:
+        - property_id: 0
+          property_name: id
+          property_type:
+            string:
+              varchar:
+                max_length: 96
+        - property_id: 1
+          property_name: key
+          property_type:
+            string:
+              varchar:
+                max_length: 96
+        - property_id: 2
+          property_name: title
+          property_type:
+            string:
+              varchar:
+                max_length: 8192
+        - property_id: 3
+          property_name: year
+          property_type:
+            primitive_type: DT_SIGNED_INT32
+        - property_id: 4
+          property_name: type
+          property_type:
+            string:
+              varchar:
+                max_length: 32
+        - property_id: 5
+          property_name: venue
+          property_type:
+            string:
+              varchar:
+                max_length: 512
+      primary_keys:
+        - id
+    - type_id: 2
+      type_name: venue
+      x_csr_params:
+        max_vertex_num: 200000
+      properties:
+        - property_id: 0
+          property_name: id
+          property_type:
+            string:
+              varchar:
+                max_length: 96
+        - property_id: 1
+          property_name: name
+          property_type:
+            string:
+              varchar:
+                max_length: 512
+        - property_id: 2
+          property_name: type
+          property_type:
+            string:
+              varchar:
+                max_length: 32
+      primary_keys:
+        - id
+    - type_id: 3
+      type_name: keyword
+      x_csr_params:
+        max_vertex_num: 50000
+      properties:
+        - property_id: 0
+          property_name: id
+          property_type:
+            string:
+              varchar:
+                max_length: 96
+        - property_id: 1
+          property_name: key
+          property_type:
+            string:
+              varchar:
+                max_length: 128
+      primary_keys:
+        - id
+  edge_types:
+    - type_id: 0
+      type_name: authored
+      properties:
+        - property_id: 0
+          property_name: author_order
+          property_type:
+            primitive_type: DT_SIGNED_INT32
+      vertex_type_pair_relations:
+        - source_vertex: publication
+          destination_vertex: author
+          relation: MANY_TO_MANY
+    - type_id: 1
+      type_name: contains
+      properties:
+        []
+      vertex_type_pair_relations:
+        - source_vertex: publication
+          destination_vertex: keyword
+          relation: MANY_TO_MANY
+    - type_id: 2
+      type_name: contributed_to
+      properties:
+        []
+      vertex_type_pair_relations:
+        - source_vertex: author
+          destination_vertex: venue
+          relation: MANY_TO_MANY

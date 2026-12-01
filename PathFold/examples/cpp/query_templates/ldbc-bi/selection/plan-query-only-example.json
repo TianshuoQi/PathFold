@@ -1,0 +1,31 @@
+{
+  "description": "Synthetic query-only model illustrating alternatives and a physical prerequisite; costs are illustrative work units, frequencies are queries/second.",
+  "mode": "plans",
+  "budget_bytes": 8,
+  "candidates": [
+    {"id": "summary-a", "size_bytes": 2},
+    {"id": "summary-b", "size_bytes": 3},
+    {"id": "weight-producer", "size_bytes": 4},
+    {"id": "path-summary", "size_bytes": 1, "requires": ["weight-producer"]}
+  ],
+  "conflicts": [],
+  "queries": [
+    {
+      "id": "aggregate-query",
+      "frequency": 2,
+      "baseline_cost": 10,
+      "plans": [
+        {"id": "use-a", "requires": ["summary-a"], "cost": 6},
+        {"id": "use-b", "requires": ["summary-b"], "cost": 5}
+      ]
+    },
+    {
+      "id": "weighted-path-query",
+      "frequency": 1,
+      "baseline_cost": 12,
+      "plans": [
+        {"id": "use-path-summary", "requires": ["path-summary"], "cost": 2}
+      ]
+    }
+  ]
+}

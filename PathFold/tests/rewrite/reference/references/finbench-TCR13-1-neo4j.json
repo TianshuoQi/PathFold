@@ -1,0 +1,21 @@
+{
+  "status": "ok",
+  "workload": "finbench",
+  "query": "TCR13",
+  "parameters": {
+    "id": 36184,
+    "start_time": 1627020616747,
+    "end_time": 1669690342640,
+    "lowerbound": 0.0,
+    "upperbound": 1000000000.0,
+    "truncation_limit": 500,
+    "truncation_order": "TIMESTAMP_DESCENDING"
+  },
+  "rows": [
+    [
+      190277634012235815,
+      6077254.96
+    ]
+  ],
+  "seconds": 0.00934348301962018
+}

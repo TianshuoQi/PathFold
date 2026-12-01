@@ -1,0 +1,89 @@
+From 526d6a4d896133b71b3bbc9ea53f634115c2226d Mon Sep 17 00:00:00 2001
+From: TianshuoQi <TianshuoQi@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 15:05:08 +0800
+Subject: [PATCH 4/5] Check BI4 message count REPLYOF subscriptions through
+ ROOT_POST; allow tagged legacy points
+
+---
+ .../framework/scripts/run_index_updates_sound.py    | 12 ++++++++----
+ tests/inc/framework/test_driver.cpp                 | 13 ++++++++++++-
+ 2 files changed, 20 insertions(+), 5 deletions(-)
+
+diff --git a/tests/inc/framework/scripts/run_index_updates_sound.py b/tests/inc/framework/scripts/run_index_updates_sound.py
+index 35aeb68c..b0096311 100644
+--- a/tests/inc/framework/scripts/run_index_updates_sound.py
++++ b/tests/inc/framework/scripts/run_index_updates_sound.py
+@@ -63,7 +63,8 @@ def pct_token(value: str) -> str:
+     return format(Decimal(value).normalize(), "f")
+ 
+ 
+-def parse_session(path: Path, actual: str, expected_groups, verify_targets, percentages, rounds, repeats):
++def parse_session(path: Path, actual: str, expected_groups, verify_targets, percentages, rounds, repeats,
++                  allow_legacy=False):
+     text = path.read_text(errors="replace")
+     lines = text.splitlines()
+     must = [f"BENCHMARK_THREADS engine=1 maintenance_cap=1 fill_repeats={repeats}",
+@@ -123,7 +124,7 @@ def parse_session(path: Path, actual: str, expected_groups, verify_targets, perc
+                 raise ValueError(f"{actual}: invalid/incomplete maintenance line {line}")
+             if int(d.get("callbacks", "0")) <= 0:
+                 raise ValueError(f"{actual}: no callback for {group}/{target}")
+-            if int(d.get("legacy", "0")) or int(d.get("source_full", "0")):
++            if int(d.get("source_full", "0")) or (int(d.get("legacy", "0")) and not allow_legacy):
+                 raise ValueError(f"{actual}: legacy or full-recompute fallback in {line}")
+             callback = number(d, "callback_seconds", line)
+             source = number(d, "source_seconds", line)
+@@ -136,7 +137,7 @@ def parse_session(path: Path, actual: str, expected_groups, verify_targets, perc
+             points[key] = dict(events=int(d.get("events", "-1")), inclusive=callback + source,
+                                writeback=writeback, compute=compute)
+             info = path_info.setdefault((group, target, operation), {"counted": "legacy" in d, "paths": set()})
+-            info["paths"].update(c for c in PATH_COUNTERS if int(d.get(c, "0")) > 0)
++            info["paths"].update(c for c in PATH_COUNTERS + ("legacy",) if int(d.get(c, "0")) > 0)
+         m = RESTORED.match(line)
+         if m:
+             restored.add((pct, m[1], int(m[2])))
+@@ -225,6 +226,8 @@ def main() -> int:
+     ap.add_argument("--fill-repeats", type=int, default=3)
+     ap.add_argument("--core", default="23", help="CPU core for taskset")
+     ap.add_argument("--scan", action="store_true", help="continue after a failing index")
++    ap.add_argument("--allow-legacy", nargs="*", default=[],
++                    help="indexes whose legacy maintenance path is recorded (tagged legacy) instead of failing")
+     a = ap.parse_args()
+     groups = HET_GROUPS if a.workload == "hetionet" else {**BI_GROUPS, **NEW_BI_GROUPS}
+     indexes = list(dict.fromkeys(a.indexes or groups))
+@@ -315,7 +318,8 @@ def main() -> int:
+                            [bench[index], actual, database, ",".join(percentages), str(a.rounds), directory / "raw"])
+                 run(taskset + command, directory / "bench.log", env)
+                 current, fill = parse_session(directory / "bench.log", actual, groups[index], checked,
+-                                              percentages, a.rounds, a.fill_repeats)
++                                              percentages, a.rounds, a.fill_repeats,
++                                              allow_legacy=index in a.allow_legacy)
+             finally:
+                 shutil.rmtree(database, ignore_errors=True)
+             results.extend(current); fills.extend(fill)
+diff --git a/tests/inc/framework/test_driver.cpp b/tests/inc/framework/test_driver.cpp
+index 01ae5212..b454d059 100644
+--- a/tests/inc/framework/test_driver.cpp
++++ b/tests/inc/framework/test_driver.cpp
+@@ -597,7 +597,18 @@ int runBenchmark(const std::string& index_name, int argc, char* argv[]) {
+       if (ready) {
+         mutator.refresh();
+         for (const auto group_index : groups)
+-          ready = validateMaintenanceSubscriptions(db, spec->edge_groups[group_index], spec->name != "bi5") && ready;
++        {
++          const auto& checked = spec->edge_groups[group_index];
++          if (spec->name == "bi4m" && checked.name.starts_with("REPLYOF")) {
++            // BI4_MESSAGE_COUNT reads ROOT_POST, so a REPLYOF change reaches it
++            // through ROOT_POST maintenance: check that subscription instead.
++            auto via = checked;
++            via.fill_targets = {"ROOT_POST()"};
++            ready = validateMaintenanceSubscriptions(db, via, true) && ready;
++          } else {
++            ready = validateMaintenanceSubscriptions(db, checked, spec->name != "bi5") && ready;
++          }
++        }
+       }
+       if (ready) {
+         for (size_t i = 0; i < targets.size(); ++i) {
+-- 
+2.34.1
+

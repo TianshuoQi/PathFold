@@ -1,0 +1,1442 @@
+{
+  "experiment": "Exp-2",
+  "title": "Index Construction Cost and Size",
+  "engine_profiles": {
+    "perf": {
+      "repository": "PathFold development history (not published; the released source is PathFold/ in this repository)",
+      "commit": "8cb43456b28378039dcf53e0405aa8d8f6cb9107",
+      "ref": "repro/exp2-index-build-8cb43456"
+    },
+    "current": {
+      "repository": "PathFold development history (not published; the released source is PathFold/ in this repository)",
+      "commit": "ef290069de3ce62fca3708ca6dc8993127281bd6",
+      "note": "Published consolidated runtime, including the Q8 construction paths. Newly compiled libraries need their own hashes; historical libraries differ."
+    }
+  },
+  "protocol": {
+    "samples": 1,
+    "threads": 64,
+    "memory_level": 1,
+    "timing": "Native elapsed setup time including DDL and complete FILL execution, excluding database copy/open/close/checkpoint/inspection.",
+    "shared_component_timing": "BI9 uses the ROOT_POST DDL/FILL statement durations within the BI3 construction; no second storage allocation.",
+    "storage": "checkpoint st_size; selected property and derived-relation files; exclude original graph, WAL and shared metadata"
+  },
+  "dataset_counts": {
+    "ic": [
+      29987835,
+      176623433
+    ],
+    "bi": [
+      27231349,
+      170343945
+    ],
+    "lsqb": [
+      35496603,
+      217044821
+    ],
+    "finbench": [
+      5376981,
+      26633151
+    ],
+    "hetionet": [
+      47031,
+      2250197
+    ]
+  },
+  "plans": {
+    "ic": [
+      {
+        "id": "ic1",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "ce723f926feac5516aa9ce62fdc22a5480e9e46015db12d90f6b58c35bcc48e0",
+          "path": "experiments/exp-2/sources/neug/plans-ic-ic1-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "ic3",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "e0b87f43b2a2e544f0ddb851b2935272ebad675226333be49c85f189f2a878c1",
+          "path": "experiments/exp-2/sources/neug/plans-ic-ic3-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "ic5",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "235ad5b37e72c9c39842c9fd7c611c89755e4d450d6492ef322b7333ca233e59",
+          "path": "experiments/exp-2/sources/neug/plans-ic-ic5-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "ic12",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "810647b37d14595c2db3020c2004d14bd47a8c02b8f8446f4039d824e689515d",
+          "path": "experiments/exp-2/sources/neug/plans-ic-ic12-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "ic14",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "3d9a78761a4d605676c03efcc69bd0fdad68e519e9012ae1f48925d8d8bffa79",
+          "path": "experiments/exp-2/sources/neug/plans-ic-ic14-sql.cypher"
+        },
+        "prepare": []
+      }
+    ],
+    "bi": [
+      {
+        "id": "bi3",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "1ed3bc881a49811f44425ca26fd22cb5425861cdc37c5eb8850cb5eb330dfbb0",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi3-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi4",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "ad3c4ccc9ae55b7c4f3a9c104f6d11ec074cd0ab149393628a8859a84061b89e",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi4-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi5",
+        "engine": "perf",
+        "workers": 8,
+        "sql": {
+          "sha256": "3862e667a642e7ff78b1c2e175f811230d0a5599812d7b62c90e6431cdfa1ebc",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi5-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi6",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "92ede53f5c56ad1acbe4516a992b0d527a49c03e07799462680936526bbee5df",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi6-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi14a",
+        "engine": "perf",
+        "workers": 8,
+        "sql": {
+          "sha256": "05e9fe17105051e4848a074e59a3a06a454f2f13edd858198a3e779d4c834c4d",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi14a-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi15a",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "282d9cbafac4371e86ed19994595dc7c76634ec534230b8c298d2e8dd4ca57cb",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi15a-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi19a",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "e1992d643b068b26bee2a039c55284f5be7a5696082d59bf965d8cd3a24b9824",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi19a-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi20",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "e0d050a5b3c1b12ae5d7a69f2decfc635ebfc90c35e8528526dccf535d1df1e6",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi20-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "bi13",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "8f682ec8699a330c1483149ef94e950897b9532ecbf527c6ea202a8db02f2f99",
+          "path": "experiments/exp-2/sources/neug/plans-bi-bi13-sql.cypher"
+        },
+        "prepare": []
+      }
+    ],
+    "lsqb": [
+      {
+        "id": "q1",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "f53acf0814ec845a070365ee1ab9d23f451b99fe33cbcd44c004b4e47ee1a2ff",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q1-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "q2",
+        "engine": "perf",
+        "workers": 4,
+        "sql": {
+          "sha256": "78e925267b1e2eea9627652e64c044b852b407a5ea5361f9abf12eb755772cf5",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q2-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "q4",
+        "engine": "perf",
+        "workers": 4,
+        "sql": {
+          "sha256": "d83ef362dfe582137b71b29e46e047df5456949da97b3277f1cbe570b494d762",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q4-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "q5",
+        "engine": "perf",
+        "workers": 4,
+        "sql": {
+          "sha256": "cebb1a404a54982d1a168b4c75979858223aff93c30d57d6aad6c2440bbeca8a",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q5-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "q6",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "c709e072cdc25d062b343d30384493e21d2bd801a7526d657cc2d3bb9a2aee44",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q6-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "q7",
+        "engine": "perf",
+        "workers": 4,
+        "sql": {
+          "sha256": "476e1dc4457e7370c43cb7873fcb507874442d7b0f6878b639851d31740e9b39",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q7-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "q8",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "f74f4a91b3ea541365f81f8b9c6435c31a148631ac3ac0d6f7805b4192223726",
+          "path": "experiments/exp-2/sources/neug/plans-lsqb-q8-sql.cypher"
+        },
+        "prepare": []
+      }
+    ],
+    "finbench": [
+      {
+        "id": "tcr6",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "ed6f6ca90502b911df39aec33ef87e2db082653577e5f1caac91a4abb77b36af",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr6-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr7",
+        "engine": "perf",
+        "workers": 4,
+        "sql": {
+          "sha256": "f739441b46b98a90835c4a5b02f2d8e52f8eb0de77fc99aea90b7e3fa3f33772",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr7-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr9",
+        "engine": "perf",
+        "workers": 4,
+        "sql": {
+          "sha256": "2a42db22811a2e31c0f42a06f92b4250b585954f6d0ee11e020946c67b265c6c",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr9-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr12",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "1e70bfb8dddf7ada2c436c121682e7f1ff58563e6393d34067955789677809f1",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr12-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tsr2",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "38ef7a6216868e045510bbcc4d50d4199e6875f2670746c4522d7a3ce76fed63",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tsr2-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tsr3",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "40f540a42ef0d12b8d948947cac363f60d896a778ff5a641c29f3cc01f8b0282",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tsr3-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tsr4",
+        "engine": "perf",
+        "workers": 1,
+        "sql": {
+          "sha256": "f91d6915c5add45b858b3737601816c222c58132c5b694ac04664d022b8550e5",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tsr4-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr10-company-count",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "0a7cf7351d1081fa71e7d83a71978fcdf4596e2167a2d664b3f6ea0fa3de8087",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr10-company-count-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr10-intersection",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "bf1650861f69c7b95a4b7c420e3d7784cc1b358631bd657640e58e8426f56785",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr10-intersection-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr13-company-transfer",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "1a1083bf077ae1d73999daf1a840e035118d1ab4a413b314048c196e21a255aa",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr13-company-transfer-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tcr11",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "0f0bc3c6c79e2fd2c3382941cb2c62dcd8631ca53b888ee96ffe7fee510edb82",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr11-sql.cypher"
+        },
+        "prepare": [
+          {
+            "sha256": "5af8831706dcfab1230cceca465b5bd48eb571290541e4b2856d6d609a00ab38",
+            "path": "experiments/exp-2/sources/neug/plans-finbench-tcr11-prepare-1.cypher"
+          }
+        ]
+      },
+      {
+        "id": "tcr6-current-storage",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "f96e1966ae2366a4a2e7f5ff3899030dc263a7f0ecc610dc24b0524be16ca272",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tcr6-current-storage-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "tsr5",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "4222ebad2c4808605356a560c38506bf68fcb9015e3099bb068bed87e2d8f070",
+          "path": "experiments/exp-2/sources/neug/plans-finbench-tsr5-sql.cypher"
+        },
+        "prepare": []
+      }
+    ],
+    "hetionet": [
+      {
+        "id": "3-01-CbGbCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "722da20b2812c9268dec8523b1c96f76964edd274eedd517a92c1a5b6b099a28",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-01-CbGbCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-02-CbGeAlD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "20954a45f7cf3c873875d695f657eafc9efdb012f613719e144be04c713051b6",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-02-CbGeAlD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-03-CbGiGaD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "c6841285948eeb3fdd97a2c4d261ea2219029352e427c721bf4132ca93fcccb3",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-03-CbGiGaD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-04-CcSEcCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "a5284407e728d3b725d5ec52dfb1890d8bb832beabf04047e3d3287c14a14754",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-04-CcSEcCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-05-CdGdCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "300cd36deb7a9fb5f6a1b7ca12be2d4a1761b7ee32d2a8c14225d46985207fc2",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-05-CdGdCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-06-CdGuCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "388f28b44db7af42ae2d98d6205c75a4001d298d86208454a251dadbcc85e304",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-06-CdGuCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-07-CiPCiCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "520f4c537740a745d75476bd40ea3141e9ba2cee6b4ea1c1bc4f1d17ba8392dc",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-07-CiPCiCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-09-CrCrCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "6f39c41d37eb25664c53178e490d7b56b82f2d290b53f02ebf128a976725e099",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-09-CrCrCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-10-CrCbGaD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "f43814e36f4b10f20f933d8c670e0cde273cc883166025b9e28408e9b7ec67b9",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-10-CrCbGaD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-11-CtDdGdD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "a353aa055967c5b46975e00459c9fccd3c3c84ff084ea011330f5f7a970db457",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-11-CtDdGdD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-12-CtDdGuD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "a353aa055967c5b46975e00459c9fccd3c3c84ff084ea011330f5f7a970db457",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-11-CtDdGdD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-13-CtDlAlD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "e524f4a5adc7bbc82251d1a5519b89d8f8e36c572e990451696f52899ffcefcd",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-13-CtDlAlD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-14-CtDpSpD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "cb9aad0d00d61d9f07cd1e4536e3ce0a3e5c48a9aa50e39af2f03073fe9b4f2b",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-14-CtDpSpD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-16-CtDuGuD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "21cf89d5adc18d06b5f39463cc189aa4bf05e1567a47eda26350ca1ff720a610",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-16-CtDuGuD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-17-CuGdCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "d0857d01ece2069044a8c691b2d0bd372b14384a6ae9ba614900b5709ac09f70",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-17-CuGdCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "3-18-CuGuCtD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "498c468ed3274c9a433e5ff836c20873929d542d5ad24615812553ed947741ee",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-18-CuGuCtD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "4-01-CbGiGiGaD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "c6841285948eeb3fdd97a2c4d261ea2219029352e427c721bf4132ca93fcccb3",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-3-03-CbGiGaD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "4-02-CbGpBPpGaD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "3f8b77b7be54554eebbe0a771e4f0364ff7e65f4e53f86e16b8b5de1c730c8b2",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-4-02-CbGpBPpGaD-sql.cypher"
+        },
+        "prepare": []
+      },
+      {
+        "id": "4-03-CbGpPWpGaD",
+        "engine": "current",
+        "workers": 1,
+        "sql": {
+          "sha256": "4dd2788b91c6b4c780662141d405ed61a476a0df51ad72fbe7c27b7baab20a22",
+          "path": "experiments/exp-2/sources/neug/plans-hetionet-4-03-CbGpPWpGaD-sql.cypher"
+        },
+        "prepare": []
+      }
+    ]
+  },
+  "points": [
+    {
+      "workload": "ic",
+      "scale": "SF10",
+      "query": "IC5",
+      "construction_tasks": [
+        "ic5"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "HASMEMBER",
+            "postCount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "ic",
+      "scale": "SF10",
+      "query": "IC14",
+      "construction_tasks": [
+        "ic14"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "KNOWS",
+            "ic14_weight_v2"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI3",
+      "construction_tasks": [
+        "bi3"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "PERSON",
+            "countryName"
+          ]
+        ],
+        "relations": [
+          "ROOT_POST"
+        ]
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI4",
+      "construction_tasks": [
+        "bi4"
+      ],
+      "storage": {
+        "columns": [],
+        "relations": [
+          "BI4_MESSAGE_COUNT"
+        ]
+      },
+      "shared_with": "",
+      "scope_note": "BI4_MESSAGE_COUNT only; ROOT_POST and forum-ranking properties excluded."
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI5",
+      "construction_tasks": [
+        "bi5"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "COMMENT",
+            "likeCount"
+          ],
+          [
+            "POST",
+            "likeCount"
+          ],
+          [
+            "COMMENT",
+            "replyCount"
+          ],
+          [
+            "POST",
+            "replyCount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI6",
+      "construction_tasks": [
+        "bi6"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "PERSON",
+            "likeCount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI9",
+      "construction_tasks": [
+        "bi3"
+      ],
+      "storage": {
+        "relations": [
+          "ROOT_POST"
+        ]
+      },
+      "shared_with": "",
+      "statement_indices": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI13",
+      "construction_tasks": [
+        "bi13"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "PERSON",
+            "bi13MessageCount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "bi",
+      "scale": "SF10",
+      "query": "BI14",
+      "construction_tasks": [
+        "bi14a"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "KNOWS",
+            "bi14_case1_fwd"
+          ],
+          [
+            "KNOWS",
+            "bi14_case1_rev"
+          ],
+          [
+            "KNOWS",
+            "bi14_case2_fwd"
+          ],
+          [
+            "KNOWS",
+            "bi14_case2_rev"
+          ],
+          [
+            "KNOWS",
+            "bi14_case3_fwd"
+          ],
+          [
+            "KNOWS",
+            "bi14_case3_rev"
+          ],
+          [
+            "KNOWS",
+            "bi14_case4_fwd"
+          ],
+          [
+            "KNOWS",
+            "bi14_case4_rev"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q1",
+      "construction_tasks": [
+        "q1"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Tag",
+            "lsqb_q1_type_count"
+          ],
+          [
+            "Comment",
+            "lsqb_q1_comment_count"
+          ],
+          [
+            "Post",
+            "lsqb_q1_post_count"
+          ],
+          [
+            "Forum",
+            "lsqb_q1_path_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q2",
+      "construction_tasks": [
+        "q2"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Person_knows_Person",
+            "q2_cnt_fwd"
+          ],
+          [
+            "Person_knows_Person",
+            "q2_cnt_rev"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q4",
+      "construction_tasks": [
+        "q4"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Post",
+            "q4_msg_cnt"
+          ],
+          [
+            "Comment",
+            "q4_msg_cnt"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q5",
+      "construction_tasks": [
+        "q5"
+      ],
+      "storage": {
+        "columns": [],
+        "relations": [
+          "q5_index"
+        ]
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q6",
+      "construction_tasks": [
+        "q6"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Person",
+            "lsqb_q6_neighbor_interest_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q7",
+      "construction_tasks": [
+        "q7"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Post",
+            "q7_like_cnt"
+          ],
+          [
+            "Post",
+            "q7_reply_count"
+          ],
+          [
+            "Comment",
+            "q7_like_cnt"
+          ],
+          [
+            "Comment",
+            "q7_reply_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "lsqb",
+      "scale": "SF10",
+      "query": "Q8",
+      "construction_tasks": [
+        "q8"
+      ],
+      "storage": {
+        "relations": [
+          "q8_tag_pair_index"
+        ]
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "finbench",
+      "scale": "SF10",
+      "query": "TCR6",
+      "construction_tasks": [
+        "tcr6"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Account",
+            "tcr6TransferInCount"
+          ],
+          [
+            "Account",
+            "tcr6TransferInSum"
+          ]
+        ]
+      },
+      "shared_with": "",
+      "scope_note": "Construction: historical FINBENCH_TCR6_AGG relation; storage: current count/sum vertex properties. These are different definitions."
+    },
+    {
+      "workload": "finbench",
+      "scale": "SF10",
+      "query": "TCR7",
+      "construction_tasks": [
+        "tcr7"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Account",
+            "tcr7InCount"
+          ],
+          [
+            "Account",
+            "tcr7InAmount"
+          ],
+          [
+            "Account",
+            "tcr7OutCount"
+          ],
+          [
+            "Account",
+            "tcr7OutAmount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "finbench",
+      "scale": "SF10",
+      "query": "TCR9",
+      "construction_tasks": [
+        "tcr9"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Account",
+            "tcr9DepositAmount"
+          ],
+          [
+            "Account",
+            "tcr9RepayAmount"
+          ],
+          [
+            "Account",
+            "tcr9LoanPairCount"
+          ],
+          [
+            "Account",
+            "tcr9TransferInAmount"
+          ],
+          [
+            "Account",
+            "tcr9TransferInCount"
+          ],
+          [
+            "Account",
+            "tcr9TransferOutAmount"
+          ],
+          [
+            "Account",
+            "tcr9TransferOutCount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "finbench",
+      "scale": "SF10",
+      "query": "TCR10",
+      "construction_tasks": [
+        "tcr10-company-count",
+        "tcr10-intersection"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Person",
+            "tcr10InvestCompanyCount"
+          ]
+        ],
+        "relations": [
+          "FINBENCH_TCR10_INTERSECTION"
+        ]
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "finbench",
+      "scale": "SF10",
+      "query": "TCR11",
+      "construction_tasks": [
+        "tcr11"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Person",
+            "tcr11LoanAmount"
+          ],
+          [
+            "Person",
+            "tcr11LoanCount"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "finbench",
+      "scale": "SF10",
+      "query": "TCR13",
+      "construction_tasks": [
+        "tcr13-company-transfer"
+      ],
+      "storage": {
+        "relations": [
+          "FINBENCH_TCR13_TRANSFER_AGG"
+        ]
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-01-CbGbCtD",
+      "construction_tasks": [
+        "3-01-CbGbCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_binds_cbg_binds_cbg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-02-CbGeAlD",
+      "construction_tasks": [
+        "3-02-CbGeAlD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Anatomy",
+            "het_binds_cbg_expresses_aeg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-03-CbGiGaD",
+      "construction_tasks": [
+        "3-03-CbGiGaD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Gene",
+            "het_binds_cbg_interacts_gig_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-04-CcSEcCtD",
+      "construction_tasks": [
+        "3-04-CcSEcCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_causes_ccse_causes_ccse_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-05-CdGdCtD",
+      "construction_tasks": [
+        "3-05-CdGdCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_downregulates_cdg_downregulates_cdg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-06-CdGuCtD",
+      "construction_tasks": [
+        "3-06-CdGuCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_downregulates_cdg_upregulates_cug_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-07-CiPCiCtD",
+      "construction_tasks": [
+        "3-07-CiPCiCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_includes_pcic_includes_pcic_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-09-CrCrCtD",
+      "construction_tasks": [
+        "3-09-CrCrCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_resembles_crc_resembles_crc_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-10-CrCbGaD",
+      "construction_tasks": [
+        "3-10-CrCbGaD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Gene",
+            "het_resembles_crc_binds_cbg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-11-CtDdGdD",
+      "construction_tasks": [
+        "3-11-CtDdGdD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Gene",
+            "het_treats_ctd_downregulates_ddg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-12-CtDdGuD",
+      "construction_tasks": [
+        "3-12-CtDdGuD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Gene",
+            "het_treats_ctd_downregulates_ddg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": "3-11-CtDdGdD"
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-13-CtDlAlD",
+      "construction_tasks": [
+        "3-13-CtDlAlD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Anatomy",
+            "het_treats_ctd_localizes_dla_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-14-CtDpSpD",
+      "construction_tasks": [
+        "3-14-CtDpSpD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Symptom",
+            "het_treats_ctd_presents_dps_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-16-CtDuGuD",
+      "construction_tasks": [
+        "3-16-CtDuGuD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Gene",
+            "het_treats_ctd_upregulates_dug_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-17-CuGdCtD",
+      "construction_tasks": [
+        "3-17-CuGdCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_upregulates_cug_downregulates_cdg_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "3-18-CuGuCtD",
+      "construction_tasks": [
+        "3-18-CuGuCtD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Compound",
+            "het_upregulates_cug_upregulates_cug_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "4-01-CbGiGiGaD",
+      "construction_tasks": [
+        "4-01-CbGiGiGaD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Gene",
+            "het_binds_cbg_interacts_gig_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": "3-03-CbGiGaD"
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "4-02-CbGpBPpGaD",
+      "construction_tasks": [
+        "4-02-CbGpBPpGaD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "BiologicalProcess",
+            "het_binds_cbg_participates_gpbp_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    },
+    {
+      "workload": "hetionet",
+      "scale": "v1.0",
+      "query": "4-03-CbGpPWpGaD",
+      "construction_tasks": [
+        "4-03-CbGpPWpGaD"
+      ],
+      "storage": {
+        "columns": [
+          [
+            "Pathway",
+            "het_binds_cbg_participates_gppw_from_compound_count"
+          ]
+        ],
+        "relations": []
+      },
+      "shared_with": ""
+    }
+  ]
+}

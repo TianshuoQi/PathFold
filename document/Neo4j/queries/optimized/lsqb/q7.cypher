@@ -1,0 +1,1 @@
+MATCH (message:Message)-[cico_r2:HAS_TAG]->(cico_n1:Tag) MATCH (message)-[cico_r3:HAS_CREATOR]->(creator:Person) RETURN sum((CASE WHEN (message.q7_like_cnt IS NULL) THEN 1 WHEN (message.q7_like_cnt = 0) THEN 1 ELSE message.q7_like_cnt END * CASE WHEN (message.q7_reply_count IS NULL) THEN 1 WHEN (message.q7_reply_count = 0) THEN 1 ELSE message.q7_reply_count END)) AS `count`;

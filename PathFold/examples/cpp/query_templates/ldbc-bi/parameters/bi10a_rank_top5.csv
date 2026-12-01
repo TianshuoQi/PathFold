@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+114,country=Tanzania|maxPathDistance=4|minPathDistance=3|personId=6597069770479|tagClass=Architect,4245,2806,1.512830,1439
+86,country=Venezuela|maxPathDistance=4|minPathDistance=3|personId=15393162797037|tagClass=Cricketer,3857,2763,1.395946,1094
+352,country=England|maxPathDistance=4|minPathDistance=3|personId=15393162796579|tagClass=Thing,2042,1499,1.362241,543
+344,country=Chile|maxPathDistance=4|minPathDistance=3|personId=8796093024338|tagClass=Cricketer,1940,1467,1.322427,473
+350,country=United_Kingdom|maxPathDistance=4|minPathDistance=3|personId=2199023265050|tagClass=BaseballPlayer,1855,1416,1.310028,439

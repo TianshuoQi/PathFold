@@ -1,0 +1,9 @@
+# NeuG schema facts for LSQB databases. Copy this file to
+# <database>/schema_facts.yaml; it is read when the database opens
+# (neug/fill/schema_facts.h). The LSQB store already loads hasCreator, replyOf,
+# isLocatedIn and isPartOf MANY_TO_ONE, and catalog multiplicity proves them;
+# only Forum_containerOf_Post is loaded MANY_TO_MANY.
+schema_facts_version: 1
+dataset: lsqb
+functional:
+  - {relation: Forum_containerOf_Post, from: destination}  # a Post lies in exactly one Forum

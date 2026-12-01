@@ -1,0 +1,274 @@
+{
+  "indexes": {
+    "TAG.bi2Window1MessageCount": {
+      "columns": [
+        [
+          "TAG",
+          "bi2Window1MessageCount"
+        ]
+      ]
+    },
+    "TAG.bi2Window2MessageCount": {
+      "columns": [
+        [
+          "TAG",
+          "bi2Window2MessageCount"
+        ]
+      ]
+    },
+    "PERSON.countryName": {
+      "columns": [
+        [
+          "PERSON",
+          "countryName"
+        ]
+      ]
+    },
+    "ROOT_POST": {
+      "relations": [
+        "ROOT_POST"
+      ]
+    },
+    "BI4_FORUM_COUNTRY_MEMBERS": {
+      "relations": [
+        "BI4_FORUM_COUNTRY_MEMBERS"
+      ]
+    },
+    "BI4_MESSAGE_COUNT": {
+      "relations": [
+        "BI4_MESSAGE_COUNT"
+      ]
+    },
+    "COMMENT.likeCount": {
+      "columns": [
+        [
+          "COMMENT",
+          "likeCount"
+        ]
+      ]
+    },
+    "POST.likeCount": {
+      "columns": [
+        [
+          "POST",
+          "likeCount"
+        ]
+      ]
+    },
+    "COMMENT.replyCount": {
+      "columns": [
+        [
+          "COMMENT",
+          "replyCount"
+        ]
+      ]
+    },
+    "POST.replyCount": {
+      "columns": [
+        [
+          "POST",
+          "replyCount"
+        ]
+      ]
+    },
+    "PERSON.likeCount": {
+      "columns": [
+        [
+          "PERSON",
+          "likeCount"
+        ]
+      ]
+    },
+    "PERSON.bi8MessageCount": {
+      "columns": [
+        [
+          "PERSON",
+          "bi8MessageCount"
+        ]
+      ]
+    },
+    "POST.creatorId": {
+      "columns": [
+        [
+          "POST",
+          "creatorId"
+        ]
+      ]
+    },
+    "POST.creatorFirstName": {
+      "columns": [
+        [
+          "POST",
+          "creatorFirstName"
+        ]
+      ]
+    },
+    "POST.creatorLastName": {
+      "columns": [
+        [
+          "POST",
+          "creatorLastName"
+        ]
+      ]
+    },
+    "BI_PERSON_COUNTRY": {
+      "relations": [
+        "BI_PERSON_COUNTRY"
+      ]
+    },
+    "BI11_SAME_COUNTRY_KNOWS": {
+      "relations": [
+        "BI11_SAME_COUNTRY_KNOWS"
+      ]
+    },
+    "PERSON.bi13MessageCount": {
+      "columns": [
+        [
+          "PERSON",
+          "bi13MessageCount"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case1_fwd": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case1_fwd"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case1_rev": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case1_rev"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case2_fwd": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case2_fwd"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case2_rev": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case2_rev"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case3_fwd": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case3_fwd"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case3_rev": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case3_rev"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case4_fwd": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case4_fwd"
+        ]
+      ]
+    },
+    "KNOWS.bi14_case4_rev": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi14_case4_rev"
+        ]
+      ]
+    },
+    "KNOWS.windowInteractionSum": {
+      "columns": [
+        [
+          "KNOWS",
+          "windowInteractionSum"
+        ]
+      ]
+    },
+    "PERSON.bi16MessageCountA": {
+      "columns": [
+        [
+          "PERSON",
+          "bi16MessageCountA"
+        ]
+      ]
+    },
+    "PERSON.bi16MessageCountB": {
+      "columns": [
+        [
+          "PERSON",
+          "bi16MessageCountB"
+        ]
+      ]
+    },
+    "ROOT_FORUM": {
+      "relations": [
+        "ROOT_FORUM"
+      ]
+    },
+    "KNOWS.biWeightedReplyForward": {
+      "columns": [
+        [
+          "KNOWS",
+          "biWeightedReplyForward"
+        ]
+      ]
+    },
+    "KNOWS.biWeightedPostReplyForward": {
+      "columns": [
+        [
+          "KNOWS",
+          "biWeightedPostReplyForward"
+        ]
+      ]
+    },
+    "KNOWS.biWeightedReplyReverse": {
+      "columns": [
+        [
+          "KNOWS",
+          "biWeightedReplyReverse"
+        ]
+      ]
+    },
+    "KNOWS.biWeightedPostReplyReverse": {
+      "columns": [
+        [
+          "KNOWS",
+          "biWeightedPostReplyReverse"
+        ]
+      ]
+    },
+    "KNOWS.bi20StudyPairCount": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi20StudyPairCount"
+        ]
+      ]
+    },
+    "KNOWS.bi20MinYearGap": {
+      "columns": [
+        [
+          "KNOWS",
+          "bi20MinYearGap"
+        ]
+      ]
+    }
+  }
+}

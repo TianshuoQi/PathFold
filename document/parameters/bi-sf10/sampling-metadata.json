@@ -1,0 +1,540 @@
+{
+  "format_version": 1,
+  "method": "python-random-sample-without-replacement",
+  "seed": 20260810,
+  "sample_count_per_query": 10,
+  "sources": [
+    {
+      "query": "bi-1",
+      "source_file": "bi-1.csv",
+      "source_sha256": "2deb8384020c131876044597bba480b9691f7d16a66855ab611fa93f9b0bcfe5",
+      "source_rows": 80,
+      "derived_seed": 16958872132753266585,
+      "selected_source_lines": [
+        24,
+        66,
+        50,
+        2,
+        80,
+        15,
+        29,
+        56,
+        37,
+        62
+      ]
+    },
+    {
+      "query": "bi-2a",
+      "source_file": "bi-2a.csv",
+      "source_sha256": "8c46511b1d2bfd124872c05de17c34c9217ece1e71416e1093b0df58e56d38b4",
+      "source_rows": 400,
+      "derived_seed": 14997615884966955021,
+      "selected_source_lines": [
+        94,
+        179,
+        11,
+        22,
+        151,
+        279,
+        400,
+        57,
+        366,
+        218
+      ]
+    },
+    {
+      "query": "bi-2b",
+      "source_file": "bi-2b.csv",
+      "source_sha256": "6db4d25dc9bff04456b498b77d05e38c72e4c0da69d6c7395d4c8232092c690f",
+      "source_rows": 400,
+      "derived_seed": 8545665143566267442,
+      "selected_source_lines": [
+        334,
+        337,
+        394,
+        155,
+        28,
+        71,
+        116,
+        107,
+        229,
+        343
+      ]
+    },
+    {
+      "query": "bi-3",
+      "source_file": "bi-3.csv",
+      "source_sha256": "5b460782f30f2550bbfb0b1f8a41a94775df649f25d8a9ccc55219a9ae0c71a6",
+      "source_rows": 55,
+      "derived_seed": 1256206213906209542,
+      "selected_source_lines": [
+        25,
+        11,
+        21,
+        18,
+        55,
+        12,
+        54,
+        48,
+        34,
+        6
+      ]
+    },
+    {
+      "query": "bi-4",
+      "source_file": "bi-4.csv",
+      "source_sha256": "7e4fce538fa12d77505131c1af372350f58d489808d4a306ebe1be1a23f8ae2e",
+      "source_rows": 40,
+      "derived_seed": 1745995492208057023,
+      "selected_source_lines": [
+        23,
+        17,
+        32,
+        36,
+        30,
+        15,
+        9,
+        21,
+        11,
+        4
+      ]
+    },
+    {
+      "query": "bi-5",
+      "source_file": "bi-5.csv",
+      "source_sha256": "bda7cdc963c73f5c52aeab053f214cb8b28c51b185c058f09221967083c726f6",
+      "source_rows": 400,
+      "derived_seed": 13058017486081431364,
+      "selected_source_lines": [
+        208,
+        24,
+        9,
+        165,
+        78,
+        33,
+        87,
+        67,
+        304,
+        184
+      ]
+    },
+    {
+      "query": "bi-6",
+      "source_file": "bi-6.csv",
+      "source_sha256": "646feb56b805bd847395bbebbe43b8f570f322ad0a1afa12eae95e16a3015996",
+      "source_rows": 400,
+      "derived_seed": 1302683093034874800,
+      "selected_source_lines": [
+        253,
+        303,
+        388,
+        132,
+        25,
+        115,
+        305,
+        395,
+        318,
+        166
+      ]
+    },
+    {
+      "query": "bi-7",
+      "source_file": "bi-7.csv",
+      "source_sha256": "c9a58c616d366a3b30cc7fb6b98751218c2b031b20332a81e8a8b7d0a9d5d5a4",
+      "source_rows": 200,
+      "derived_seed": 6181288282155364512,
+      "selected_source_lines": [
+        59,
+        180,
+        171,
+        195,
+        167,
+        153,
+        51,
+        3,
+        164,
+        93
+      ]
+    },
+    {
+      "query": "bi-8a",
+      "source_file": "bi-8a.csv",
+      "source_sha256": "d0f9d9b52273af32e294781d305b800efde3b5a09b51adcee12bde9d51fd744e",
+      "source_rows": 100,
+      "derived_seed": 895928557416921031,
+      "selected_source_lines": [
+        44,
+        87,
+        55,
+        65,
+        17,
+        14,
+        77,
+        41,
+        15,
+        47
+      ]
+    },
+    {
+      "query": "bi-8b",
+      "source_file": "bi-8b.csv",
+      "source_sha256": "1c85a7d147a7c9a8ef96dd2a9f013b7701077a4c6dabad54f0b75a34f1fc3c7a",
+      "source_rows": 100,
+      "derived_seed": 1950485622985046038,
+      "selected_source_lines": [
+        52,
+        63,
+        25,
+        87,
+        58,
+        12,
+        41,
+        68,
+        39,
+        92
+      ]
+    },
+    {
+      "query": "bi-9",
+      "source_file": "bi-9.csv",
+      "source_sha256": "9dbe525380bb1ae0d0ffad001af8bcb1046a3072bdeb1bb9adc9576203bec9df",
+      "source_rows": 40,
+      "derived_seed": 4633395918551831532,
+      "selected_source_lines": [
+        27,
+        39,
+        28,
+        19,
+        13,
+        6,
+        12,
+        35,
+        37,
+        7
+      ]
+    },
+    {
+      "query": "bi-10a",
+      "source_file": "bi-10a.csv",
+      "source_sha256": "a17c2640a42012d7d80b7f05f1058ae1c83802d5f8ba9f159cdf942a80738a24",
+      "source_rows": 400,
+      "derived_seed": 12483225853665483695,
+      "selected_source_lines": [
+        346,
+        17,
+        352,
+        151,
+        40,
+        385,
+        399,
+        43,
+        375,
+        158
+      ]
+    },
+    {
+      "query": "bi-10b",
+      "source_file": "bi-10b.csv",
+      "source_sha256": "99d1fdbec8a7059b62868c6ffb023008729e9230679fdf4d33a2f499f84de19b",
+      "source_rows": 400,
+      "derived_seed": 7954665482671784464,
+      "selected_source_lines": [
+        111,
+        252,
+        357,
+        326,
+        32,
+        337,
+        142,
+        277,
+        176,
+        52
+      ]
+    },
+    {
+      "query": "bi-11",
+      "source_file": "bi-11.csv",
+      "source_sha256": "e0e7a16da61b0852e6c2937dab87b2f405d7e1dce4937a9763b9480dac168a25",
+      "source_rows": 40,
+      "derived_seed": 4954127998404375565,
+      "selected_source_lines": [
+        38,
+        40,
+        30,
+        4,
+        31,
+        21,
+        33,
+        6,
+        22,
+        26
+      ]
+    },
+    {
+      "query": "bi-12",
+      "source_file": "bi-12.csv",
+      "source_sha256": "9dc1f989bbfe55c00b014fbe2ffd5808815c19072cc297e55819d6765146d7f6",
+      "source_rows": 80,
+      "derived_seed": 5383120223237482666,
+      "selected_source_lines": [
+        52,
+        44,
+        37,
+        53,
+        33,
+        68,
+        8,
+        45,
+        6,
+        13
+      ]
+    },
+    {
+      "query": "bi-13",
+      "source_file": "bi-13.csv",
+      "source_sha256": "5a69b20f9408547589d4aab0edbdf171a64223956bfbcdfe0b9af1503210100b",
+      "source_rows": 40,
+      "derived_seed": 14836575281377863528,
+      "selected_source_lines": [
+        2,
+        13,
+        18,
+        7,
+        26,
+        32,
+        36,
+        15,
+        41,
+        40
+      ]
+    },
+    {
+      "query": "bi-14a",
+      "source_file": "bi-14a.csv",
+      "source_sha256": "fa46fc5f182f7ddc5f8a9df7088a84c0505209c8a4383b2a275adc26722bf60f",
+      "source_rows": 50,
+      "derived_seed": 16009030567317986927,
+      "selected_source_lines": [
+        43,
+        51,
+        2,
+        38,
+        9,
+        16,
+        25,
+        34,
+        48,
+        12
+      ]
+    },
+    {
+      "query": "bi-14b",
+      "source_file": "bi-14b.csv",
+      "source_sha256": "5d4442a77934865ab28b07e79f0ef4aa00c68d0c12a0273414dade705fbf5904",
+      "source_rows": 50,
+      "derived_seed": 5923503081026511619,
+      "selected_source_lines": [
+        13,
+        33,
+        43,
+        27,
+        32,
+        46,
+        7,
+        6,
+        8,
+        29
+      ]
+    },
+    {
+      "query": "bi-15a",
+      "source_file": "bi-15a.csv",
+      "source_sha256": "cf8d559ee0c7df117e2d96348379002c2d9a5b673bf42912c9747abcfc1013e5",
+      "source_rows": 70,
+      "derived_seed": 15148847224513569880,
+      "selected_source_lines": [
+        51,
+        60,
+        53,
+        56,
+        63,
+        61,
+        25,
+        39,
+        5,
+        41
+      ]
+    },
+    {
+      "query": "bi-15b",
+      "source_file": "bi-15b.csv",
+      "source_sha256": "f5c3ad02a1588f3a55f9d827695113e756f2f317ffc742ea02752c9527a46813",
+      "source_rows": 400,
+      "derived_seed": 17372618365541458065,
+      "selected_source_lines": [
+        208,
+        287,
+        346,
+        227,
+        212,
+        70,
+        74,
+        32,
+        178,
+        337
+      ]
+    },
+    {
+      "query": "bi-16a",
+      "source_file": "bi-16a.csv",
+      "source_sha256": "4de95f1be8ec26f8ac9fffc405dffa212a6510eb6b200e8e54a3bf76b170f754",
+      "source_rows": 400,
+      "derived_seed": 14090003594040996018,
+      "selected_source_lines": [
+        280,
+        7,
+        156,
+        252,
+        309,
+        391,
+        374,
+        143,
+        75,
+        284
+      ]
+    },
+    {
+      "query": "bi-16b",
+      "source_file": "bi-16b.csv",
+      "source_sha256": "06145a7062942e4879749b0864e40d480a337fe3149c6a8bfce72ee3b5a45ecb",
+      "source_rows": 400,
+      "derived_seed": 7534790563977874457,
+      "selected_source_lines": [
+        238,
+        116,
+        288,
+        91,
+        112,
+        329,
+        352,
+        142,
+        84,
+        130
+      ]
+    },
+    {
+      "query": "bi-17",
+      "source_file": "bi-17.csv",
+      "source_sha256": "192162429375af60c89667589faa080b2cc0a7b87099170da8c0f686b2f874aa",
+      "source_rows": 400,
+      "derived_seed": 15615268098859861709,
+      "selected_source_lines": [
+        195,
+        297,
+        124,
+        369,
+        133,
+        36,
+        327,
+        201,
+        398,
+        358
+      ]
+    },
+    {
+      "query": "bi-18",
+      "source_file": "bi-18.csv",
+      "source_sha256": "795c55129e99147f41ce555dc1818d35dd7e40131ad14515614b0a727a80260a",
+      "source_rows": 400,
+      "derived_seed": 14437290334495138187,
+      "selected_source_lines": [
+        100,
+        159,
+        68,
+        360,
+        143,
+        146,
+        111,
+        323,
+        378,
+        271
+      ]
+    },
+    {
+      "query": "bi-19a",
+      "source_file": "bi-19a.csv",
+      "source_sha256": "ec7382eb7a93ef95d91eb64d8f55311b9f0ee759d52e6b61480f042f834e13e1",
+      "source_rows": 400,
+      "derived_seed": 2042751104929116252,
+      "selected_source_lines": [
+        266,
+        295,
+        296,
+        253,
+        383,
+        401,
+        366,
+        251,
+        359,
+        291
+      ]
+    },
+    {
+      "query": "bi-19b",
+      "source_file": "bi-19b.csv",
+      "source_sha256": "5309038a28ff98af6990e101cedabc3e91c510094f58b19badbf187a972a0b14",
+      "source_rows": 400,
+      "derived_seed": 4662824519134648158,
+      "selected_source_lines": [
+        147,
+        186,
+        324,
+        129,
+        323,
+        153,
+        192,
+        286,
+        44,
+        372
+      ]
+    },
+    {
+      "query": "bi-20a",
+      "source_file": "bi-20a.csv",
+      "source_sha256": "858f274e53315ea53834ef7556798db6c496e49669148d1608b9de21ddff5d9f",
+      "source_rows": 400,
+      "derived_seed": 2358323929402616846,
+      "selected_source_lines": [
+        20,
+        34,
+        202,
+        170,
+        114,
+        64,
+        124,
+        194,
+        360,
+        290
+      ]
+    },
+    {
+      "query": "bi-20b",
+      "source_file": "bi-20b.csv",
+      "source_sha256": "b2b1b73d48a3ab77cd9c19187a44c297f643dd5b30ab7f1aafa432475a330664",
+      "source_rows": 400,
+      "derived_seed": 9330915275044899709,
+      "selected_source_lines": [
+        39,
+        139,
+        68,
+        287,
+        234,
+        215,
+        92,
+        323,
+        325,
+        377
+      ]
+    }
+  ]
+}

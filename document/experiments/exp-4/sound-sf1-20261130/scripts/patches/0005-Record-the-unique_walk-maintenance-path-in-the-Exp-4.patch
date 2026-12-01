@@ -1,0 +1,26 @@
+From 227583bc794dcdacfa031670c0a1b1abe8579238 Mon Sep 17 00:00:00 2001
+From: TianshuoQi <TianshuoQi@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:26:21 +0800
+Subject: [PATCH 5/5] Record the unique_walk maintenance path in the Exp-4
+ runner
+
+---
+ tests/inc/framework/scripts/run_index_updates_sound.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/inc/framework/scripts/run_index_updates_sound.py b/tests/inc/framework/scripts/run_index_updates_sound.py
+index b0096311..1a1b869a 100644
+--- a/tests/inc/framework/scripts/run_index_updates_sound.py
++++ b/tests/inc/framework/scripts/run_index_updates_sound.py
+@@ -55,7 +55,7 @@ PREFIX = re.compile(r"^SAMPLE_PREFIX group=(\S+) variant=(\d+) percentage=([0-9.
+                     r"population=(\d+) selected=(\d+) original_population=1$")
+ PATH_COUNTERS = ("anchored_degree", "factorized_two_hop", "carrier_count_delta", "carrier_count_recompute",
+                  "recursive_distinct", "anchored_aggregate", "anchored_derivation", "affected_anchor_recompute",
+-                 "target_edge_initialize", "target_edge_remove", "source_refreshes")
++                 "target_edge_initialize", "target_edge_remove", "source_refreshes", "unique_walk")
+ 
+ 
+ def pct_token(value: str) -> str:
+-- 
+2.34.1
+

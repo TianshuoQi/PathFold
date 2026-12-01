@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+33,endDate=2010-07-09|startDate=2010-06-26|tag=19th_Nervous_Breakdown,4103,21,195.380952,4082
+54,endDate=2010-07-07|startDate=2010-06-27|tag=100th_Window,3726,21,177.428571,3705
+12,endDate=2010-06-20|startDate=2010-06-08|tag=1_Thing,3589,21,170.904762,3568
+97,endDate=2010-06-26|startDate=2010-06-15|tag=10.000_Nights_of_Thunder,3534,21,168.285714,3513
+7,endDate=2010-06-24|startDate=2010-06-11|tag=1962–1966,3514,21,167.333333,3493

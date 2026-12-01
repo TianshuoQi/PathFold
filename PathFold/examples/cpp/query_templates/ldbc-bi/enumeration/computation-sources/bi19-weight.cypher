@@ -1,0 +1,9 @@
+MATCH (pA:PERSON)-[:KNOWS]->(pB:PERSON)
+OPTIONAL MATCH
+  (pA)<-[:HASCREATOR]-(m1:POST:COMMENT)-[:REPLYOF]-(m2:COMMENT:POST)-[:HASCREATOR]->(pB)
+WITH pA, pB, COUNT(m1) AS messageCount
+WITH pA, pB, messageCount, ROUND(40.0 - SQRT(messageCount), 0) AS score
+RETURN pA, pB, CASE messageCount
+  WHEN 0 THEN 10000000000000.0
+  ELSE CASE WHEN score > 1.0 THEN score ELSE 1.0 END
+  END AS weight_bi19;

@@ -1,0 +1,31 @@
+{
+  "manifest": "/path/to/exp3-inputs/manifest.json",
+  "neug_root": "/path/to/neug-source",
+  "build_dir": "/path/to/neug-build",
+  "threads": 1,
+  "cpu": null,
+  "timeout_seconds": 600,
+  "skip_fill_maintainers": {
+    "bi": true,
+    "lsqb": false,
+    "finbench": false,
+    "hetionet": true,
+    "tpch": true
+  },
+  "databases": {
+    "baseline": {
+      "bi": "/path/to/baseline/bi-sf1",
+      "lsqb": "/path/to/baseline/lsqb-sf1",
+      "finbench": "/path/to/baseline/finbench-sf1",
+      "hetionet": "/path/to/baseline/hetionet",
+      "tpch": "/path/to/baseline/tpch-sf1"
+    },
+    "optimized": {
+      "bi": "/path/to/optimized/bi-sf1",
+      "lsqb": "/path/to/optimized/lsqb-sf1",
+      "finbench": "/path/to/optimized/finbench-sf1",
+      "hetionet": "/path/to/optimized/hetionet",
+      "tpch": "/path/to/optimized/tpch-sf1"
+    }
+  }
+}

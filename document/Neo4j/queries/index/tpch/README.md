@@ -1,0 +1,3 @@
+# Neo4j TPC-H indexes
+
+Q2, Q4, Q5, Q7, Q8 and Q18 use static `index.cypher` files, and Q12 and Q13 refresh `parameter.cypher` once per group before timing. Q10 and Q11 (`cico.cypher`, static) and Q3, Q14, Q15, Q19 and Q20 (`cico-parameter.cypher`, once per group) use CICO's build statements for the NeuG index definitions, because their CICO-generated queries read the source-row count that CICO stores with each index. The `parameter.cypher` files of Q15 and Q19 serve only the historical `--legacy-q5-scalar` setup. The [setup plan](../../../../experiments/exp-1/part1/scripts/tpch_manual_setup.py) orders the builds for the [TPC-H runner](../../../../experiments/exp-1/part1/scripts/run_exp1_tpch.py).

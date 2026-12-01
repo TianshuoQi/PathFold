@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "workload": "hetionet",
+  "query": "2-04-CtDrD",
+  "parameters": {},
+  "rows": [
+    [
+      5471
+    ]
+  ],
+  "seconds": 0.05499375890940428
+}

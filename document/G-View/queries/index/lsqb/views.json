@@ -1,0 +1,150 @@
+{
+ "workload": "lsqb",
+ "raw_checks": [
+  "MATCH (f:Forum) WHERE f.lsqb_q1_path_count IS NOT NULL RETURN count(f) AS n",
+  "MATCH ()-[r:LSQB_Q5_TAG2|LSQB_Q8_TAG_PAIR]->() RETURN count(r) AS n",
+  "MATCH (m:Message) WHERE m.q4_msg_cnt IS NOT NULL OR m.q7_like_cnt IS NOT NULL RETURN count(m) AS n",
+  "MATCH (p:Person) WHERE p.lsqb_q3_country_id IS NOT NULL RETURN count(p) AS n"
+ ],
+ "views": {
+  "VQ1": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ1 MATCH (forum:Forum)-[:CONTAINER_OF]->(anon1:Post)<-[:REPLY_OF]-(anon2:Comment)-[:HAS_TAG]->(anon3:Tag)-[:HAS_TYPE]->(anon4:TagClass) WITH forum,COUNT(*) AS pathCount RETURN forum,pathCount",
+   "spec": {
+    "label": "Forum",
+    "columns": "forum,pathCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (forum:Forum) WHERE id(forum)=nid MATCH (forum)-[:CONTAINER_OF]->(:Post)<-[:REPLY_OF]-(:Comment)-[:HAS_TAG]->(:Tag)-[:HAS_TYPE]->(:TagClass) RETURN id(forum) AS forum,count(*) AS pathCount",
+    "audit_query": "MATCH (forum:Forum)-[:CONTAINER_OF]->(:Post)<-[:REPLY_OF]-(:Comment)-[:HAS_TAG]->(:Tag)-[:HAS_TYPE]->(:TagClass) RETURN id(forum) AS forum,count(*) AS pathCount"
+   }
+  },
+  "VQ2F": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ2F MATCH (replyAuthor:Person)-[knows:KNOWS]->(postAuthor:Person),(replyAuthor)<-[:HAS_CREATOR]-(comment:Comment)-[:REPLY_OF]->(anon1:Post)-[:HAS_CREATOR]->(postAuthor) WITH knows,COUNT(comment) AS replyCount RETURN knows,replyCount",
+   "spec": {
+    "label": "Person",
+    "columns": "knows,replyCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (replyAuthor:Person) WHERE id(replyAuthor)=nid MATCH (replyAuthor)-[knows:KNOWS]->(postAuthor:Person),(replyAuthor)<-[:HAS_CREATOR]-(comment:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(postAuthor) RETURN id(knows) AS knows,count(comment) AS replyCount",
+    "audit_query": "MATCH (replyAuthor:Person)-[knows:KNOWS]->(postAuthor:Person),(replyAuthor)<-[:HAS_CREATOR]-(comment:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(postAuthor) RETURN id(knows) AS knows,count(comment) AS replyCount"
+   }
+  },
+  "VQ2R": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ2R MATCH (person1:Person)-[knows:KNOWS]->(person2:Person),(person2)<-[:HAS_CREATOR]-(comment:Comment)-[:REPLY_OF]->(anon1:Post)-[:HAS_CREATOR]->(person1) WITH knows,COUNT(comment) AS replyCount RETURN knows,replyCount",
+   "spec": {
+    "label": "Person",
+    "columns": "knows,replyCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (person1:Person) WHERE id(person1)=nid MATCH (person1)-[knows:KNOWS]->(person2:Person),(person2)<-[:HAS_CREATOR]-(comment:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(person1) RETURN id(knows) AS knows,count(comment) AS replyCount",
+    "audit_query": "MATCH (person1:Person)-[knows:KNOWS]->(person2:Person),(person2)<-[:HAS_CREATOR]-(comment:Comment)-[:REPLY_OF]->(:Post)-[:HAS_CREATOR]->(person1) RETURN id(knows) AS knows,count(comment) AS replyCount"
+   }
+  },
+  "VQ3": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ3 MATCH (person:Person)-[:IS_LOCATED_IN]->(anon1:City)-[:IS_PART_OF]->(country:Country) RETURN person,country",
+   "spec": {
+    "label": "Person",
+    "columns": "person,country",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid MATCH (person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) RETURN id(person) AS person,id(country) AS country",
+    "audit_query": "MATCH (person:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(country:Country) RETURN id(person) AS person,id(country) AS country"
+   }
+  },
+  "VQ4": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ4 MATCH (message:Message)<-[:LIKES]-(anon1:Person),(message)<-[:REPLY_OF]-(anon2:Comment) WITH message,COUNT(*) AS cnt RETURN message,cnt",
+   "spec": {
+    "label": "Message",
+    "columns": "message,cnt",
+    "batch_size": 10000,
+    "partition_query": "UNWIND $ids AS nid MATCH (message:Message) WHERE id(message)=nid MATCH (message)<-[:LIKES]-(:Person),(message)<-[:REPLY_OF]-(:Comment) RETURN id(message) AS message,count(*) AS cnt",
+    "audit_query": "MATCH (message:Message)<-[:LIKES]-(:Person),(message)<-[:REPLY_OF]-(:Comment) RETURN id(message) AS message,count(*) AS cnt"
+   }
+  },
+  "VQ5": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ5 MATCH (message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) WITH message,tag2,COUNT(*) AS pathCount RETURN message,tag2,pathCount",
+   "spec": {
+    "label": "Message",
+    "columns": "message,tag2,pathCount",
+    "batch_size": 10000,
+    "partition_query": "UNWIND $ids AS nid MATCH (message:Message) WHERE id(message)=nid MATCH (message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) RETURN id(message) AS message,id(tag2) AS tag2,count(*) AS pathCount",
+    "audit_query": "MATCH (message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) RETURN id(message) AS message,id(tag2) AS tag2,count(*) AS pathCount"
+   }
+  },
+  "VQ6": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ6 MATCH (person:Person) OPTIONAL MATCH (person)-[:KNOWS]-(neighbor:Person)-[:HAS_INTEREST]->(tag:Tag) WITH person,COUNT(tag) AS neighborInterestCount RETURN person,neighborInterestCount",
+   "spec": {
+    "label": "Person",
+    "columns": "person,neighborInterestCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid RETURN id(person) AS person,count { MATCH (person)-[:KNOWS]-(neighbor:Person)-[:HAS_INTEREST]->(:Tag) } AS neighborInterestCount",
+    "audit_query": "MATCH (person:Person) RETURN id(person) AS person,count { MATCH (person)-[:KNOWS]-(neighbor:Person)-[:HAS_INTEREST]->(:Tag) } AS neighborInterestCount"
+   }
+  },
+  "VQ7": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ7 MATCH (message:Message) OPTIONAL MATCH (message)<-[like:LIKES]-(liker:Person) WITH message,COUNT(like) AS likeCount OPTIONAL MATCH (message)<-[reply:REPLY_OF]-(replier:Comment) WITH message,likeCount,COUNT(reply) AS replyCount RETURN message,likeCount,replyCount",
+   "spec": {
+    "label": "Message",
+    "columns": "message,likeCount,replyCount",
+    "batch_size": 10000,
+    "partition_query": "UNWIND $ids AS nid MATCH (message:Message) WHERE id(message)=nid RETURN id(message) AS message,count { MATCH (message)<-[:LIKES]-(:Person) } AS likeCount,count { MATCH (message)<-[:REPLY_OF]-(:Comment) } AS replyCount",
+    "audit_query": "MATCH (message:Message) RETURN id(message) AS message,count { MATCH (message)<-[:LIKES]-(:Person) } AS likeCount,count { MATCH (message)<-[:REPLY_OF]-(:Comment) } AS replyCount"
+   }
+  },
+  "VQ8": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VQ8 MATCH (tag1:Tag)<-[:HAS_TAG]-(message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) WITH tag1,tag2,COUNT(*) AS pathCount RETURN tag1,tag2,pathCount",
+   "spec": {
+    "label": "Tag",
+    "columns": "tag1,tag2,pathCount",
+    "batch_size": 10,
+    "partition_query": "UNWIND $ids AS nid MATCH (tag1:Tag) WHERE id(tag1)=nid MATCH (tag1)<-[:HAS_TAG]-(message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) WHERE NOT EXISTS { MATCH (comment)-[:HAS_TAG]->(tag1) } AND tag1 <> tag2 RETURN id(tag1) AS tag1,id(tag2) AS tag2,count(*) AS pathCount",
+    "audit_query": "MATCH (tag1:Tag)<-[:HAS_TAG]-(message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) WHERE NOT EXISTS { MATCH (comment)-[:HAS_TAG]->(tag1) } AND tag1 <> tag2 RETURN id(tag1) AS tag1,id(tag2) AS tag2,count(*) AS pathCount"
+   }
+  }
+ },
+ "dynamic": {},
+ "query_views": {
+  "Q1": [
+   "VQ1"
+  ],
+  "Q2": [
+   "VQ2F",
+   "VQ2R"
+  ],
+  "Q3": [
+   "VQ3"
+  ],
+  "Q4": [
+   "VQ4"
+  ],
+  "Q5": [
+   "VQ5"
+  ],
+  "Q6": [
+   "VQ6"
+  ],
+  "Q7": [
+   "VQ7"
+  ],
+  "Q8": [
+   "VQ8"
+  ]
+ },
+ "index_equivalence": {
+  "VQ1": "Forum.lsqb_q1_path_count (lsqb/q1/index.cypher)",
+  "VQ2F": "KNOWS.q2_cnt_fwd (lsqb/q2/index.cypher), keyed by the KNOWS id",
+  "VQ2R": "KNOWS.q2_cnt_rev (lsqb/q2/index.cypher), keyed by the KNOWS id",
+  "VQ3": "Person.lsqb_q3_country_id (lsqb/q3/index.cypher) as the Country node id (country ids are unique)",
+  "VQ4": "Message.q4_msg_cnt (lsqb/q4/index.cypher)",
+  "VQ5": "LSQB_Q5_TAG2 {pathCount} (lsqb/q5/index.cypher) as (message, tag2) records",
+  "VQ6": "Person.lsqb_q6_neighbor_interest_count (lsqb/q6/index.cypher), every person",
+  "VQ7": "Message.q7_like_cnt, Message.q7_reply_count (lsqb/q7/index.cypher), every message",
+  "VQ8": "LSQB_Q8_TAG_PAIR {pathCount} (lsqb/q8/index.cypher) as (tag1, tag2) records"
+ },
+ "source": "Exp-1 Neo4j+ index set of this checkout (Neo4j/queries/index/lsqb)"
+}

@@ -1,0 +1,19 @@
+// BI17 uses the same linear message -[:ROOT_POST]-> root-post boundary as
+// Neo4j and NeuG. Remove artifacts from superseded Kuzu-only experiments.
+
+ALTER TABLE POST DROP IF EXISTS rootPostId;
+ALTER TABLE POST DROP IF EXISTS rootForumId;
+ALTER TABLE COMMENT DROP IF EXISTS rootPostId;
+ALTER TABLE COMMENT DROP IF EXISTS rootForumId;
+DROP TABLE IF EXISTS BI17_MESSAGE_CONTEXT;
+DROP TABLE IF EXISTS ROOT_FORUM;
+
+DROP TABLE IF EXISTS ROOT_POST;
+CREATE REL TABLE ROOT_POST(FROM COMMENT TO POST, FROM POST TO POST);
+
+MATCH (post:POST)
+CREATE (post)-[:ROOT_POST]->(post);
+
+MATCH (comment:COMMENT)-[:REPLYOF*1..]->(post:POST)
+WITH DISTINCT comment, post
+CREATE (comment)-[:ROOT_POST]->(post);

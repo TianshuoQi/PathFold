@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+96,tag=John_Adams,221,3,73.666667,218
+97,tag=Uruguay,220,3,73.333333,217
+95,tag=Friedrich_Schiller,136,3,45.333333,133
+94,tag=Woody_Allen,101,3,33.666667,98
+98,tag=John_Lennon,93,3,31.000000,90

@@ -1,0 +1,64 @@
+{
+  "schema": "graph-bi-expanded.yaml",
+  "constraints": {
+    "exact_arithmetic": false
+  },
+  "limits": {
+    "path": 3,
+    "columns": 3,
+    "local": 128,
+    "views": 2,
+    "max_generated": 100000,
+    "max_combinations": 100000
+  },
+  "carriers": [
+    {
+      "name": "BI scalar vertex properties",
+      "kind": "vertex",
+      "source_labels": [
+        "PLACE",
+        "PERSON",
+        "COMMENT",
+        "POST",
+        "FORUM",
+        "TAG",
+        "TAGCLASS",
+        "ORGANISATION"
+      ],
+      "unique_key": true,
+      "covers_all_keys": true,
+      "preserves_null": true,
+      "preserves_group_presence": true
+    },
+    {
+      "name": "Typed endpoint-pair path summaries",
+      "kind": "derived_edge",
+      "source_labels": [
+        "PLACE",
+        "PERSON",
+        "COMMENT",
+        "POST",
+        "FORUM",
+        "TAG",
+        "TAGCLASS",
+        "ORGANISATION"
+      ],
+      "destination_labels": [
+        "PLACE",
+        "PERSON",
+        "COMMENT",
+        "POST",
+        "FORUM",
+        "TAG",
+        "TAGCLASS",
+        "ORGANISATION"
+      ],
+      "relationship_type": "IDX_PATH_SUMMARY",
+      "unique_key": true,
+      "covers_all_keys": true,
+      "preserves_null": true,
+      "preserves_group_presence": true
+    }
+  ],
+  "storage_contract": "Proposed derived-edge storage for each typed endpoint pair (label, primary key) and candidate namespace, with one valid record per key, NULL preservation and valid-row flags. This declares candidate placement capability; it does not declare source-edge uniqueness or materialize indexes."
+}

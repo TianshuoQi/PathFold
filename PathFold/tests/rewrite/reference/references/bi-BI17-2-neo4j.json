@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI17",
+  "parameters": {
+    "tag": "Boogie_Oogie_Oogie",
+    "delta": 11
+  },
+  "rows": [],
+  "seconds": 0.011133115040138364
+}

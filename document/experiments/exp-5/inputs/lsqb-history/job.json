@@ -1,0 +1,445 @@
+{
+  "benchmark_scope": {
+    "dataset": "lsqb",
+    "exclusions": [],
+    "manual_queries_or_catalog_used_for_generation": false,
+    "physical_carrier_kinds": [
+      "vertex",
+      "derived_edge"
+    ],
+    "relationship_contract_scope": "validated immutable database snapshot",
+    "runtime_dependent_predicates_allowed_in_views": false,
+    "source_relationship_uniqueness_assumed": false
+  },
+  "carriers": [
+    {
+      "covers_all_keys": true,
+      "kind": "vertex",
+      "name": "lsqb vertex properties",
+      "preserves_group_presence": true,
+      "preserves_null": true,
+      "resolves_destination_id": true,
+      "scalar_types": [
+        "INT64",
+        "DOUBLE",
+        "BOOL",
+        "STRING",
+        "TIMESTAMP",
+        "DATE"
+      ],
+      "source_labels": [
+        "Company",
+        "University",
+        "Continent",
+        "Country",
+        "City",
+        "Tag",
+        "TagClass",
+        "Forum",
+        "Comment",
+        "Post",
+        "Person"
+      ],
+      "unique_key": true
+    },
+    {
+      "covers_all_keys": true,
+      "destination_labels": [
+        "Company",
+        "University",
+        "Continent",
+        "Country",
+        "City",
+        "Tag",
+        "TagClass",
+        "Forum",
+        "Comment",
+        "Post",
+        "Person"
+      ],
+      "kind": "derived_edge",
+      "name": "lsqb derived pairs",
+      "preserves_group_presence": true,
+      "preserves_null": true,
+      "relationship_type": "IDX_SUMMARY",
+      "resolves_destination_id": true,
+      "scalar_types": [
+        "INT64",
+        "DOUBLE",
+        "BOOL",
+        "STRING",
+        "TIMESTAMP",
+        "DATE"
+      ],
+      "source_labels": [
+        "Company",
+        "University",
+        "Continent",
+        "Country",
+        "City",
+        "Tag",
+        "TagClass",
+        "Forum",
+        "Comment",
+        "Post",
+        "Person"
+      ],
+      "unique_key": true
+    }
+  ],
+  "constraints": {
+    "exact_arithmetic": false,
+    "relationships": [
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "City_isPartOf_Country"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Comment_hasCreator_Person"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Comment_isLocatedIn_Country"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Comment_replyOf_Comment"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Comment_replyOf_Post"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Company_isLocatedIn_Country"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Country_isPartOf_Continent"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": true,
+        "at_most_one_outgoing": false,
+        "types": [
+          "Forum_containerOf_Post"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Forum_hasModerator_Person"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Person_isLocatedIn_City"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Person_studyAt_University"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Post_hasCreator_Person"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Post_isLocatedIn_Country"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "TagClass_isSubclassOf_TagClass"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "Tag_hasType_TagClass"
+        ],
+        "unique_endpoints": true
+      },
+      {
+        "at_most_one_incoming": false,
+        "at_most_one_outgoing": true,
+        "types": [
+          "University_isLocatedIn_City"
+        ],
+        "unique_endpoints": true
+      }
+    ]
+  },
+  "history_metadata": {
+    "candidate_generation_allowed": true,
+    "distribution": "uniform",
+    "execution_count": 100000,
+    "frequency_semantics": "normalized synthetic request counts; no QPS or concurrency model",
+    "history_design": "selection/runs/lsqb-implicit-cost-v1-2026-11-05/source-complete/prepare/history-design.json",
+    "parameter_mode": "shared",
+    "synthetic": true,
+    "trace_sha256": "a7a0575d6169dcdb97c5e8b31b9670433a196b164644874226e9d37c841ca8a5"
+  },
+  "limits": {
+    "columns": 8,
+    "complete": true,
+    "local": 128,
+    "max_combinations": 262144,
+    "max_generated": 32768,
+    "path": 4,
+    "predicate_subsets": 64,
+    "prefixes": true,
+    "views": 3
+  },
+  "queries": [
+    {
+      "cypher": "MATCH (:Country)<-[:City_isPartOf_Country]-(:City)<-[:Person_isLocatedIn_City]-(:Person)<-[:Forum_hasMember_Person]-(:Forum)-[:Forum_containerOf_Post]->(:Post)<-[:Comment_replyOf_Post]-(:Comment)-[:Comment_hasTag_Tag]->(:Tag)-[:Tag_hasType_TagClass]->(:TagClass)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 3083,
+          "id": "q1-0",
+          "parameters": {},
+          "template": "q1"
+        }
+      ],
+      "id": "q1",
+      "names": [
+        "q1"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q1",
+      "templates": [
+        "q1"
+      ]
+    },
+    {
+      "cypher": "MATCH (person1:Person)-[:Person_knows_Person]-(person2:Person),\n      (person1)<-[:Comment_hasCreator_Person]-(comment:Comment)-[:Comment_replyOf_Post]->(post:Post)-[:Post_hasCreator_Person]->(person2)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 381,
+          "id": "q2-0",
+          "parameters": {},
+          "template": "q2"
+        }
+      ],
+      "id": "q2",
+      "names": [
+        "q2"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q2",
+      "templates": [
+        "q2"
+      ]
+    },
+    {
+      "cypher": "MATCH (person2:Person)-[:Person_isLocatedIn_City]->(city2:City)-[:City_isPartOf_Country]->(country),\n      (country:Country)<-[:City_isPartOf_Country]-(city1:City)<-[:Person_isLocatedIn_City]-(person1:Person)-[:Person_knows_Person]-(person2)-[:Person_knows_Person]-(person3:Person)-[:Person_isLocatedIn_City]->(city3:City)-[:City_isPartOf_Country]->(country),\n      (person3)-[:Person_knows_Person]-(person1)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 8559,
+          "id": "q3-0",
+          "parameters": {},
+          "template": "q3"
+        }
+      ],
+      "id": "q3",
+      "names": [
+        "q3"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q3",
+      "templates": [
+        "q3"
+      ]
+    },
+    {
+      "cypher": "MATCH (:Tag)<-[:Post_hasTag_Tag|:Comment_hasTag_Tag]-(message:Post:Comment)-[:Post_hasCreator_Person|:Comment_hasCreator_Person]->(creator:Person),\n      (message)<-[:Person_likes_Comment|:Person_likes_Post]-(liker:Person),\n      (message)<-[:Comment_replyOf_Comment|:Comment_replyOf_Post]-(comment:Comment)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 51034,
+          "id": "q4-0",
+          "parameters": {},
+          "template": "q4"
+        }
+      ],
+      "id": "q4",
+      "names": [
+        "q4"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q4",
+      "templates": [
+        "q4"
+      ]
+    },
+    {
+      "cypher": "MATCH (tag1:Tag)<-[:Post_hasTag_Tag|:Comment_hasTag_Tag]-(message:Post:Comment)<-[:Comment_replyOf_Post|:Comment_replyOf_Comment]-(comment:Comment)-[:Comment_hasTag_Tag]->(tag2:Tag)\nWHERE id(tag1) <> id(tag2)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 4803,
+          "id": "q5-0",
+          "parameters": {},
+          "template": "q5"
+        }
+      ],
+      "id": "q5",
+      "names": [
+        "q5"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q5",
+      "templates": [
+        "q5"
+      ]
+    },
+    {
+      "cypher": "MATCH (person3:Person)-[:Person_hasInterest_Tag]->(tag:Tag)\nWITH person3, count(tag) AS interestCount\nMATCH (person1:Person)-[:Person_knows_Person]-(person2:Person)-[:Person_knows_Person]-(person3)\nWHERE id(person1) <> id(person3)\nRETURN sum(interestCount) AS count",
+      "executions": [
+        {
+          "count": 5091,
+          "id": "q6-0",
+          "parameters": {},
+          "template": "q6"
+        }
+      ],
+      "id": "q6",
+      "names": [
+        "q6"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q6",
+      "templates": [
+        "q6"
+      ]
+    },
+    {
+      "cypher": "MATCH (:Tag)<-[:Post_hasTag_Tag|:Comment_hasTag_Tag]-(message:Post:Comment)-[:Post_hasCreator_Person|:Comment_hasCreator_Person]->(creator:Person)\nOPTIONAL MATCH (message)<-[:Person_likes_Comment|:Person_likes_Post]-(liker:Person)\nOPTIONAL MATCH (message)<-[:Comment_replyOf_Comment|:Comment_replyOf_Post]-(comment:Comment)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 14856,
+          "id": "q7-0",
+          "parameters": {},
+          "template": "q7"
+        }
+      ],
+      "id": "q7",
+      "names": [
+        "q7"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q7",
+      "templates": [
+        "q7"
+      ]
+    },
+    {
+      "cypher": "MATCH (tag1:Tag)<-[:Post_hasTag_Tag|:Comment_hasTag_Tag]-(message:Post:Comment)<-[:Comment_replyOf_Post|:Comment_replyOf_Comment]-(comment:Comment)-[:Comment_hasTag_Tag]->(tag2:Tag)\nWHERE NOT EXISTS { MATCH (comment)-[:Comment_hasTag_Tag]->(tag1) }\n  AND id(tag1) <> id(tag2)\nRETURN count(*) AS count",
+      "executions": [
+        {
+          "count": 10258,
+          "id": "q8-0",
+          "parameters": {},
+          "template": "q8"
+        }
+      ],
+      "id": "q8",
+      "names": [
+        "q8"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q8",
+      "templates": [
+        "q8"
+      ]
+    },
+    {
+      "cypher": "MATCH (person1:Person)-[:Person_knows_Person]-(person2:Person)-[:Person_knows_Person]-(person3:Person)\nWHERE NOT EXISTS { MATCH (person1)-[:Person_knows_Person]-(person3) }\n  AND id(person1) <> id(person3)\nWITH person3, count(*) AS pathCount\nMATCH (person3)-[:Person_hasInterest_Tag]->(tag:Tag)\nRETURN sum(pathCount) AS count",
+      "executions": [
+        {
+          "count": 1935,
+          "id": "q9-0",
+          "parameters": {},
+          "template": "q9"
+        }
+      ],
+      "id": "q9",
+      "names": [
+        "q9"
+      ],
+      "parameter_types": {},
+      "role": "workload",
+      "structural_parameters": [],
+      "template_id": "q9",
+      "templates": [
+        "q9"
+      ]
+    }
+  ],
+  "schema": "schema.yaml"
+}

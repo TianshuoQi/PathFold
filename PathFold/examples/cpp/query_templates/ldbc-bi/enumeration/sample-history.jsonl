@@ -1,0 +1,6 @@
+{"execution_id": "bi4-date-a", "template_id": "bi4", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 12}
+{"execution_id": "bi4-date-b", "template_id": "bi4", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 8}
+{"execution_id": "bi5-tag-a", "template_id": "bi5", "parameters": {"tag": "Music"}, "count": 7}
+{"execution_id": "bi5-tag-b", "template_id": "bi5", "parameters": {"tag": "Sports"}, "count": 3}
+{"execution_id": "bi6-distinct", "template_id": "bi6", "parameters": {"tag": "Music"}, "count": 2}
+{"execution_id": "bi11-country", "template_id": "bi11", "parameters": {"country": "China", "startDate": "2010-01-01T00:00:00", "endDate": "2013-01-01T00:00:00"}, "count": 4}

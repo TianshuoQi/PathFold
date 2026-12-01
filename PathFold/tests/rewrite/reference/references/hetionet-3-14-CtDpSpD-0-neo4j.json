@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "workload": "hetionet",
+  "query": "3-14-CtDpSpD",
+  "parameters": {},
+  "rows": [
+    [
+      327670
+    ]
+  ],
+  "seconds": 0.06569413584657013
+}

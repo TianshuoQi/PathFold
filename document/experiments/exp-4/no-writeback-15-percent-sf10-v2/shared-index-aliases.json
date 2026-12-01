@@ -1,0 +1,14 @@
+{
+  "bi9": {
+    "measured_index": "bi3",
+    "target": "ROOT_POST()"
+  },
+  "bi10": {
+    "measured_index": "bi3",
+    "target": "PERSON(countryName)"
+  },
+  "bi17": {
+    "measured_index": "bi3",
+    "target": "ROOT_POST()"
+  }
+}

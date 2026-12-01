@@ -1,0 +1,17 @@
+# Copy outside the repository; migrate validated, stopped baseline databases first.
+[paths]
+database_root = "/path/to/databases/sf10"
+results_root = "/path/to/results/exp-2/reproduction-01"
+
+[engines.perf]
+root = "/path/to/software/PathFold-index-build"
+build_dir = "/path/to/software/PathFold-index-build/build"
+
+[engines.current]
+root = "/path/to/software/PathFold-runtime"
+build_dir = "/path/to/software/PathFold-runtime/build"
+
+# Hetionet v1.0 is not an SF10 dataset. It also uses one shared optimized copy.
+[databases.neug]
+hetionet_baseline = "/path/to/databases/neug/hetionet-baseline"
+hetionet_optimized = "/path/to/databases/neug/hetionet-optimized"

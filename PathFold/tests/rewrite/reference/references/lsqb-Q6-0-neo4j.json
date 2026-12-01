@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "workload": "lsqb",
+  "query": "Q6",
+  "parameters": {},
+  "rows": [
+    [
+      1668134320
+    ]
+  ],
+  "seconds": 45.275643442058936
+}

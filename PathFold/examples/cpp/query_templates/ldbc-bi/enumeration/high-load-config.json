@@ -1,0 +1,22 @@
+{
+  "schema": "../../../../../tests/resources/ldbc/configs/graph-bi.yaml",
+  "constraints": {"exact_arithmetic": false},
+  "limits": {"path": 3, "columns": 3, "local": 128, "views": 2, "max_generated": 100000, "max_combinations": 100000},
+  "carriers": [
+    {
+      "name": "BI scalar vertex properties",
+      "kind": "vertex",
+      "source_labels": ["PLACE", "PERSON", "COMMENT", "POST", "FORUM", "TAG", "TAGCLASS", "ORGANISATION"],
+      "unique_key": true, "covers_all_keys": true, "preserves_null": true, "preserves_group_presence": true
+    },
+    {
+      "name": "Proposed typed endpoint-pair derived storage",
+      "kind": "derived_edge",
+      "source_labels": ["PLACE", "PERSON", "COMMENT", "POST", "FORUM", "TAG", "TAGCLASS", "ORGANISATION"],
+      "destination_labels": ["PLACE", "PERSON", "COMMENT", "POST", "FORUM", "TAG", "TAGCLASS", "ORGANISATION"],
+      "relationship_type": "IDX_WORKLOAD_PAIR",
+      "unique_key": true, "covers_all_keys": true, "preserves_null": true, "preserves_group_presence": true
+    }
+  ],
+  "storage_contract": "Proposed vertex properties and typed endpoint-pair derived edges must preserve absent groups and NULL. This is a declared storage design, not an inference from samples or an existing materialization. No directional cardinality or exact-arithmetic guarantee is inferred."
+}

@@ -1,0 +1,15 @@
+FILL PERSON(countryName) FROM (MATCH (person:PERSON)-[:ISLOCATEDIN]->(:PLACE)-[:ISPARTOF]->(country:PLACE) RETURN person.id, country.name);
+FILL ROOT_POST() FROM (MATCH (post:POST)<-[:REPLYOF*0..4294967295]-(message:COMMENT:POST) RETURN DISTINCT message.id, post.id);
+FILL BI3_FORUM_TAGCLASS() FROM (MATCH (forum:FORUM)-[:CONTAINEROF]->(post:POST)<-[:ROOT_POST]-(message:COMMENT:POST)-[:HASTAG]->(:TAG)-[:HASTYPE]->(tagClass:TAGCLASS) RETURN forum.id, tagClass.id, count(DISTINCT message));
+FILL BI4_MESSAGE_COUNT() FROM (MATCH (forum:FORUM)-[:CONTAINEROF]->(post:POST)<-[:REPLYOF*0..]-(message:COMMENT:POST)-[:HASCREATOR]->(person:PERSON) RETURN forum.id, person.id, count(DISTINCT message));
+FILL COMMENT(likeCount) FROM (MATCH (message:COMMENT)<-[:LIKES]-(liker:PERSON) RETURN message.id, count(liker));
+FILL COMMENT(replyCount) FROM (MATCH (message:COMMENT)<-[:REPLYOF]-(reply:COMMENT) RETURN message.id, count(reply));
+FILL POST(likeCount) FROM (MATCH (message:POST)<-[:LIKES]-(liker:PERSON) RETURN message.id, count(liker));
+FILL POST(replyCount) FROM (MATCH (message:POST)<-[:REPLYOF]-(reply:COMMENT) RETURN message.id, count(reply));
+FILL PERSON(likeCount) FROM (MATCH (person2:PERSON)<-[:HASCREATOR]-(message2:COMMENT:POST)<-[:LIKES]-(person3:PERSON) RETURN person2.id, count(person3));
+FILL KNOWS(bi14_case1_fwd, bi15_post_fwd, bi14_case2_rev) FROM (MATCH (pA:PERSON)-[knows:KNOWS]->(pB:PERSON) WITH pA, pB MATCH (pA)<-[:HASCREATOR]-(c:COMMENT)-[:REPLYOF]->(target:COMMENT:POST)-[:HASCREATOR]->(pB) RETURN pA.id, pB.id, count(c), sum(CASE label(target) = 'POST' WHEN TRUE THEN 1 ELSE 0 END), sum(1));
+FILL KNOWS(bi14_case1_rev, bi15_post_rev, bi14_case2_fwd) FROM (MATCH (pA:PERSON)-[knows:KNOWS]->(pB:PERSON) WITH pA, pB MATCH (pB)<-[:HASCREATOR]-(c:COMMENT)-[:REPLYOF]->(target:COMMENT:POST)-[:HASCREATOR]->(pA) RETURN pA.id, pB.id, count(c), sum(CASE label(target) = 'POST' WHEN TRUE THEN 1 ELSE 0 END), sum(1));
+FILL KNOWS(bi14_case3_fwd, bi14_case4_rev) FROM (MATCH (pA:PERSON)-[:KNOWS]->(pB:PERSON) WITH pA, pB MATCH (pA)-[:LIKES]->(m:COMMENT:POST)-[:HASCREATOR]->(pB) RETURN pA.id, pB.id, count(m), sum(1));
+FILL KNOWS(bi14_case3_rev, bi14_case4_fwd) FROM (MATCH (pA:PERSON)-[:KNOWS]->(pB:PERSON) WITH pA, pB MATCH (pB)-[:LIKES]->(m:COMMENT:POST)-[:HASCREATOR]->(pA) RETURN pA.id, pB.id, count(m), sum(1));
+FILL KNOWS(weight_bi19) FROM (MATCH (pA:PERSON)-[knows:KNOWS]->(pB:PERSON) WITH pA, pB, knows, knows.bi14_case1_fwd + knows.bi14_case1_rev AS replyCount WHERE replyCount > 0 WITH pA, pB, ROUND(40.0 - SQRT(replyCount), 0) AS score RETURN pA.id, pB.id, CASE WHEN score > 1.0 THEN score ELSE 1.0 END);
+MATCH (personA:PERSON)-[knows:KNOWS]->(personB:PERSON) MATCH (personA)-[saA:STUDYAT]->(university:ORGANISATION)<-[saB:STUDYAT]-(personB) WITH knows, min(CASE WHEN saA.classYear >= saB.classYear THEN saA.classYear - saB.classYear ELSE saB.classYear - saA.classYear END) + 1 AS weight SET knows.bi20_weight = cast(weight, 'DOUBLE');

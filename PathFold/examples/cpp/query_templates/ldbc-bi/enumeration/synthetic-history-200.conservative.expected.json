@@ -1,0 +1,45 @@
+{
+  "history_kind": "synthetic",
+  "source_templates": 20,
+  "history_rows": 220,
+  "excluded_warmups": 20,
+  "workload_executions": 200,
+  "prepared_query_variants": 21,
+  "candidate_definitions": 8,
+  "usage_witnesses": 10,
+  "coverage_records": 75,
+  "coverage_status_counts": {
+    "bind_error": 3,
+    "candidates": 3,
+    "no_candidate": 31,
+    "not_applicable": 32,
+    "unsupported": 6
+  },
+  "truncated_records": 0,
+  "candidate_ids": [
+    "I-5441e7bafdf6c712",
+    "I-faa72196c30ec166",
+    "I-ad0ac0cb169b63eb",
+    "I-d59f76957614c34a",
+    "I-a8fde0b56b65a052",
+    "I-476d47e9ee8ad858",
+    "I-dc61dbefd02378aa",
+    "I-2097e2f48d209395"
+  ],
+  "binding_failure_templates": [
+    "bi15a",
+    "bi19a",
+    "bi20"
+  ],
+  "history_sha256": "2775ccdebc9f33cbfe9a7ff369938aa3cfe6299de2693acad159e0f6454cad6b",
+  "scope": "Candidate enumeration and source-query rebinding only; no materialization, automatic rewrite execution, or performance claim.",
+  "binding_failure_properties": {
+    "bi15a": "weight",
+    "bi19a": "weight_bi19",
+    "bi20": "bi20_weight"
+  },
+  "format_version": 2,
+  "logical_candidate_definitions": 8,
+  "generated_attempts": 1060,
+  "combination_checks": 140
+}

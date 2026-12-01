@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI17",
+  "parameters": {
+    "tag": "Say_What_You_Want",
+    "delta": 15
+  },
+  "rows": [
+    [
+      10995116286648,
+      1
+    ]
+  ],
+  "seconds": 1.0535259449388832
+}

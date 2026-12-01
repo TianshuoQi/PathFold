@@ -1,0 +1,109 @@
+{
+  "root": "../../../queries/baseline/hetionet",
+  "templates": {
+    "2-01-CbGaD": {
+      "file": "2-01-CbGaD.cypher",
+      "sha256": "fc88728ddaeb934a946d020da7aafb36c5271135689d0e6bf9a9c377953ec946"
+    },
+    "2-02-CdGuD": {
+      "file": "2-02-CdGuD.cypher",
+      "sha256": "e4aa10854b6c91005bfc4ced57c04db37cc4262892ba940eac91d8bb2ace807c"
+    },
+    "2-03-CrCtD": {
+      "file": "2-03-CrCtD.cypher",
+      "sha256": "e0eae19cba3265f7241fda31a443910b37453eca64f824b57eca17e43d867514"
+    },
+    "2-04-CtDrD": {
+      "file": "2-04-CtDrD.cypher",
+      "sha256": "e96e595b7f0e473ad0236521132fc1923bef84dba496549804c4225491e8c134"
+    },
+    "2-05-CuGdD": {
+      "file": "2-05-CuGdD.cypher",
+      "sha256": "2cfaf5379d6244ca6352a8f1b614ecf80033697ffa339d72f2b8eed9354f2824"
+    },
+    "3-01-CbGbCtD": {
+      "file": "3-01-CbGbCtD.cypher",
+      "sha256": "b9c74504020564719c87dfaa3f8ef892d789418845c2e6dad2d27f4ed51d4528"
+    },
+    "3-02-CbGeAlD": {
+      "file": "3-02-CbGeAlD.cypher",
+      "sha256": "b5fe54cd2ea71dfa9fadea0425a1cd234ecdd515abc66b0660bcc3c78ab863de"
+    },
+    "3-03-CbGiGaD": {
+      "file": "3-03-CbGiGaD.cypher",
+      "sha256": "1b3f41949fffe04de9fa3b5fa0a88628ef2d4e010084ef4132c424b51c8a552d"
+    },
+    "3-04-CcSEcCtD": {
+      "file": "3-04-CcSEcCtD.cypher",
+      "sha256": "3edf756715b01f239042f00a8b3f829871980dee82e5df6f4d382ef9a18d2d52"
+    },
+    "3-05-CdGdCtD": {
+      "file": "3-05-CdGdCtD.cypher",
+      "sha256": "a0acaffc255e1ecc2106c90ae045081f1ee93d0aae662b1f2ae7bc346202ee39"
+    },
+    "3-06-CdGuCtD": {
+      "file": "3-06-CdGuCtD.cypher",
+      "sha256": "22135b4d805e0e231a700226f7d1ffb5071e4989d60a55499084e2b7d8489746"
+    },
+    "3-07-CiPCiCtD": {
+      "file": "3-07-CiPCiCtD.cypher",
+      "sha256": "0dcae172248962a4aca2fb7fb0a7a04e5a848ec3b1ee1d049019e8c524d68d06"
+    },
+    "3-08-CpDpCtD": {
+      "file": "3-08-CpDpCtD.cypher",
+      "sha256": "9419d49c2a9fade675c90e6b9ba3f662c26dc0217655825ff9bdfba3c8abdb1b"
+    },
+    "3-09-CrCrCtD": {
+      "file": "3-09-CrCrCtD.cypher",
+      "sha256": "6686686a995f04d6069fbe39546765c1b788e20d507c5a1234c27743414763f5"
+    },
+    "3-10-CrCbGaD": {
+      "file": "3-10-CrCbGaD.cypher",
+      "sha256": "73e4518f4c4a925414570bc5737a91c2d6209c650985f09bc95a65af0bb4c0c2"
+    },
+    "3-11-CtDdGdD": {
+      "file": "3-11-CtDdGdD.cypher",
+      "sha256": "88cc425124de4cebff44b72bb5a5055fad007f822e8718182b66ba8f33d213e1"
+    },
+    "3-12-CtDdGuD": {
+      "file": "3-12-CtDdGuD.cypher",
+      "sha256": "5e268d0389c11cabb4f04a0b86b87da3059bb0de31bde449ddd0454d61b0e1ea"
+    },
+    "3-13-CtDlAlD": {
+      "file": "3-13-CtDlAlD.cypher",
+      "sha256": "e206647a7fa7afb409a3eb73cf58d9a9c7cb042ab988ab725b897fdbe131143a"
+    },
+    "3-14-CtDpSpD": {
+      "file": "3-14-CtDpSpD.cypher",
+      "sha256": "1b08163bd73319ffcbd240ad4faa407c7938a3211540d57ea59d56a6cde0c823"
+    },
+    "3-15-CtDuGdD": {
+      "file": "3-15-CtDuGdD.cypher",
+      "sha256": "80ee855eae19ed825651830cc063eb3040434cfc917146843333a67253be5509"
+    },
+    "3-16-CtDuGuD": {
+      "file": "3-16-CtDuGuD.cypher",
+      "sha256": "15e6efe5953c5f70d2bc74d159874e01e5fba3140f56e2573210470af314ac91"
+    },
+    "3-17-CuGdCtD": {
+      "file": "3-17-CuGdCtD.cypher",
+      "sha256": "8d1e3cacde05b117c33ab4a14de6271eb21b03d81d0ecbec46cf5f1cd4b244d0"
+    },
+    "3-18-CuGuCtD": {
+      "file": "3-18-CuGuCtD.cypher",
+      "sha256": "72fcafd14dce81e4292cc4fe46d6631b427036dda89ec57417661225fa81568f"
+    },
+    "4-01-CbGiGiGaD": {
+      "file": "4-01-CbGiGiGaD.cypher",
+      "sha256": "cf3f4b430d2581d534eddce1faa57c45528be4cfe4f5fc64427ced2f0889d0e1"
+    },
+    "4-02-CbGpBPpGaD": {
+      "file": "4-02-CbGpBPpGaD.cypher",
+      "sha256": "4058dac0a228bf0783507ad225f87e2f1d4cd5a1be65517e33c4a0fa81f8ba13"
+    },
+    "4-03-CbGpPWpGaD": {
+      "file": "4-03-CbGpPWpGaD.cypher",
+      "sha256": "9c712bfeb1ab0c0ada4dc9b7e5638d59ae818840b2980b544c2a6e72ff1d329f"
+    }
+  }
+}

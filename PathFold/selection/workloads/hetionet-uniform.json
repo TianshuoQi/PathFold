@@ -1,0 +1,410 @@
+{
+  "dataset": "hetionet",
+  "description": "History input of 26 Hetionet queries; each ran 3 times, 78 benchmark executions in total.",
+  "provenance": {
+    "kind": "benchmark_history_with_reconstructed_query_text",
+    "execution_log": "../../results/hetionet-index-enumeration-20261030/history.csv",
+    "execution_log_sha256": "e308930fa12554fee98a1054c3befd6026dd0ac3120cedf39589d04d6802fc9f",
+    "query_text_snapshot": "../../results/hetionet-index-enumeration-20261030/candidates.json:queries",
+    "query_text_snapshot_sha256": "380f76f39d442fc07ba550faa1ca8a61fc64539a44ee06cf55d2a9cac329044c",
+    "historical_query_versions_verified": false,
+    "query_sha256_meaning": "Pins the supplied text snapshot, not the text version at historical execution time.",
+    "frequency_meaning": "Recorded benchmark performance executions, not business traffic or result cardinality.",
+    "source_record_rows_meaning": "1-based data record number in execution_log; the CSV header is excluded.",
+    "excluded_warmup_rows": [
+      1,
+      5,
+      9,
+      13,
+      17,
+      21,
+      25,
+      29,
+      33,
+      37,
+      41,
+      45,
+      49,
+      53,
+      57,
+      61,
+      65,
+      69,
+      73,
+      77,
+      81,
+      85,
+      89,
+      93,
+      97,
+      101
+    ],
+    "normalization": "Group identical query text and parameter types/values; preserve Cypher text and MATCH boundaries exactly."
+  },
+  "history": [
+    {
+      "execution_id": "2-01-CbGaD-history-group",
+      "query_id": "2-01-CbGaD",
+      "cypher": "MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene)\nMATCH (g)-[:ASSOCIATES_DaG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "fc88728ddaeb934a946d020da7aafb36c5271135689d0e6bf9a9c377953ec946",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "execution_id": "2-02-CdGuD-history-group",
+      "query_id": "2-02-CdGuD",
+      "cypher": "MATCH (c:Compound)-[:DOWNREGULATES_CdG]-(g:Gene)\nMATCH (g)-[:UPREGULATES_DuG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "e4aa10854b6c91005bfc4ced57c04db37cc4262892ba940eac91d8bb2ace807c",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "execution_id": "2-03-CrCtD-history-group",
+      "query_id": "2-03-CrCtD",
+      "cypher": "MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "e0eae19cba3265f7241fda31a443910b37453eca64f824b57eca17e43d867514",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "execution_id": "2-04-CtDrD-history-group",
+      "query_id": "2-04-CtDrD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:RESEMBLES_DrD]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "e96e595b7f0e473ad0236521132fc1923bef84dba496549804c4225491e8c134",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "execution_id": "2-05-CuGdD-history-group",
+      "query_id": "2-05-CuGdD",
+      "cypher": "MATCH (c:Compound)-[:UPREGULATES_CuG]-(g:Gene)\nMATCH (g)-[:DOWNREGULATES_DdG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "2cfaf5379d6244ca6352a8f1b614ecf80033697ffa339d72f2b8eed9354f2824",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "execution_id": "3-01-CbGbCtD-history-group",
+      "query_id": "3-01-CbGbCtD",
+      "cypher": "MATCH (c1:Compound)-[:BINDS_CbG]-(g:Gene)\nMATCH (g)-[:BINDS_CbG]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "b9c74504020564719c87dfaa3f8ef892d789418845c2e6dad2d27f4ed51d4528",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "execution_id": "3-02-CbGeAlD-history-group",
+      "query_id": "3-02-CbGeAlD",
+      "cypher": "MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene)\nMATCH (g)-[:EXPRESSES_AeG]-(a:Anatomy)\nMATCH (a)-[:LOCALIZES_DlA]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "b5fe54cd2ea71dfa9fadea0425a1cd234ecdd515abc66b0660bcc3c78ab863de",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "execution_id": "3-03-CbGiGaD-history-group",
+      "query_id": "3-03-CbGiGaD",
+      "cypher": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene)\nMATCH (g1)-[:INTERACTS_GiG]-(g2:Gene)\nMATCH (g2)-[:ASSOCIATES_DaG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "1b3f41949fffe04de9fa3b5fa0a88628ef2d4e010084ef4132c424b51c8a552d",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "execution_id": "3-04-CcSEcCtD-history-group",
+      "query_id": "3-04-CcSEcCtD",
+      "cypher": "MATCH (c1:Compound)-[:CAUSES_CcSE]-(se:SideEffect)\nMATCH (se)-[:CAUSES_CcSE]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "3edf756715b01f239042f00a8b3f829871980dee82e5df6f4d382ef9a18d2d52",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "execution_id": "3-05-CdGdCtD-history-group",
+      "query_id": "3-05-CdGdCtD",
+      "cypher": "MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene)\nMATCH (g)-[:DOWNREGULATES_CdG]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "a0acaffc255e1ecc2106c90ae045081f1ee93d0aae662b1f2ae7bc346202ee39",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        38,
+        39,
+        40
+      ]
+    },
+    {
+      "execution_id": "3-06-CdGuCtD-history-group",
+      "query_id": "3-06-CdGuCtD",
+      "cypher": "MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene)\nMATCH (g)-[:UPREGULATES_CuG]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "22135b4d805e0e231a700226f7d1ffb5071e4989d60a55499084e2b7d8489746",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "execution_id": "3-07-CiPCiCtD-history-group",
+      "query_id": "3-07-CiPCiCtD",
+      "cypher": "MATCH (c1:Compound)-[:INCLUDES_PCiC]-(pc:PharmacologicClass)\nMATCH (pc)-[:INCLUDES_PCiC]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "0dcae172248962a4aca2fb7fb0a7a04e5a848ec3b1ee1d049019e8c524d68d06",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        46,
+        47,
+        48
+      ]
+    },
+    {
+      "execution_id": "3-08-CpDpCtD-history-group",
+      "query_id": "3-08-CpDpCtD",
+      "cypher": "MATCH (c1:Compound)-[:PALLIATES_CpD]-(d1:Disease)\nMATCH (d1)-[:PALLIATES_CpD]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "9419d49c2a9fade675c90e6b9ba3f662c26dc0217655825ff9bdfba3c8abdb1b",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        50,
+        51,
+        52
+      ]
+    },
+    {
+      "execution_id": "3-09-CrCrCtD-history-group",
+      "query_id": "3-09-CrCrCtD",
+      "cypher": "MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound)\nMATCH (c2)-[:RESEMBLES_CrC]-(c3:Compound)\nMATCH (c3)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "6686686a995f04d6069fbe39546765c1b788e20d507c5a1234c27743414763f5",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        54,
+        55,
+        56
+      ]
+    },
+    {
+      "execution_id": "3-10-CrCbGaD-history-group",
+      "query_id": "3-10-CrCbGaD",
+      "cypher": "MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound)\nMATCH (c2)-[:BINDS_CbG]-(g:Gene)\nMATCH (g)-[:ASSOCIATES_DaG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "73e4518f4c4a925414570bc5737a91c2d6209c650985f09bc95a65af0bb4c0c2",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        58,
+        59,
+        60
+      ]
+    },
+    {
+      "execution_id": "3-11-CtDdGdD-history-group",
+      "query_id": "3-11-CtDdGdD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:DOWNREGULATES_DdG]-(g:Gene)\nMATCH (g)-[:DOWNREGULATES_DdG]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "88cc425124de4cebff44b72bb5a5055fad007f822e8718182b66ba8f33d213e1",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        62,
+        63,
+        64
+      ]
+    },
+    {
+      "execution_id": "3-12-CtDdGuD-history-group",
+      "query_id": "3-12-CtDdGuD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:DOWNREGULATES_DdG]-(g:Gene)\nMATCH (g)-[:UPREGULATES_DuG]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "5e268d0389c11cabb4f04a0b86b87da3059bb0de31bde449ddd0454d61b0e1ea",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        66,
+        67,
+        68
+      ]
+    },
+    {
+      "execution_id": "3-13-CtDlAlD-history-group",
+      "query_id": "3-13-CtDlAlD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:LOCALIZES_DlA]-(a:Anatomy)\nMATCH (a)-[:LOCALIZES_DlA]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "e206647a7fa7afb409a3eb73cf58d9a9c7cb042ab988ab725b897fdbe131143a",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        70,
+        71,
+        72
+      ]
+    },
+    {
+      "execution_id": "3-14-CtDpSpD-history-group",
+      "query_id": "3-14-CtDpSpD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:PRESENTS_DpS]-(s:Symptom)\nMATCH (s)-[:PRESENTS_DpS]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "1b08163bd73319ffcbd240ad4faa407c7938a3211540d57ea59d56a6cde0c823",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        74,
+        75,
+        76
+      ]
+    },
+    {
+      "execution_id": "3-15-CtDuGdD-history-group",
+      "query_id": "3-15-CtDuGdD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:UPREGULATES_DuG]-(g:Gene)\nMATCH (g)-[:DOWNREGULATES_DdG]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "80ee855eae19ed825651830cc063eb3040434cfc917146843333a67253be5509",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        78,
+        79,
+        80
+      ]
+    },
+    {
+      "execution_id": "3-16-CtDuGuD-history-group",
+      "query_id": "3-16-CtDuGuD",
+      "cypher": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease)\nMATCH (d1)-[:UPREGULATES_DuG]-(g:Gene)\nMATCH (g)-[:UPREGULATES_DuG]-(d2:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "15e6efe5953c5f70d2bc74d159874e01e5fba3140f56e2573210470af314ac91",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        82,
+        83,
+        84
+      ]
+    },
+    {
+      "execution_id": "3-17-CuGdCtD-history-group",
+      "query_id": "3-17-CuGdCtD",
+      "cypher": "MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene)\nMATCH (g)-[:DOWNREGULATES_CdG]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "8d1e3cacde05b117c33ab4a14de6271eb21b03d81d0ecbec46cf5f1cd4b244d0",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        86,
+        87,
+        88
+      ]
+    },
+    {
+      "execution_id": "3-18-CuGuCtD-history-group",
+      "query_id": "3-18-CuGuCtD",
+      "cypher": "MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene)\nMATCH (g)-[:UPREGULATES_CuG]-(c2:Compound)\nMATCH (c2)-[:TREATS_CtD]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "72fcafd14dce81e4292cc4fe46d6631b427036dda89ec57417661225fa81568f",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        90,
+        91,
+        92
+      ]
+    },
+    {
+      "execution_id": "4-01-CbGiGiGaD-history-group",
+      "query_id": "4-01-CbGiGiGaD",
+      "cypher": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene)\nMATCH (g1)-[:INTERACTS_GiG]-(g2:Gene)\nMATCH (g2)-[:INTERACTS_GiG]-(g3:Gene)\nMATCH (g3)-[:ASSOCIATES_DaG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "cf3f4b430d2581d534eddce1faa57c45528be4cfe4f5fc64427ced2f0889d0e1",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        94,
+        95,
+        96
+      ]
+    },
+    {
+      "execution_id": "4-02-CbGpBPpGaD-history-group",
+      "query_id": "4-02-CbGpBPpGaD",
+      "cypher": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene)\nMATCH (g1)-[:PARTICIPATES_GpBP]-(bp:BiologicalProcess)\nMATCH (bp)-[:PARTICIPATES_GpBP]-(g2:Gene)\nMATCH (g2)-[:ASSOCIATES_DaG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "4058dac0a228bf0783507ad225f87e2f1d4cd5a1be65517e33c4a0fa81f8ba13",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        100,
+        98,
+        99
+      ]
+    },
+    {
+      "execution_id": "4-03-CbGpPWpGaD-history-group",
+      "query_id": "4-03-CbGpPWpGaD",
+      "cypher": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene)\nMATCH (g1)-[:PARTICIPATES_GpPW]-(pw:Pathway)\nMATCH (pw)-[:PARTICIPATES_GpPW]-(g2:Gene)\nMATCH (g2)-[:ASSOCIATES_DaG]-(d:Disease)\nRETURN count(*) AS count\n",
+      "query_sha256": "9c712bfeb1ab0c0ada4dc9b7e5638d59ae818840b2980b544c2a6e72ff1d329f",
+      "parameters": {},
+      "count": 3,
+      "phase": "performance",
+      "source_record_rows": [
+        102,
+        103,
+        104
+      ]
+    }
+  ]
+}

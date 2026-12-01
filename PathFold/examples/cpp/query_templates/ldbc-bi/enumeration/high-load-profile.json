@@ -1,0 +1,9 @@
+{
+  "description": "Synthetic mixed arrivals with rotating hot templates and a burst; fractions partition events, not wall time.",
+  "phases": [
+    {"name": "mixed", "event_fraction": 0.25, "rate_multiplier": 1, "hot_templates": [], "hot_weight": 1},
+    {"name": "count_hotspot", "event_fraction": 0.25, "rate_multiplier": 1, "hot_templates": ["bi4", "bi5"], "hot_weight": 12},
+    {"name": "pair_burst", "event_fraction": 0.30, "rate_multiplier": 4, "hot_templates": ["bi11", "bi14a", "bi17"], "hot_weight": 12},
+    {"name": "aggregate_shift", "event_fraction": 0.20, "rate_multiplier": 0.5, "hot_templates": ["bi7", "bi13", "bi16"], "hot_weight": 8}
+  ]
+}

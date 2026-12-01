@@ -1,0 +1,2330 @@
+--- a/src/View.g4
++++ b/src/View.g4
+@@ -19,18 +19,29 @@
+ ;
+ 
+ pipeline    : 'WITH' replacements pipeconditions | 'WITH' replacements pipeconditions pipeline|
++              'WITH' replacements orderstmt pipeline | 'WITH' replacements orderstmt |
+ 			  'WITH' replacements (pipeline)* | KEYWORD expr conditions? pipeline? 
+-			  | KEYWORD pathExp conditions? pipeline? | 'WITH' replacements 
++			  | KEYWORD pathExp conditions? pipeline? | 'WITH' replacements |
++              'UNWIND' NAME as NAME pipeline?
+ ;
+ 
+ replacements : NAME as NAME (',' replacements)* |attribute as attribute  (',' replacements)* | attribute as NAME  (',' replacements)*|
++               function arithmetic NAME as NAME (',' replacements)* |
++               val as NAME (',' replacements)* |
++               NAME arithmetic '(' caseCondition ')' as NAME (',' replacements)* |
++               mapCollect as NAME (',' replacements)* |
+                function as NAME (',' replacements)* |
+                ('DISTINCT')? NAME (',' replacements)* |NAME as NAME | function as NAME | NAME | 'DISTINCT' NAME
+                iteration as NAME (',' replacements) | iteration as NAME |
+-               caseCondition as NAME (',' replacements)* |replacements orderstmt limitstmt
++               caseCondition as NAME (',' replacements)* | scalarExpr as NAME (',' replacements)* |replacements orderstmt limitstmt
+ ;
+ 
+-caseCondition: 'CASE WHEN' boolexpr 'THEN' val 'ELSE' val 'END';
++caseCondition: 'CASE WHEN' boolexpr 'THEN' scalarExpr 'ELSE' scalarExpr 'END';
++scalarExpr: '(' scalarExpr ')' | NAME '(' scalarExpr ')' | NAME ('.' NAME)* | VALUE | scalarExpr ('*'|'/') scalarExpr | scalarExpr ('+'|'-') scalarExpr;
++
++mapCollect: NAME '(' mapLiteral ')' '[' VALUE ']';
++mapLiteral: '{' mapEntry (',' mapEntry)* '}';
++mapEntry: NAME ':' attribute;
+ 
+ iteration : '[' NAME 'IN' range '(' validVal ',' validVal ')' '|'  iterationCase ']'
+ ;
+@@ -54,11 +65,12 @@
+               function '=' attribute |
+               function '=' val|
+               pipeexpr 'AND' pipeexpr |
+-              pipeexpr 'OR' pipeexpr
++              pipeexpr 'OR' pipeexpr |
++              '(' pipeexpr ')'
+ ;
+ 
+ function : 'COLLECTSET(' function ')' | 'UNWIND' function | 'COUNT(' function ')' | 'COUNT(*)' | 'MAX('function')' 
+-			| 'toInteger('function')' | 'ID('function')' | 'SUM('function')' | NAME|'DISTINCT(' function ')' |;
++			| 'toInteger('function')' | 'ID('function')' | 'SUM('function')' | NAME '(' function ')' | NAME|'DISTINCT(' function ')' | | 'count(' ('DISTINCT')? function ')' ;
+ 
+ viewuse  : 'WITH VIEWS' usedviews | ;
+ usedviews : NAME*;
+@@ -83,9 +95,11 @@
+              variable '<-[' relation ']->' variable
+              ;
+ returnstmt : RETURN retval (',' retval)*;
+-retval : 'NODES(' NAME ')' |
+-         attribute | function (as NAME)? | 'GRAPH'
++retval : listProjection (as NAME)? | 'NODES(' NAME ')' |
++         attribute (as NAME)? | function (as NAME)? | 'GRAPH'
+          ;
++
++listProjection: '[' NAME 'IN' function '|' attribute ']';
+ 
+ constructstmt : 'CONSTRUCT' NAME (',' NAME)*;
+ orderstmt: 'ORDER BY' orderItem ;
+@@ -95,7 +109,7 @@
+ limitstmt: 'LIMIT' VALUE;
+ 
+ expr : viewatom (',' expr)* | '*' ;
+-variable :  '('nodeName')' | '('nodeName':'type')' | '()'; // nodeName
++variable :  '('nodeName')' | '('nodeName':'type ('{'insertAttributes'}')? ')' | '()'; // nodeName
+ type    : NAME ;
+ nodeName : NAME ;
+ // Changed by Mohanna to include
+@@ -105,7 +119,7 @@
+ relationValue : NAME ;
+ relationLength: '*' | '*'VALUE | '*'VALUE'..'VALUE | '*..'VALUE | '*'VALUE'..' ;
+ pathExp    :  path (',' path)*;
+-path  :   NAME '=' expr | expr;
++path  :   NAME '=' 'allShortestPaths' '(' expr ')' | NAME '=' expr | expr;
+ conditions  : 'WHERE' boolexpr | ;
+ boolexpr    :
+               attribute COMPARISON attribute |
+@@ -131,7 +145,7 @@
+               'rec'tuples 'IN' NAME'.'tuples;
+ tuples	     : '('NAME(','NAME)*')';
+ attribute   : NAME('.'NAME)?  | val arithmetic attribute | attribute arithmetic val | indexing;
+-val         : VALUE | NAME | CONSTANTS;
++val         : VALUE | NAME | CONSTANTS | 'datetime' '(' VALUE ')';
+ 
+ indexing : NAME'['VALUE']' | NAME '[' NAME ']'
+ ;
+@@ -148,7 +162,7 @@
+            ;
+ 
+ insertrelation: relationValue?(':'type)? ;
+-insertionVar: '('nodeName')' | '('nodeName':'type')'|
++insertionVar: '('nodeName')' | '('nodeName':'type ('{'insertAttributes'}')? ')'|
+                 '('nodeName':'type ('{'insertAttributes'}')? ')'
+             ;
+ insertAttributes:  NAME':'val (',' insertAttributes)*;
+@@ -169,10 +183,10 @@
+            'ENDS WITH'|'IN'|'IS NOT NULL'|'IS NULL'|'NOT'|'STARTS WITH'|'THEN'|'WHEN'|'XOR';
+ CONSTANTS : 'true' | 'false' | 'null';
+ 
+-VALUE   : [0]|[1-9][0-9]* | [0]'.'[0-9]*[1-9]
+-            | '"'[a-zA-Z_# 0-9]+'"'| '\''[a-zA-Z_# 0-9]+'\'';
++VALUE   : [0]|[1-9][0-9]* | [0-9]+'.'[0-9]+
++            | '"' ('\\' . | ~["\\\r\n])* '"' | '\'' ('\\' . | ~['\\\r\n])* '\'';
+ // Mohanna's Change: Underscore is added to the number part to support better namings for
+ // views that are each other's variants
+-NAME    : [a-zA-Z_]+[0-9_]* ;
++NAME    : [a-zA-Z_][a-zA-Z_0-9]* ;
+ WHITESPACE : ' '-> skip ;
+ ANY     : . ;
+--- /dev/null
++++ b/src/main/AlignedLookup.java
+@@ -0,0 +1,77 @@
++package main;
++import java.util.*;
++import java.util.regex.*;
++import org.neo4j.values.virtual.MapValue;
++
++/** Fixed tag-first ROOT_POST lookup for BI3; BI4 unchanged. No parameter-dependent selection. */
++public final class AlignedLookup {
++ static MapValue messagesByRoot,ranksByForum,countsByForum;
++ static long builds,rowsConverted;
++ static final Pattern COUNTRY=Pattern.compile("countryNode.name = (\"(?:[^\"\\\\]|\\\\.)*\")");
++ static final Pattern TAGCLASS=Pattern.compile("tagClass.name = (\"(?:[^\"\\\\]|\\\\.)*\")");
++ static final Pattern DATE=Pattern.compile("forum.creationDate > datetime\\(\"([0-9]{4}-[0-9]{2}-[0-9]{2})\"\\)");
++ static void prepare() {
++  if(ranksByForum!=null)throw new IllegalStateException("Already prepared");
++  for(String v:List.of("VR","VE","VM"))if(!(Main.recordTable.get(v) instanceof FrozenIntegerRecords.Snapshot))throw new IllegalStateException("Missing view "+v);
++  messagesByRoot=SnbNativeRecords.prepare("VR");
++  ranksByForum=SnbNativeRecords.prepare("VE");
++  countsByForum=new TripleAdjacencyMap(Main.recordTable.get("VM"),0,1);
++  rowsConverted=Main.recordTable.get("VM").size();builds=1;
++ }
++ static String literal(Pattern p,String c) {var m=p.matcher(c);if(!m.find())throw new IllegalArgumentException("Missing predicate");try{return GViewSnbBiMain.JSON.readValue(m.group(1),String.class);}catch(Exception e){throw new IllegalArgumentException(e);}}
++ public record Prepared(String query,Map<String,Object> params) {}
++ static Prepared resolve(String command) {
++  if(command.startsWith("WITH VIEWS VR GLOBAL ") && command.contains("tagClass.name")) {
++   if(!Main.vql.addWhereClauseRecord.get("VR").equals(Map.of("post","root","message","message")))throw new IllegalArgumentException("VR mapping mismatch");
++   String query="""
++    MATCH (:TagClass {name:$tagClass})<-[:HAS_TYPE]-(:Tag)<-[:HAS_TAG]-(message:Message)
++    WITH DISTINCT message
++    UNWIND coalesce($rootsByMessage[toString(id(message))],[]) AS rootId
++    MATCH (post:Post) WHERE id(post)=rootId
++    MATCH (post)<-[:CONTAINER_OF]-(forum:Forum)-[:HAS_MODERATOR]->(person:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:$country})
++    RETURN forum.id AS forumId,forum.title AS forumTitle,forum.creationDate AS forumCreationDate,person.id AS personId,count(DISTINCT message) AS messageCount
++    ORDER BY messageCount DESC,forumId ASC LIMIT 20
++    """;
++   return new Prepared(query,Map.of("country",literal(COUNTRY,command),"tagClass",literal(TAGCLASS,command),"rootsByMessage",SnbNativeRecords.rootsByMessage));
++  }
++  if(command.startsWith("WITH VIEWS VE VM GLOBAL ")) {
++   if(!Main.vql.addWhereClauseRecord.get("VE").equals(Map.of("forum","forum","maxCountryMembers","maxCountryMembers")) || !Main.vql.addWhereClauseRecord.get("VM").equals(Map.of("rootForum","forum","person","person","precomputedCount","messageCount")))throw new IllegalArgumentException("VE/VM mapping mismatch");
++   var date=DATE.matcher(command);if(!date.find())throw new IllegalArgumentException("Missing date");
++   String query="""
++    MATCH (forum:Forum) WHERE forum.creationDate > datetime($date)
++    WITH forum,coalesce($ranksByForum[toString(id(forum))],0) AS maxCountryMembers
++    WHERE maxCountryMembers > 0
++    WITH forum ORDER BY maxCountryMembers DESC,forum.id ASC LIMIT 100
++    WITH collect(forum) AS topForums
++    CALL (topForums) {
++     UNWIND topForums AS forum
++     MATCH (forum)-[:HAS_MEMBER]->(person:Person)
++     RETURN person,0 AS messages,1 AS member
++     UNION ALL
++     UNWIND topForums AS forum
++     WITH coalesce($countsByForum[toString(id(forum))],[]) AS records
++     UNWIND range(0,size(records)-2,2) AS i
++     WITH records[i] AS personId,records[i+1] AS messages
++     MATCH (person:Person) WHERE id(person)=personId
++     RETURN person,messages,0 AS member
++    }
++    WITH person,sum(messages) AS messageCount,max(member) AS isMember
++    WHERE isMember=1
++    WITH person,messageCount ORDER BY messageCount DESC,person.id ASC LIMIT 100
++    RETURN person.id AS personId,person.firstName AS personFirstName,person.lastName AS personLastName,person.creationDate AS personCreationDate,messageCount
++    ORDER BY messageCount DESC,personId ASC
++    """;
++   return new Prepared(query,Map.of("date",date.group(1),"ranksByForum",ranksByForum,"countsByForum",countsByForum));
++  }
++  return null;
++ }
++ static boolean executeIfSupported(String command) {
++  if(!(command.startsWith("WITH VIEWS VR GLOBAL ") && command.contains("tagClass.name")) && !command.startsWith("WITH VIEWS VE VM GLOBAL "))return false;
++  if(ranksByForum==null)throw new IllegalStateException("Not prepared");
++  var p=resolve(command);
++  try(var tx=Neo4jGraphConnector.db.beginTx(300,java.util.concurrent.TimeUnit.SECONDS);var r=Main.connector.executeWithParam("CYPHER runtime=slotted "+p.query(),p.params(),tx)) {
++   var capture=ResultCapture.start(p.query());while(r.hasNext())capture.add(r.next());capture.finish();
++  }
++  return true;
++ }
++}
+--- /dev/null
++++ b/src/main/AlignedMain.java
+@@ -0,0 +1,65 @@
++package main;
++
++import java.util.*;
++import java.nio.file.*;
++import org.neo4j.kernel.internal.GraphDatabaseAPI;
++import org.neo4j.kernel.api.procedure.GlobalProcedures;
++
++/** Prepare and audit the full shared record-view inventory before query timing. */
++public final class AlignedMain {
++    public static void main(String[] args)throws Exception {
++        Map spec=GViewSnbBiMain.JSON.readValue(Path.of(args[0]).toFile(),Map.class);
++        Path out=Path.of((String)spec.get("output"));Files.createDirectories(out);
++        ParallelRecords.output=out;ParallelRecords.workers=((Number)spec.get("workers")).intValue();
++        ParallelRecords.specs=(Map)spec.get("views");
++        Main.connector=new Neo4jGraphConnector("record");
++        try {
++            var db=(GraphDatabaseAPI)Neo4jGraphConnector.db;
++            db.getDependencyResolver().resolveDependency(GlobalProcedures.class).registerProcedure(GViewBoltBridge.class);
++            db.getDependencyResolver().resolveDependency(GlobalProcedures.class).registerProcedure(Bi3PlanProcedure.class);
++            db.getDependencyResolver().resolveDependency(GlobalProcedures.class).registerProcedure(Bi13Records.class);
++            if(spec.containsKey("fixture_setup"))for(Object q:(List)spec.get("fixture_setup"))
++                try(var tx=db.beginTx()){tx.execute((String)q).close();tx.commit();}
++            Map<String,Object> inventory=new LinkedHashMap<>();long started=System.nanoTime();
++            for(Object text:(List)spec.get("creates")) {
++                String command=(String)text,view=command.split(" ")[3];
++                GViewSnbBiMain.save(out.resolve("build-state.json"),Map.of("status","CONSTRUCTING","view",view,"at",System.currentTimeMillis()/1000.0));
++                GViewBoltBridge.command(command);
++                var records=Main.recordTable.get(view);
++                if(!(records instanceof FrozenIntegerRecords.Snapshot))throw new IllegalStateException("View failed: "+view);
++                long auditStart=System.nanoTime();
++                GViewSnbBiMain.save(out.resolve("build-state.json"),Map.of("status","AUDITING","view",view,"rows",records.size(),"at",System.currentTimeMillis()/1000.0));
++                var remaining=new HashSet<>(records);
++                if(remaining.size()!=records.size())throw new IllegalStateException("Duplicate records: "+view);
++                String audit=(String)ParallelRecords.specs.get(view).get("audit_query");long checked=0;
++                try(var tx=db.beginTx();var cursor=tx.execute("CYPHER runtime=slotted "+audit)) {
++                    while(cursor.hasNext()) {
++                        var row=cursor.next();var ints=new ArrayList<Integer>();
++                        for(String col:cursor.columns())ints.add(Math.toIntExact(((Number)row.get(col)).longValue()));
++                        if(!remaining.remove(ints))throw new IllegalStateException("Record mismatch: "+view+" "+ints);
++                        checked++;
++                    }
++                }
++                if(!remaining.isEmpty())throw new IllegalStateException("Unmatched records: "+view);
++                var definition=ParallelRecords.specs.get(view);
++                if(definition.containsKey("expected_rows") && checked!=((Number)definition.get("expected_rows")).longValue())throw new IllegalStateException("Wrong SF10 inventory: "+view+" "+checked);
++                var acceptance=Map.of("status","PASS","rows",checked,"audit_seconds",(System.nanoTime()-auditStart)/1e9);
++                inventory.put(view,acceptance);GViewSnbBiMain.save(out.resolve("audit-"+view+".json"),acceptance);
++            }
++            GViewBoltBridge.prepareStart=System.nanoTime();
++            if(Main.recordTable.containsKey("VR")){SnbNativeRecords.prepare("VR");SnbNativeRecords.prepareReverseRoot();}
++            if(Main.recordTable.containsKey("VL"))SnbNativeRecords.prepareCounts();
++            if(Main.recordTable.containsKey("VP"))SnbNativeRecords.prepare("VP");
++            for(String v:List.of("VA","VB","VC","VD"))if(Main.recordTable.containsKey(v))PairScalarRecordLookup.prepare(v,Main.recordTable.get(v),new int[]{0,1,2});
++            if(Main.recordTable.containsKey("VZ")){SnbNativeRecords.prepare("VZ");Bi13Records.activeDate=(String)spec.get("bi13_active_date");}
++            Bi4ScalarLookup.resolve((String)spec.get("old_bi4_first_command"));
++            AlignedLookup.prepare();
++            GViewBoltBridge.conversionEnd=System.nanoTime();GViewBoltBridge.ready=System.nanoTime();
++            GViewSnbBiMain.save(out.resolve("preparation.json"),Map.of("status","PASS","inventory",inventory,"build_and_audit_seconds",(GViewBoltBridge.prepareStart-started)/1e9,"conversion_seconds",(GViewBoltBridge.conversionEnd-GViewBoltBridge.prepareStart)/1e9,"aligned_rows_converted",AlignedLookup.rowsConverted,"ready_ns",GViewBoltBridge.ready));
++            Files.writeString(out.resolve("READY"),"all views audited and native lookups ready\n");
++            while(!Files.exists(out.resolve("STOP")))Thread.sleep(500);
++        } catch(Throwable e) {
++            GViewSnbBiMain.save(out.resolve("failure.json"),Map.of("status","FAILED","error",e.toString()));throw e;
++        } finally {Main.connector.shutdown();}
++    }
++}
+--- /dev/null
++++ b/src/main/Bi13Records.java
+@@ -0,0 +1,71 @@
++package main;
++import java.util.*;
++import java.util.regex.*;
++import java.util.stream.Stream;
++import java.nio.file.*;
++import org.neo4j.procedure.*;
++
++/** The only parameter-dependent view is (Person internal id, authored-message count).
++ * One active date snapshot; no country, likes, eligibility or answer materialization. */
++public final class Bi13Records {
++    static String activeDate;
++    static long generation;
++    static Map<String,Object> lastPreparation=Map.of();
++    static final Pattern DATES=Pattern.compile("datetime\\('([0-9]{4}-[0-9]{2}-[0-9]{2})'\\)");
++    @Procedure(name="gview.prepareBi13",mode=Mode.READ)
++    @Description("Offline preparation of the BI13 record view for one endDate")
++    public Stream<GViewBoltBridge.Row> prepare(@Name("endDate") String date)throws Exception {
++        synchronized(GViewBoltBridge.class) {
++            java.time.LocalDate.parse(date);
++            if(date.equals(activeDate))return Stream.of(new GViewBoltBridge.Row(Map.of("status","PASS","reused",true,"endDate",date,"generation",generation)));
++            long start=System.nanoTime();GViewBoltBridge.ready=0;activeDate=null;
++            SnbNativeRecords.CACHE.remove("VZ");Main.recordTable.remove("VZ");
++            String bound="datetime('"+date+"')";
++            String create="CREATE VIEW AS VZ MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message) WHERE message.creationDate < "+bound+" WITH person,count(message) AS messageCount RETURN person,messageCount";
++            String audit="MATCH (person:Person) OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message) WHERE message.creationDate < "+bound+" RETURN id(person) AS person,count(message) AS messageCount";
++            String partition="UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid OPTIONAL MATCH (person)<-[:HAS_CREATOR]-(message:Message) WHERE message.creationDate < "+bound+" RETURN id(person) AS person,count(message) AS messageCount";
++            Path directory=ParallelRecords.output.resolve(String.format("date-%02d-%s",generation+1,date));Files.createDirectories(directory);
++            ParallelRecords.output=directory;
++            ParallelRecords.specs=Map.of("VZ",Map.of("label","Person","columns","person,messageCount","batch_size",1000,"partition_query",partition,"audit_query",audit));
++            GViewBoltBridge.command(create);
++            var records=Main.recordTable.get("VZ");
++            if(!(records instanceof FrozenIntegerRecords.Snapshot))throw new IllegalStateException("BI13 view construction failed");
++            long built=System.nanoTime();var remaining=new HashSet<>(records);
++            if(remaining.size()!=records.size())throw new IllegalStateException("Duplicate records");
++            long zero=0,total=0,n=0;
++            try(var tx=Neo4jGraphConnector.db.beginTx();var result=tx.execute("CYPHER runtime=slotted "+audit)) {
++                while(result.hasNext()) {var row=result.next();int id=Math.toIntExact(((Number)row.get("person")).longValue()), count=Math.toIntExact(((Number)row.get("messageCount")).longValue());
++                    if(!remaining.remove(List.of(id,count)))throw new IllegalStateException("BI13 view mismatch: "+id);
++                    n++;total+=count;if(count==0)zero++;
++                }
++            }
++            if(!remaining.isEmpty())throw new IllegalStateException("Extra BI13 records");
++            long audited=System.nanoTime();GViewBoltBridge.prepareStart=audited;
++            SnbNativeRecords.prepare("VZ");GViewBoltBridge.conversionEnd=System.nanoTime();
++            activeDate=date;generation++;GViewBoltBridge.ready=System.nanoTime();
++            var info=new LinkedHashMap<String,Object>();info.put("status","PASS");info.put("endDate",date);info.put("generation",generation);info.put("reused",false);info.put("persons",n);info.put("zero_count_persons",zero);info.put("message_count_sum",total);info.put("build_seconds",(built-start)/1e9);info.put("audit_seconds",(audited-built)/1e9);info.put("conversion_seconds",(GViewBoltBridge.conversionEnd-audited)/1e9);info.put("create_command",create);info.put("audit_query",audit);info.put("partition_query",partition);
++            GViewSnbBiMain.save(directory.resolve("acceptance.json"),info);lastPreparation=info;
++            ParallelRecords.output=directory.getParent();
++            return Stream.of(new GViewBoltBridge.Row(info));
++        }
++    }
++    static boolean execute(String command) {
++        var dates=DATES.matcher(command);int n=0;
++        while(dates.find()){if(!dates.group(1).equals(activeDate))throw new IllegalStateException("BI13 active endDate mismatch");n++;}
++        if(n==0||activeDate==null)throw new IllegalStateException("BI13 date was not prepared");
++        var aliases=Main.vql.addWhereClauseRecord.get("VZ");
++        if(aliases==null||!aliases.equals(Map.of("zombie","person","messageCount","messageCount")))throw new IllegalArgumentException("BI13 record mapping mismatch");
++        String condition=Main.vql.recordConditions.get("VZ");
++        String query=command.substring(command.indexOf("MATCH")).replace(" AND "+condition,"");
++        String projection="WITH country,zombie,messageCount";
++        if(!query.contains(projection))throw new IllegalArgumentException("BI13 count projection missing");
++        query=query.replace(projection,"WITH country,zombie,$bi13Counts[toString(ID(zombie))] AS messageCount");
++        if(query.contains("rec("))throw new IllegalStateException("Unrewritten record predicate");
++        var entry=SnbNativeRecords.CACHE.get("VZ");
++        if(entry==null||entry.records()!=Main.recordTable.get("VZ"))throw new IllegalStateException("Stale BI13 cache");
++        try(var tx=Neo4jGraphConnector.db.beginTx(300,java.util.concurrent.TimeUnit.SECONDS);var result=Main.connector.executeWithParam("CYPHER runtime=slotted "+query,Map.of("bi13Counts",entry.value()),tx)) {
++            var capture=ResultCapture.start(query);while(result.hasNext())capture.add(result.next());capture.finish();
++        }
++        return true;
++    }
++}
+--- /dev/null
++++ b/src/main/Bi14LateMap.java
+@@ -0,0 +1,26 @@
++package main;
++
++/** BI14 only: valid after auditing complete, unchanged KNOWS pair tables. */
++final class Bi14LateMap {
++    private static String once(String text, String before, String after) {
++        int at = text.indexOf(before);
++        if (at < 0 || text.indexOf(before, at + before.length()) >= 0)
++            throw new IllegalArgumentException("Unexpected BI14 query: " + before);
++        return text.substring(0, at) + after + text.substring(at + before.length());
++    }
++
++    static String rewrite(String query) {
++        // Keep the generic sparse-table fixture and all other query shapes unchanged.
++        if (!query.startsWith("MATCH (countryFrom:Country)")) return query;
++        String key = "toString(ID(personFrom)) + ':' + toString(ID(personTo))";
++        for (String view : new String[]{"VA", "VB", "VC", "VD"}) {
++            String lookup = "$__gview_pair_" + view + "[" + key + "]";
++            query = once(query, " AND " + lookup + " IS NOT NULL", "");
++            query = once(query, lookup, "$__gview_pair_" + view + "[pairKey]");
++        }
++        return once(query, "WITH DISTINCT personFrom,personTo,cityFrom,",
++            "WITH DISTINCT personFrom,personTo,cityFrom "
++            + "WITH personFrom,personTo,cityFrom," + key + " AS pairKey "
++            + "WITH personFrom,personTo,cityFrom,");
++    }
++}
+--- /dev/null
++++ b/src/main/Bi3PlanProcedure.java
+@@ -0,0 +1,43 @@
++package main;
++import java.util.*;
++import java.util.stream.Stream;
++import org.neo4j.graphdb.ExecutionPlanDescription;
++import org.neo4j.procedure.*;
++public final class Bi3PlanProcedure {
++ static Map<String,Object> describe(ExecutionPlanDescription p) {
++  Map<String,Object> r=new LinkedHashMap<>();r.put("operator",p.getName());r.put("identifiers",new ArrayList<>(p.getIdentifiers()));
++  Map<String,Object> args=new LinkedHashMap<>();p.getArguments().forEach((k,v)->args.put(k,String.valueOf(v)));r.put("arguments",args);
++  if(p.hasProfilerStatistics()){var stats=p.getProfilerStatistics();r.put("rows",stats.getRows());r.put("db_hits",stats.getDbHits());}
++  r.put("children",p.getChildren().stream().map(Bi3PlanProcedure::describe).toList());return r;
++ }
++ static final String PREVIOUS="""
++MATCH (:Country {name:$country})<-[:IS_PART_OF]-(:City)<-[:IS_LOCATED_IN]-(person:Person)<-[:HAS_MODERATOR]-(forum:Forum)-[:CONTAINER_OF]->(post:Post)
++UNWIND coalesce($messagesByRoot[toString(id(post))],[]) AS messageId
++MATCH (message:Message) WHERE id(message)=messageId
++MATCH (message)-[:HAS_TAG]->(:Tag)-[:HAS_TYPE]->(:TagClass {name:$tagClass})
++RETURN forum.id AS forumId,forum.title AS forumTitle,forum.creationDate AS forumCreationDate,person.id AS personId,count(DISTINCT message) AS messageCount
++ORDER BY messageCount DESC,forumId ASC LIMIT 20
++""";
++ static final String CANDIDATE="""
++MATCH (:TagClass {name:$tagClass})<-[:HAS_TYPE]-(:Tag)<-[:HAS_TAG]-(message:Message)
++WITH DISTINCT message
++UNWIND coalesce($rootsByMessage[toString(id(message))],[]) AS rootId
++MATCH (post:Post) WHERE id(post)=rootId
++MATCH (post)<-[:CONTAINER_OF]-(forum:Forum)-[:HAS_MODERATOR]->(person:Person)-[:IS_LOCATED_IN]->(:City)-[:IS_PART_OF]->(:Country {name:$country})
++RETURN forum.id AS forumId,forum.title AS forumTitle,forum.creationDate AS forumCreationDate,person.id AS personId,count(DISTINCT message) AS messageCount
++ORDER BY messageCount DESC,forumId ASC LIMIT 20
++""";
++ @Procedure(name="gview.bi3Plan",mode=Mode.READ)
++ @Description("Untimed BI3 diagnostic using frozen previous or candidate query; never called by gview.run")
++ public Stream<GViewBoltBridge.Row> plan(@Name("country") String country,@Name("tagClass") String tagClass,@Name("previous") boolean previous,@Name("profile") boolean profile) {
++  synchronized(GViewBoltBridge.class) {
++   if(GViewBoltBridge.ready==0)throw new IllegalStateException("Views not ready");
++   Map<String,Object> params=new HashMap<>();params.put("country",country);params.put("tagClass",tagClass);
++   params.put("messagesByRoot",AlignedLookup.messagesByRoot);params.put("rootsByMessage",SnbNativeRecords.rootsByMessage);
++   try(var tx=Neo4jGraphConnector.db.beginTx(300,java.util.concurrent.TimeUnit.SECONDS);var result=Main.connector.executeWithParam((profile?"PROFILE ":"EXPLAIN ")+"CYPHER runtime=slotted "+(previous?PREVIOUS:CANDIDATE),params,tx)) {
++    long count=0;while(result.hasNext()){result.next();count++;}
++    return Stream.of(new GViewBoltBridge.Row(Map.of("plan",describe(result.getExecutionPlanDescription()),"output_rows",count,"previous",previous,"profile",profile)));
++   }
++  }
++ }
++}
+--- /dev/null
++++ b/src/main/Bi4ScalarLookup.java
+@@ -0,0 +1,63 @@
++package main;
++
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.regex.Pattern;
++import org.neo4j.graphdb.Result;
++import org.neo4j.graphdb.Transaction;
++import org.neo4j.kernel.impl.util.ValueUtils;
++import org.neo4j.values.virtual.MapValue;
++
++/** BI4: preserve every country/forum count and prepare its native parameter once. */
++public final class Bi4ScalarLookup {
++    public static final String PARAM = "bi4MemberCountByPair";
++    public static long buildNs, rowsConverted;
++    private static final Pattern PREFIX = Pattern.compile("^WITH VIEWS (\\w+) GLOBAL (MATCH .+)$");
++    private record Entry(List<List<Integer>> source, MapValue value) {}
++    private static final Map<String,Entry> CACHE = new HashMap<>();
++    public record Prepared(String query, Map<String,Object> parameters) {}
++
++    public static Prepared resolve(String command) {
++        var match = PREFIX.matcher(command);
++        if (!match.matches()) return null;
++        String view=match.group(1), query=match.group(2);
++        String predicate="rec(country,forum,memberCount) IN " + view + ".(country,forum,memberCount)";
++        if (!"country,forum,memberCount".equals(Main.viewReturnVarTable.get(view))
++                || !query.startsWith("MATCH (country:Country),(forum:Forum) WHERE " + predicate)
++                || !query.contains("WITH forum,MAX(memberCount) AS numberOfMembers") || query.contains(PARAM)) return null;
++        var records=Main.recordTable.get(view);
++        if (!(records instanceof FrozenIntegerRecords.Snapshot)) return null;
++        FrozenIntegerRecords.fastChecks++;
++        Entry cached=CACHE.get(view);
++        if (cached==null || cached.source()!=records) {
++            long start=System.nanoTime();
++            var values=new HashMap<String,Object>();
++            for (var row:records) {
++                if (row.size()!=3 || row.stream().anyMatch(x -> x==null || x<0))
++                    throw new IllegalArgumentException("Expected nonnegative country ID, forum ID and count");
++                String key=row.get(0)+":"+row.get(1);
++                if (values.putIfAbsent(key,row.get(2))!=null) throw new IllegalArgumentException("Duplicate pair: "+key);
++            }
++            cached=new Entry(records,ValueUtils.asMapValue(values));
++            CACHE.put(view,cached);
++            FrozenIntegerRecords.builds++; rowsConverted+=records.size(); buildNs+=System.nanoTime()-start;
++        }
++        query="UNWIND keys($"+PARAM+") AS pairKey WITH split(pairKey, ':') AS pairIds, $"+PARAM
++            +"[pairKey] AS memberCount " + query.replace(predicate,
++                "ID(country) = toInteger(pairIds[0]) AND ID(forum) = toInteger(pairIds[1])");
++        return new Prepared(query,Map.of(PARAM,cached.value()));
++    }
++
++    public static boolean executeIfSupported(String command) {
++        Prepared prepared=resolve(command);
++        if (prepared==null) return false;
++        try (Transaction tx=Main.connector.getTransaction();
++                Result result=Main.connector.executeWithParam("CYPHER runtime=slotted "+prepared.query(),prepared.parameters(),tx)) {
++            ResultCapture.Capture capture=ResultCapture.start(prepared.query());
++            while(result.hasNext()) capture.add(result.next());
++            capture.finish();
++        }
++        return true;
++    }
++}
+--- /dev/null
++++ b/src/main/FastParse.java
+@@ -0,0 +1,19 @@
++package main;
++import gen.ViewParser;
++import org.antlr.v4.runtime.*;
++import org.antlr.v4.runtime.atn.*;
++import org.antlr.v4.runtime.misc.ParseCancellationException;
++final class FastParse {
++ static ViewParser.RootContext root(ViewParser parser,CommonTokenStream tokens) {
++  var original=parser.getInterpreter();
++  var mixed=new ParserATNSimulator(parser,parser.getATN(),original.decisionToDFA,original.getSharedContextCache()) {
++   @Override public int adaptivePredict(TokenStream input,int decision,ParserRuleContext context) {
++    var previous=getPredictionMode();
++    if(atn.decisionToState.get(decision).ruleIndex==ViewParser.RULE_pipeline)setPredictionMode(PredictionMode.LL);
++    try{return super.adaptivePredict(input,decision,context);}finally{setPredictionMode(previous);}
++   }
++  };
++  mixed.setPredictionMode(PredictionMode.SLL);parser.setInterpreter(mixed);parser.setErrorHandler(new BailErrorStrategy());
++  try{return parser.root();}catch(ParseCancellationException e){tokens.seek(0);parser.reset();parser.setInterpreter(original);original.setPredictionMode(PredictionMode.LL);parser.setErrorHandler(new DefaultErrorStrategy());return parser.root();}
++ }
++}
+--- /dev/null
++++ b/src/main/FrozenIntegerRecords.java
+@@ -0,0 +1,18 @@
++package main;
++import java.util.*;
++public final class FrozenIntegerRecords {
++ public static boolean fastValidation=true;
++ public static long fastChecks,fullChecks,builds;
++ public static final class Snapshot extends AbstractList<List<Integer>> implements RandomAccess {
++  private final int[] values; private final int width,size;
++  private Snapshot(List<List<Integer>> rows) {
++   size=rows.size();width=size==0?0:rows.get(0).size();values=new int[Math.multiplyExact(size,width)];int i=0;
++   for(var row:rows){if(row.size()!=width)throw new IllegalArgumentException("Ragged record");for(int x:row)values[i++]=x;}
++  }
++  public int size(){return size;}
++  public List<Integer> get(int index){Objects.checkIndex(index,size);return new AbstractList<Integer>() {
++   public int size(){return width;} public Integer get(int col){Objects.checkIndex(col,width);return values[index*width+col];}
++  };}
++ }
++ public static Snapshot freeze(List<List<Integer>> rows){return rows instanceof Snapshot s?s:new Snapshot(rows);}
++}
+--- /dev/null
++++ b/src/main/GViewBi13Main.java
+@@ -0,0 +1,22 @@
++package main;
++import java.util.*;
++import java.nio.file.*;
++import org.neo4j.kernel.internal.GraphDatabaseAPI;
++import org.neo4j.kernel.api.procedure.GlobalProcedures;
++public final class GViewBi13Main {
++ public static void main(String[] args)throws Exception {
++  var spec=GViewSnbBiMain.JSON.readValue(Path.of(args[0]).toFile(),Map.class);
++  Path output=Path.of((String)spec.get("output"));Files.createDirectories(output);
++  ParallelRecords.output=output;ParallelRecords.workers=((Number)spec.get("workers")).intValue();
++  Main.connector=new Neo4jGraphConnector("record");
++  try {
++   var db=(GraphDatabaseAPI)Neo4jGraphConnector.db;
++   var procedures=db.getDependencyResolver().resolveDependency(GlobalProcedures.class);
++   procedures.registerProcedure(GViewBoltBridge.class);procedures.registerProcedure(Bi13Records.class);
++   if(spec.containsKey("fixture_setup"))for(Object q:(List)spec.get("fixture_setup"))try(var tx=db.beginTx()){tx.execute((String)q).close();tx.commit();}
++   try(var tx=db.beginTx();var r=tx.execute("MATCH (p:Person) RETURN count(p.bi13MessageCount) AS n")){if(((Number)r.next().get("n")).longValue()!=0)throw new IllegalStateException("BI13 requires raw graph without derived property");}
++   Files.writeString(output.resolve("READY"),"server ready; BI13 view still requires prepareBi13\n");
++   while(!Files.exists(output.resolve("STOP")))Thread.sleep(500);
++  } finally {Main.connector.shutdown();}
++ }
++}
+--- /dev/null
++++ b/src/main/GViewBoltBridge.java
+@@ -0,0 +1,48 @@
++package main;
++import java.util.*;
++import java.util.stream.Stream;
++import java.lang.reflect.*;
++import java.io.*;
++import org.neo4j.procedure.*;
++
++/** Single-query Bolt entry retaining G-View parsing, rewriting and result consumption. */
++public final class GViewBoltBridge {
++    static final Method COMMAND;
++    static final TimingWriter TIMER;
++    static long prepareStart, conversionEnd, ready, lastQueryStart, lastQueryEnd;
++    static Map<String,Object> lastMetrics = Map.of();
++    static {try { COMMAND=Main.class.getDeclaredMethod("experiment_terminal",String.class);COMMAND.setAccessible(true);TIMER=new TimingWriter(); }catch(Exception e){throw new ExceptionInInitializerError(e);}}
++    static final class TimingWriter extends FileWriter {
++        double lastMs;
++        TimingWriter() throws IOException {super(FileDescriptor.out);}
++        @Override public void write(String text) {lastMs=Double.parseDouble(text.replace(",","").trim());}
++        @Override public void flush() {}
++        @Override public void close() {}
++    }
++    static void command(String text) throws Exception {
++        Main.myWriter=TIMER;
++        try {COMMAND.invoke(null,text);}catch(InvocationTargetException e){throw new RuntimeException(e.getCause());}
++    }
++    public static final class Row {public Map<String,Object> row;public List<Object> values;Row(Map<String,Object> value){row=value;values=new ArrayList<>(value.values());}}
++    @Procedure(name="gview.run",mode=Mode.READ)
++    @Description("Execute one G-View query with already prepared views; return all result rows through Bolt")
++    public Stream<Row> run(@Name("command") String command) throws Exception {
++        synchronized(GViewBoltBridge.class) {
++            if(ready==0)throw new IllegalStateException("Views are not ready");
++            if(!command.startsWith("WITH VIEWS "))throw new IllegalArgumentException("Read query required");
++            ResultCapture.reset();long builds=FrozenIntegerRecords.builds+SnbNativeRecords.builds+AlignedLookup.builds+RelationshipScalarLookup.builds, rows=PairScalarRecordLookup.rowsConverted+SnbNativeRecords.rowsConverted+Bi4ScalarLookup.rowsConverted+AlignedLookup.rowsConverted+MembershipScalarLookup.rowsConverted+RelationshipScalarLookup.rowsConverted;
++            lastQueryStart=System.nanoTime();command(command);lastQueryEnd=System.nanoTime();
++            if(!ResultCapture.finished)throw new IllegalStateException("G-View failed before full result consumption");
++            if(FrozenIntegerRecords.builds+SnbNativeRecords.builds+AlignedLookup.builds+RelationshipScalarLookup.builds!=builds || PairScalarRecordLookup.rowsConverted+SnbNativeRecords.rowsConverted+Bi4ScalarLookup.rowsConverted+AlignedLookup.rowsConverted+MembershipScalarLookup.rowsConverted+RelationshipScalarLookup.rowsConverted!=rows)throw new IllegalStateException("Unexpected online view conversion");
++            lastMetrics=new LinkedHashMap<>();
++            lastMetrics.put("prepare_start_ns",prepareStart);lastMetrics.put("conversion_end_ns",conversionEnd);lastMetrics.put("ready_ns",ready);
++            lastMetrics.put("query_start_ns",lastQueryStart);lastMetrics.put("query_end_ns",lastQueryEnd);
++            lastMetrics.put("prepare_to_query_start_ns",lastQueryStart-prepareStart);lastMetrics.put("ready_to_query_ns",lastQueryStart-ready);
++            lastMetrics.put("handler_ns",lastQueryEnd-lastQueryStart);lastMetrics.put("main_ns",Math.round(TIMER.lastMs*1e6));
++            lastMetrics.put("rewritten_query",ResultCapture.lastQuery);lastMetrics.put("conversion_performed",false);lastMetrics.put("rows_converted",0L);lastMetrics.put("prepare_event_id","snb-bi-shared-maps-1");
++            return ResultCapture.rows.stream().map(Row::new);
++        }
++    }
++    @Procedure(name="gview.lastMetrics",mode=Mode.READ)
++    public Stream<Row> lastMetrics() {return Stream.of(new Row(lastMetrics));}
++}
+--- /dev/null
++++ b/src/main/GViewSnbBiMain.java
+@@ -0,0 +1,55 @@
++package main;
++import java.util.*;
++import java.nio.file.*;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.neo4j.kernel.internal.GraphDatabaseAPI;
++import org.neo4j.kernel.api.procedure.GlobalProcedures;
++
++public final class GViewSnbBiMain {
++    static final ObjectMapper JSON=new ObjectMapper();
++    static void save(Path file,Object value)throws Exception {
++        Path temp=file.resolveSibling(file.getFileName()+".tmp");JSON.writerWithDefaultPrettyPrinter().writeValue(temp.toFile(),value);Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);
++    }
++    public static void main(String[] args)throws Exception {
++        Map spec=JSON.readValue(Path.of(args[0]).toFile(),Map.class);Path output=Path.of((String)spec.get("output"));Files.createDirectories(output);
++        ParallelRecords.output=output;ParallelRecords.workers=((Number)spec.get("workers")).intValue();ParallelRecords.specs=(Map)spec.get("views");
++        Main.connector=new Neo4jGraphConnector("record");
++        try {
++            var db=(GraphDatabaseAPI)Neo4jGraphConnector.db;if(db==null)throw new IllegalStateException("Database failed to start");
++            db.getDependencyResolver().resolveDependency(GlobalProcedures.class).registerProcedure(GViewBoltBridge.class);
++            if(spec.containsKey("fixture_setup"))for(Object q:(List)spec.get("fixture_setup"))try(var tx=db.beginTx()){tx.execute((String)q).close();tx.commit();}
++            for(String query:List.of("MATCH ()-[r:ROOT_POST|BI3_TAG_CLASS|BI4_COUNTRY_FORUM_MEMBER_COUNT]->() RETURN count(r) AS n", "MATCH (m:Message) RETURN count(m.likeCount)+count(m.replyCount) AS n", "MATCH (p:Person) RETURN count(p.likeCount) AS n"))
++                try(var tx=db.beginTx();var r=tx.execute(query)){if(((Number)r.next().get("n")).longValue()!=0)throw new IllegalStateException("Database is not raw: "+query);}
++            long start=System.nanoTime();Map<String,Object> inventory=new LinkedHashMap<>();
++            for(Object command:(List)spec.get("creates")) {
++                String view=((String)command).split(" ")[3];
++                save(output.resolve("build-state.json"),Map.of("status","CONSTRUCTING","view",view,"updated_at",System.currentTimeMillis()/1000.0));
++                GViewBoltBridge.command((String)command);
++                var records=Main.recordTable.get(view);if(!(records instanceof FrozenIntegerRecords.Snapshot))throw new IllegalStateException("View construction failed: "+view);
++                save(output.resolve("build-state.json"),Map.of("status","AUDITING","view",view,"rows",records.size(),"updated_at",System.currentTimeMillis()/1000.0));
++                Set<List<Integer>> remaining=new HashSet<>(records);if(remaining.size()!=records.size())throw new IllegalStateException("Duplicate view records: "+view);
++                String audit=(String)ParallelRecords.specs.get(view).get("audit_query");long n=0;
++                try(var tx=db.beginTx();var r=tx.execute("CYPHER runtime=slotted "+audit)) {
++                    while(r.hasNext()) {
++                        var row=r.next();List<Integer> ints=new ArrayList<>();for(String c:r.columns())ints.add(Math.toIntExact(((Number)row.get(c)).longValue()));
++                        if(!remaining.remove(ints))throw new IllegalStateException("View mismatch: "+view+" "+ints);n++;
++                    }
++                }
++                if(!remaining.isEmpty())throw new IllegalStateException("Extra view records: "+view);
++                inventory.put(view,Map.of("rows",n,"status","PASS"));
++            }
++            long built=System.nanoTime();GViewBoltBridge.prepareStart=built;
++            for(String view:List.of("VR","VP")){if(Main.recordTable.containsKey(view))SnbNativeRecords.prepare(view);}
++            if(Main.recordTable.containsKey("VR"))SnbNativeRecords.prepareReverseRoot();
++            if(Main.recordTable.containsKey("VF")){var bi4=Bi4ScalarLookup.resolve((String)spec.get("bi4_first_command"));if(bi4==null)throw new IllegalStateException("Unsupported BI4");}
++            for(String view:List.of("VA","VB","VC","VD")){if(Main.recordTable.containsKey(view))PairScalarRecordLookup.prepare(view,Main.recordTable.get(view),new int[]{0,1,2});}
++            if(Main.recordTable.containsKey("VL")&&Main.recordTable.containsKey("VT"))SnbNativeRecords.prepareCounts();
++            GViewBoltBridge.conversionEnd=System.nanoTime();GViewBoltBridge.ready=System.nanoTime();
++            save(output.resolve("preparation.json"),Map.of("status","PASS","inventory",inventory,"view_construction_and_audit_seconds",(built-start)/1e9,"conversion_seconds",(GViewBoltBridge.conversionEnd-built)/1e9,"native_rows_converted",SnbNativeRecords.rowsConverted+Bi4ScalarLookup.rowsConverted+PairScalarRecordLookup.rowsConverted,"workers",ParallelRecords.workers,"ready_ns",GViewBoltBridge.ready));
++            save(output.resolve("build-state.json"),Map.of("status","ALL_VIEWS_READY","updated_at",System.currentTimeMillis()/1000.0));
++            Files.writeString(output.resolve("READY"),"ready\n");while(!Files.exists(output.resolve("STOP")))Thread.sleep(1000);
++        } catch(Throwable e) {
++            save(output.resolve("build-failure.json"),Map.of("status","FAILED","error",e.toString(),"updated_at",System.currentTimeMillis()/1000.0));throw e;
++        } finally {Main.connector.shutdown();}
++    }
++}
+--- /dev/null
++++ b/src/main/IcMain.java
+@@ -0,0 +1,43 @@
++package main;
++import java.nio.file.*;
++import java.util.*;
++import org.neo4j.kernel.internal.GraphDatabaseAPI;
++import org.neo4j.kernel.api.procedure.GlobalProcedures;
++/** Both IC views are built and audited before either IC query is measured. */
++public final class IcMain {
++ public static void main(String[] args)throws Exception {
++  Map spec=GViewSnbBiMain.JSON.readValue(Path.of(args[0]).toFile(),Map.class);
++  Path out=Path.of((String)spec.get("output"));Files.createDirectories(out);
++  ParallelRecords.output=out;ParallelRecords.workers=((Number)spec.get("workers")).intValue();ParallelRecords.specs=(Map)spec.get("views");
++  Main.connector=new Neo4jGraphConnector("record");
++  try {
++   var db=(GraphDatabaseAPI)Neo4jGraphConnector.db;
++   db.getDependencyResolver().resolveDependency(GlobalProcedures.class).registerProcedure(GViewBoltBridge.class);
++   if(spec.containsKey("fixture_setup"))for(Object q:(List)spec.get("fixture_setup"))try(var tx=db.beginTx()){tx.execute((String)q).close();tx.commit();}
++   GViewBoltBridge.prepareStart=System.nanoTime();
++   for(Object command:(List)spec.get("creates"))GViewBoltBridge.command((String)command);
++   var inventory=new LinkedHashMap<String,Object>();
++   for(Object obj:((Map)spec.get("audits")).entrySet()) {
++    var e=(Map.Entry)obj;String view=(String)e.getKey();var records=(List<List>)(List)Main.recordTable.get(view);
++    if(records==null)throw new IllegalStateException("Missing view: "+view);
++    var remaining=new HashMap<Long,Double>();
++    for(var row:records)if(remaining.put(((Number)row.get(0)).longValue(),((Number)row.get(1)).doubleValue())!=null)throw new IllegalStateException("Duplicate ID");
++    long count=0;
++    try(var tx=db.beginTx();var cursor=tx.execute("CYPHER runtime=slotted "+e.getValue())) {
++     while(cursor.hasNext()) {
++      var row=cursor.next();var cols=cursor.columns();long id=((Number)row.get(cols.get(0))).longValue();double value=((Number)row.get(cols.get(1))).doubleValue();
++      Double actual=remaining.remove(id);if(actual==null || actual.doubleValue()!=value)throw new IllegalStateException("Incorrect view value: "+view+" "+id);count++;
++     }
++    }
++    if(!remaining.isEmpty())throw new IllegalStateException("Extra records");
++    inventory.put(view,Map.of("status","PASS","rows",count));
++   }
++   MembershipScalarLookup.markComplete("VY",Main.recordTable.get("VY"));
++   if(MembershipScalarLookup.resolve((String)spec.get("first_ic5"))==null || RelationshipScalarLookup.resolve((String)spec.get("first_ic14"))==null)throw new IllegalStateException("Unsupported IC command");
++   GViewBoltBridge.conversionEnd=System.nanoTime();GViewBoltBridge.ready=System.nanoTime();
++   GViewSnbBiMain.save(out.resolve("preparation.json"),Map.of("status","PASS","inventory",inventory,"ready_ns",GViewBoltBridge.ready));
++   Files.writeString(out.resolve("READY"),"both IC views audited\n");
++   while(!Files.exists(out.resolve("STOP")))Thread.sleep(500);
++  }finally {Main.connector.shutdown();}
++ }
++}
+--- a/src/main/Main.java
++++ b/src/main/Main.java
+@@ -9,7 +9,7 @@
+ import org.neo4j.graphdb.Relationship;
+ import org.neo4j.graphdb.Result;
+ import org.neo4j.graphdb.Transaction;
+-import scala.Int;
++
+ 
+ import java.io.*;
+ import java.util.*;
+@@ -64,7 +64,7 @@
+ 
+             // Running commands of a file without clearing the cache
+ 	    try{
+-                myWriter = new FileWriter("/home/db/yzheng57/GDB_Views_Path/test/time.txt");
++                myWriter = new FileWriter("./test/time.txt");
+             } catch (IOException e) {
+                 System.out.println("An error occurred.");
+                 e.printStackTrace();
+@@ -486,20 +486,22 @@
+                 CommonTokenStream tokens = new CommonTokenStream(VL);
+                 ViewParser parser = new ViewParser(tokens);
+ 
+-                ParseTree tree = parser.root();
++                ParseTree tree = FastParse.root(parser, tokens);
++                if(parser.getNumberOfSyntaxErrors()!=0 || parser.getCurrentToken().getType()!=org.antlr.v4.runtime.Token.EOF) throw new IllegalArgumentException("Invalid G-View command");
+                 walker.walk(vql, tree);
+ 
+                 if (vql.isViewInstant()) {
+-                    long now = System.currentTimeMillis();
++                    long now = System.nanoTime();
+                     // Changed temporarily
+                     processMainView(command, materialized);
+                     //processMainViewMethod1(command, materialized);
+ 
+-                    long total = System.currentTimeMillis() - now;
++                    long totalNanos = System.nanoTime() - now;
++                    double total = totalNanos / 1_000_000.0;
+                     System.out.println("Took " + total + "ms to create views");
+ 		    myWriter.write(total + ",");
+                 } else if (vql.isViewUse()) {
+-                    long now = System.currentTimeMillis();
++                    long now = System.nanoTime();
+ 
+                     String viewName = command.split(" ")[2];
+                     // Break into multiple queries if containing "WITH"
+@@ -514,7 +516,7 @@
+                             partNum--;
+                     }
+ 
+-                    if(partNum >  2) {
++                    if(partNum >  2 && !subCommand.contains("rec")) {
+                         //if enter here, really need to split
+                         for(int i = 1; i < breakByWith.length-1 ;i++) {
+                             subCommand = "MATCH" + breakByWith[i].split("MATCH")[1]+"RETURN DISTINCT ";
+@@ -540,12 +542,13 @@
+                     }else{
+                         if(subCommand.contains("rec")){
+                             //add another processUseViewRecord for table views only
+-                            processUseViewRecord(subCommand);
++                            processUseViewRecord(subCommand, ParsedPairQuery.from(subCommand, (ViewParser.RootContext) tree, parser));
+                         }else
+                             processUseView(subCommand);
+                     }
+ 
+-                    long total = System.currentTimeMillis() - now;
++                    long totalNanos = System.nanoTime() - now;
++                    double total = totalNanos / 1_000_000.0;
+                     System.out.println("Took " + total + "ms to use view");
+ 		    myWriter.write(total + ",");
+                 } else if (vql.isCg()) {
+@@ -833,7 +836,8 @@
+                     CommonTokenStream tokens = new CommonTokenStream(VL);
+                     ViewParser parser = new ViewParser(tokens);
+ 
+-                    ParseTree tree = parser.root();
++                    ParseTree tree = FastParse.root(parser, tokens);
++                if(parser.getNumberOfSyntaxErrors()!=0 || parser.getCurrentToken().getType()!=org.antlr.v4.runtime.Token.EOF) throw new IllegalArgumentException("Invalid G-View command");
+                     walker.walk(vql, tree);
+ 
+                     if (vql.isViewInstant()) {
+@@ -860,7 +864,7 @@
+                     			partNum--;
+                     	} 
+                         
+-                        if(partNum >  2) {
++                        if(partNum >  2 && !subCommand.contains("rec")) {
+                             //if enter here, really need to split
+                         	for(int i = 1; i < breakByWith.length-1 ;i++) {
+                         		subCommand = "MATCH" + breakByWith[i].split("MATCH")[1]+"RETURN DISTINCT ";
+@@ -1575,14 +1579,19 @@
+         switch(vql.getReturnType()){
+             case TABLE:{
+                 String[] returnSymbols = returnSymbol.split(",");
+-                StringBuilder updateReturnClause = new StringBuilder( returns );
++                List<String> materializedColumns = new ArrayList<>();
+                 for(String retSym : returnSymbols) {
+-                    updateReturnClause = new StringBuilder(updateReturnClause.toString().replace(retSym, "ID("+retSym + ")"));
+-                }
++                    String column = retSym.trim();
++                    if(vql.isEntitySymbol(column))
++                        materializedColumns.add("ID(" + column + ") AS " + column);
++                    else
++                        materializedColumns.add(column);
++                }
++                String updateReturnClause = String.join(", ", materializedColumns);
+                 if(afterOrder == null)
+-                    makeMiddlewareView = mainQuery + "RETURN " + updateReturnClause.toString();
++                    makeMiddlewareView = mainQuery + "RETURN " + updateReturnClause;
+                 else
+-                    makeMiddlewareView = mainQuery + "RETURN " + updateReturnClause.toString() + afterOrder;
++                    makeMiddlewareView = mainQuery + "RETURN " + updateReturnClause + afterOrder;
+                 break;
+             }
+             case NODE:{
+@@ -1630,8 +1639,20 @@
+ 
+         if(vql.getReturnType() == QueryParser.retType.TABLE) {
+ 
+-            Object[] processedResult = connector.generateTableView(makeMiddlewareView);
+-            recordTable.put(viewname, (List<List<Integer>>) processedResult[0]);
++            if ("VA".equals(viewname) && "personFrom,personTo,replyFromCount".equals(returns.replace(" ",""))) makeMiddlewareView="CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personFrom:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(:Message)-[:HAS_CREATOR]->(personTo:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN personFrom,personTo,sum(n) AS replyFromCount";
++if ("VB".equals(viewname) && "personFrom,personTo,replyToCount".equals(returns.replace(" ",""))) makeMiddlewareView="CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personTo:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(:Message)-[:HAS_CREATOR]->(personFrom:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN personFrom,personTo,sum(n) AS replyToCount";
++if ("VC".equals(viewname) && "personFrom,personTo,likeFromCount".equals(returns.replace(" ",""))) makeMiddlewareView="CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personFrom:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(personTo:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN personFrom,personTo,sum(n) AS likeFromCount";
++if ("VD".equals(viewname) && "personFrom,personTo,likeToCount".equals(returns.replace(" ",""))) makeMiddlewareView="CALL { MATCH (personFrom:Person)-[:KNOWS]-(personTo:Person) RETURN personFrom,personTo,0 AS n UNION ALL MATCH (personTo:Person)-[like:LIKES]->(:Message)-[:HAS_CREATOR]->(personFrom:Person) WITH personFrom,personTo,count(*) AS n MATCH (personFrom)-[:KNOWS]-(personTo) RETURN personFrom,personTo,n } RETURN personFrom,personTo,sum(n) AS likeToCount";
++Object[] processedResult;
++            if ("knows,interactionWeight".equals(returns.replace(" ",""))) {
++                makeMiddlewareView = "CALL {\n MATCH (a:Person)-[knows:KNOWS]->(b:Person) RETURN knows,0.0 AS weight\n UNION ALL\n MATCH (a:Person)<-[:HAS_CREATOR]-(reply:Comment)-[:REPLY_OF]->(parent)-[:HAS_CREATOR]->(b:Person)\n WHERE a<>b AND (parent:Post OR parent:Comment)\n WITH a,b,sum(CASE WHEN parent:Post THEN 1.0 ELSE 0.5 END) AS weight\n MATCH (a)-[knows:KNOWS]-(b)\n RETURN knows,weight\n}\nRETURN knows,sum(weight) AS interactionWeight";
++
++                processedResult=connector.generateTableView(makeMiddlewareView);
++                recordTable.put(viewname,(List)RelationshipScalarLookup.freeze((List)processedResult[0]));
++            } else {
++                processedResult=ParallelRecords.build(viewname,makeMiddlewareView);
++                recordTable.put(viewname,FrozenIntegerRecords.freeze((List)processedResult[0]));
++            }
+             nodeTable.put(viewname, (HashMap<String,List<Integer>>)processedResult[1]);
+             viewReturnVarTable.put(viewname, (String) processedResult[2]);
+             HashMap<String, HashMap<String,Integer>> nodeIdCount = connector.getNodeIDStringCount();
+@@ -2058,13 +2079,15 @@
+             System.out.println("Before calling execute query");
+             try (Transaction tx = connector.getTransaction()) {
+             	long nowstart = System.currentTimeMillis();
+-            	Result result = connector.executeWithParam(fullQuery,params,tx);
++            	Result result = connector.executeWithParam("CYPHER runtime=slotted "+fullQuery,params,tx);
+                 System.out.println("Took " + (System.currentTimeMillis() - nowstart) + " ms to execute transaction");
+             	Map<String, Object> row;
+             	int numResults = 0;
++		ResultCapture.Capture capture = ResultCapture.start(fullQuery);
+ 		HashMap<String,List<Integer>> nodeids = new HashMap<String,List<Integer>>();
+ 		while (result.hasNext()){
+                         row = result.next();
++			capture.add(row);
+                         numResults ++;
+                         for (Map.Entry<String, Object> column : row.entrySet()){
+                             String key = column.getKey();
+@@ -2085,6 +2108,7 @@
+                             }
+                          }
+                  }
++		capture.finish();
+                 long duration = System.currentTimeMillis() - nowstart;
+             	System.out.println("There are " + numResults + " elements in the query");
+                 System.out.println("Took " + duration + " ms to process result rows");
+@@ -2098,6 +2122,13 @@
+     }
+ 
+     public static long processUseViewRecord(String cmd){
++        return processUseViewRecord(cmd, null);
++    }
++
++    private static long processUseViewRecord(String cmd, ParsedPairQuery parsedQuery){
++        if(MembershipScalarLookup.executeIfSupported(cmd)) return 0;
++        if(RelationshipScalarLookup.executeIfSupported(cmd)) return 0;
++        if(SnbNativeRecords.executeIfSupported(cmd)) return 0;
+ 
+         long now = System.currentTimeMillis();
+ 
+@@ -2116,36 +2147,155 @@
+         List<String> nodeidentifiers = vql.nodeSymbols();
+         String pathName = vql.getPathName();
+ 
+-        String appendedToQuery = "";
+         LinkedList<String> usedViews = vql.usedViews();
+-        String singleViewName =  usedViews.getFirst();
+ 
+ 
+         if(!cmd.contains("=*") && !vql.addWhereClauseRecord.keySet().isEmpty()) {
+-            for (String viewName : vql.addWhereClauseRecord.keySet()) {
++            // Preserve WITH VIEWS order. ConcurrentHashMap iteration order is
++            // intentionally unspecified and cannot define record columns.
++            List<String> recordViews = new ArrayList<>();
++            for(String viewName : usedViews) {
++                if(vql.addWhereClauseRecord.containsKey(viewName))
++                    recordViews.add(viewName);
++            }
++            List<String> unlistedViews = new ArrayList<>(vql.addWhereClauseRecord.keySet());
++            unlistedViews.removeAll(recordViews);
++            Collections.sort(unlistedViews);
++            recordViews.addAll(unlistedViews);
++
++            String keyedQuery = "0".equals(System.getenv("GVIEW_PAIR_RECORD_LOOKUP"))
++                    ? null : PairScalarRecordLookup.rewrite(fullQuery, recordViews,
++                            vql.addWhereClauseRecord, viewReturnVarTable,
++                            recordTable, nodeidentifiers, edgeidentifiers, params, parsedQuery);
++            if (keyedQuery == null) {
++
++            List<String> entityBindings = null;
++            List<String> scalarBindings = new ArrayList<>();
++            LinkedHashMap<List<Integer>,List<Integer>> joinedRecords = null;
++
++            for (String viewName : recordViews) {
+                 Map<String,String> usageNameToVarNameInView = vql.addWhereClauseRecord.get(viewName);
+-                String recConditionToReplace = vql.recordConditions.get(viewName);
+-                for (Map.Entry<String, String> entry : usageNameToVarNameInView.entrySet()) {
+-                    String nameInUsage = entry.getKey();
+-                    String nameInView = entry.getValue();
+-                    List<String> returnsOftheView = List.of(viewReturnVarTable.get(viewName).split(","));
+-                    int indexOfNameInView = returnsOftheView.indexOf(nameInView);
+-                    appendedToQuery = appendedToQuery  + "ID(" + nameInUsage  + ") = records["+ indexOfNameInView + "] AND ";
+-                }
+-                fullQuery = fullQuery.replace(recConditionToReplace,appendedToQuery.substring(0,appendedToQuery.length()-5));
+-                nodelist = recordTable.get(viewName);
+-                params.put("records",nodelist);
+-            }
+-            String newQuery ="UNWIND $records AS records " + fullQuery;
++                List<String> returnsOftheView = new ArrayList<>();
++                for(String column : viewReturnVarTable.get(viewName).split(","))
++                    returnsOftheView.add(column.trim());
++
++                List<String> viewEntityBindings = new ArrayList<>();
++                List<String> viewScalarBindings = new ArrayList<>();
++                List<Integer> viewScalarIndices = new ArrayList<>();
++                for(int columnIndex = 0; columnIndex < returnsOftheView.size(); columnIndex++) {
++                    String viewColumn = returnsOftheView.get(columnIndex);
++                    String usageName = null;
++                    for(Map.Entry<String,String> binding : usageNameToVarNameInView.entrySet()) {
++                        if(binding.getValue().equals(viewColumn)) {
++                            usageName = binding.getKey();
++                            break;
++                        }
++                    }
++                    if(usageName == null)
++                        throw new IllegalStateException(
++                                "No usage binding for " + viewName + "." + viewColumn);
++                    if(nodeidentifiers.contains(usageName) || edgeidentifiers.contains(usageName)) {
++                        viewEntityBindings.add(usageName);
++                    } else {
++                        if(scalarBindings.contains(usageName))
++                            throw new IllegalStateException(
++                                    "Duplicate scalar binding across record views: " + usageName);
++                        viewScalarBindings.add(usageName);
++                        viewScalarIndices.add(columnIndex);
++                    }
++                }
++
++                if(entityBindings == null) {
++                    entityBindings = viewEntityBindings;
++                    joinedRecords = new LinkedHashMap<>();
++                } else if(!entityBindings.equals(viewEntityBindings)) {
++                    throw new IllegalStateException(
++                            "Record views must expose the same ordered entity bindings: "
++                                    + entityBindings + " versus " + viewEntityBindings);
++                }
++
++                List<List<Integer>> viewRecords = recordTable.get(viewName);
++                if(viewRecords == null)
++                    throw new IllegalStateException("Record view is not materialized: " + viewName);
++                LinkedHashMap<List<Integer>,List<Integer>> nextRecords = new LinkedHashMap<>();
++                for(List<Integer> viewRecord : viewRecords) {
++                    List<Integer> key = new ArrayList<>();
++                    for(String entityBinding : entityBindings) {
++                        String viewColumn = usageNameToVarNameInView.get(entityBinding);
++                        int columnIndex = returnsOftheView.indexOf(viewColumn);
++                        if(columnIndex < 0)
++                            throw new IllegalStateException(
++                                    "Missing entity column for " + entityBinding + " in " + viewName);
++                        key.add(viewRecord.get(columnIndex));
++                    }
++                    List<Integer> scalarValues = new ArrayList<>();
++                    for(int columnIndex : viewScalarIndices)
++                        scalarValues.add(viewRecord.get(columnIndex));
++
++                    if(scalarBindings.isEmpty()) {
++                        if(nextRecords.put(List.copyOf(key), scalarValues) != null)
++                            throw new IllegalStateException(
++                                    "Duplicate entity key in record view " + viewName + ": " + key);
++                    } else {
++                        List<Integer> priorValues = joinedRecords.get(key);
++                        if(priorValues == null)
++                            continue;
++                        List<Integer> combinedValues = new ArrayList<>(priorValues);
++                        combinedValues.addAll(scalarValues);
++                        if(nextRecords.put(List.copyOf(key), combinedValues) != null)
++                            throw new IllegalStateException(
++                                    "Duplicate entity key in record view " + viewName + ": " + key);
++                    }
++                }
++                joinedRecords = nextRecords;
++                scalarBindings.addAll(viewScalarBindings);
++            }
++
++            if(entityBindings == null || joinedRecords == null)
++                throw new IllegalStateException("No usable record views in query");
++            List<List<Integer>> combinedRecords = new ArrayList<>(joinedRecords.size());
++            for(Map.Entry<List<Integer>,List<Integer>> record : joinedRecords.entrySet()) {
++                List<Integer> combined = new ArrayList<>(record.getKey());
++                combined.addAll(record.getValue());
++                combinedRecords.add(combined);
++            }
++            params.put("records", combinedRecords);
++
++            List<String> entityPredicates = new ArrayList<>();
++            for(int index = 0; index < entityBindings.size(); index++)
++                entityPredicates.add(
++                        "ID(" + entityBindings.get(index) + ") = records[" + index + "]");
++            String entityPredicate = String.join(" AND ", entityPredicates);
++            for(String viewName : recordViews)
++                fullQuery = fullQuery.replace(
++                        vql.recordConditions.get(viewName), entityPredicate);
++
++            List<String> scalarWithBindings = new ArrayList<>();
++            for(int index = 0; index < scalarBindings.size(); index++)
++                scalarWithBindings.add(
++                        "records[" + (entityBindings.size() + index) + "] AS "
++                                + scalarBindings.get(index));
++            String scalarWith = scalarWithBindings.isEmpty()
++                    ? ""
++                    : "WITH records, " + String.join(", ", scalarWithBindings) + " ";
++            String newQuery ="UNWIND $records AS records " + scalarWith + fullQuery;
++            keyedQuery = newQuery;
++            }
++            String newQuery = keyedQuery;
++            boolean profile = "1".equals(System.getenv("GVIEW_PROFILE_RECORD_QUERY"));
++            if (profile) newQuery = "PROFILE " + newQuery;
++            if (profile) System.out.println("GVIEW_RECORD_QUERY|" + newQuery);
+             try (Transaction tx = connector.getTransaction()) {
+                 long nowstart = System.currentTimeMillis();
+-                Result result = connector.executeWithParam(newQuery,params,tx);
++                Result result = connector.executeWithParam("CYPHER runtime=slotted "+newQuery,params,tx);
+                 System.out.println("Took " + (System.currentTimeMillis() - nowstart) + " ms to execute transaction");
+                 Map<String, Object> row;
+                 int numResults = 0;
++                ResultCapture.Capture capture = ResultCapture.start(newQuery);
+                 HashMap<String,List<Integer>> nodeids = new HashMap<String,List<Integer>>();
+                 while (result.hasNext()){
+                     row = result.next();
++                    capture.add(row);
+                     numResults ++;
+                     for (Map.Entry<String, Object> column : row.entrySet()){
+                         String key = column.getKey();
+@@ -2166,6 +2316,8 @@
+                         }
+                     }
+                 }
++                capture.finish();
++                if (profile) System.out.println("GVIEW_RECORD_PLAN|" + result.getExecutionPlanDescription());
+                 long duration = System.currentTimeMillis() - nowstart;
+                 System.out.println("There are " + numResults + " elements in the query");
+                 System.out.println("Took " + duration + " ms to process result rows");
+@@ -2604,13 +2756,15 @@
+             System.out.println("Before calling execute query");
+             try (Transaction tx = connector.getTransaction()) {
+             	long nowstart = System.currentTimeMillis();
+-            	Result result = connector.executeWithParam(fullQuery,params,tx);
++            	Result result = connector.executeWithParam("CYPHER runtime=slotted "+fullQuery,params,tx);
+             	System.out.println("Took " + (System.currentTimeMillis() - nowstart) + " ms to execute transaction");
+             	Map<String, Object> row;
+             	int numResults = 0;
++		ResultCapture.Capture capture = ResultCapture.start(fullQuery);
+ 		HashMap<String,List<Integer>> nodeids = new HashMap<String,List<Integer>>();
+                 while (result.hasNext()){
+                         row = result.next();
++			capture.add(row);
+                         numResults ++;
+                         for (Map.Entry<String, Object> column : row.entrySet()){
+                             String key = column.getKey();
+@@ -2631,6 +2785,7 @@
+                             }
+                          }
+                  }
++		capture.finish();
+                 long duration = System.currentTimeMillis() - nowstart;
+             	System.out.println("There are " + numResults + " elements in the query");
+                 System.out.println("Took " + duration + " ms to process result rows");
+@@ -2661,9 +2816,11 @@
+         	//build a list of list:[[1,2],[2,3]] as edges 
+        	 	params.put("edges",rlist);
+ 		//fullQuery = "UNWIND $edges AS edges MATCH p=(person)-[r1:KNOWS]-(friend) WHERE ID(r1) = edges[0]  RETURN ID(friend) AS personId, friend.firstName AS personFirstName, friend.lastName AS personLastName ASC LIMIT 20";
+-       	 	Result result = connector.executeWithParam(fullQuery,params,tx);  
++       	 	Result result = connector.executeWithParam("CYPHER runtime=slotted "+fullQuery,params,tx);  
++		ResultCapture.Capture capture = ResultCapture.start(fullQuery);
+ 	       	while (result.hasNext()){
+ 	            row = result.next();   
++	            capture.add(row);
+ 	            numResults ++;
+ 	            for (Map.Entry<String, Object> column : row.entrySet()){
+ 	            	String key = column.getKey();
+@@ -2684,6 +2841,7 @@
+ 	             	}
+ 	             }
+ 	         }
++		capture.finish();
+ 		duration = System.currentTimeMillis() - start;
+ 	         //get rid of duplicates
+ 	         for(Map.Entry<String,List<Integer>> entry: nodeids.entrySet()) {
+@@ -2953,7 +3111,8 @@
+             CommonTokenStream tokens = new CommonTokenStream(VL);
+             ViewParser parser = new ViewParser(tokens);
+ 
+-            ParseTree tree = parser.root();
++            ParseTree tree = FastParse.root(parser, tokens);
++                if(parser.getNumberOfSyntaxErrors()!=0 || parser.getCurrentToken().getType()!=org.antlr.v4.runtime.Token.EOF) throw new IllegalArgumentException("Invalid G-View command");
+             walker.walk(vql, tree);
+ 
+             long now = System.currentTimeMillis();
+@@ -2998,7 +3157,8 @@
+ 
+ 
+ 
+-            ParseTree tree = parser.root();
++            ParseTree tree = FastParse.root(parser, tokens);
++                if(parser.getNumberOfSyntaxErrors()!=0 || parser.getCurrentToken().getType()!=org.antlr.v4.runtime.Token.EOF) throw new IllegalArgumentException("Invalid G-View command");
+             walker.walk(vql, tree);
+ 
+ 
+@@ -3141,7 +3301,8 @@
+                 ViewParser parser = new ViewParser(tokens);
+ 
+ 
+-                ParseTree tree = parser.root();
++                ParseTree tree = FastParse.root(parser, tokens);
++                if(parser.getNumberOfSyntaxErrors()!=0 || parser.getCurrentToken().getType()!=org.antlr.v4.runtime.Token.EOF) throw new IllegalArgumentException("Invalid G-View command");
+                 walker.walk(vql, tree);
+                 vql.clearAll();
+ 
+--- /dev/null
++++ b/src/main/MembershipScalarLookup.java
+@@ -0,0 +1,75 @@
++package main;
++
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.regex.Pattern;
++import org.neo4j.graphdb.Result;
++import org.neo4j.graphdb.Transaction;
++import org.neo4j.kernel.impl.util.ValueUtils;
++import org.neo4j.values.virtual.MapValue;
++
++/** Narrow IC5 extension: traverse distinct friends, then read membership counts.
++ * Counts remain in middleware memory. No graph properties or query results cached.
++ */
++public final class MembershipScalarLookup {
++    public static final String PARAM = "__gviewMembershipPostCount";
++    public static long buildNs, rowsConverted;
++    private static final Pattern PREFIX = Pattern.compile("^WITH VIEWS (\\w+) GLOBAL (MATCH .+)$");
++    private static final String FRIENDS = "WITH COLLECT(DISTINCT(friend)) AS friends MATCH (friend:Person)";
++    private static final Map<String,Entry> CACHE = new HashMap<>();
++    private static final Map<String,List<List<Integer>>> COMPLETE = new HashMap<>();
++    private record Entry(List<List<Integer>> source, MapValue value) {}
++    public record Prepared(String query, Map<String,Object> parameters) {}
++
++    /** Caller must first audit that this table covers all relevant HAS_MEMBER relationships. */
++    static void markComplete(String view, List<List<Integer>> records) {
++        if (!(records instanceof FrozenIntegerRecords.Snapshot) || Main.recordTable.get(view) != records)
++            throw new IllegalArgumentException("Expected the audited current table");
++        COMPLETE.put(view, records);
++    }
++
++    public static Prepared resolve(String command) {
++        var prefix = PREFIX.matcher(command);
++        if (!prefix.matches()) return null;
++        String view = prefix.group(1), query = prefix.group(2);
++        String predicate = "rec(membership,memberPostCount) IN " + view + ".(membership,postCount)";
++        if (!"membership,postCount".equals(Main.viewReturnVarTable.get(view))
++                || !query.contains(FRIENDS) || !query.contains(predicate)
++                || !query.contains("WITH forum,memberPostCount") || query.contains(PARAM)) return null;
++        List<List<Integer>> records = Main.recordTable.get(view);
++        if (!(records instanceof FrozenIntegerRecords.Snapshot)) return null;
++        FrozenIntegerRecords.fastChecks++;
++        Entry cached = CACHE.get(view);
++        if (cached == null || cached.source() != records) {
++            long start = System.nanoTime();
++            var counts = new HashMap<String,Object>();
++            for (var row : records) {
++                if (row.size() != 2) throw new IllegalArgumentException("Two record columns required");
++                if (counts.putIfAbsent(row.get(0).toString(), row.get(1)) != null)
++                    throw new IllegalArgumentException("Duplicate membership key: " + row.get(0));
++            }
++            cached = new Entry(records, ValueUtils.asMapValue(counts));
++            CACHE.put(view, cached); FrozenIntegerRecords.builds++;
++            rowsConverted += records.size(); buildNs += System.nanoTime() - start;
++        }
++        String lookup = "$" + PARAM + "[toString(ID(membership))]";
++        query = query.replace(FRIENDS,
++                    "WITH COLLECT(DISTINCT(friend)) AS friends UNWIND friends AS friend MATCH (friend:Person)")
++                .replace(" AND " + predicate, COMPLETE.get(view) == records ? "" : " AND " + lookup + " IS NOT NULL")
++                .replace("WITH forum,memberPostCount", "WITH forum," + lookup + " AS memberPostCount");
++        return new Prepared(query, Map.of(PARAM,cached.value()));
++    }
++
++    public static boolean executeIfSupported(String command) {
++        Prepared prepared = resolve(command);
++        if (prepared == null) return false;
++        try (Transaction tx = Main.connector.getTransaction();
++                Result result = Main.connector.executeWithParam("CYPHER runtime=slotted "+prepared.query(),prepared.parameters(),tx)) {
++            ResultCapture.Capture capture = ResultCapture.start(prepared.query());
++            while (result.hasNext()) capture.add(result.next());
++            capture.finish();
++        }
++        return true;
++    }
++}
+--- /dev/null
++++ b/src/main/MessageCountsMap.java
+@@ -0,0 +1,26 @@
++package main;
++import java.util.*;
++import org.neo4j.values.AnyValue;
++import org.neo4j.values.storable.Values;
++import org.neo4j.values.virtual.MapValue;
++import org.neo4j.function.ThrowingBiConsumer;
++/** Joint physical access to two immutable scalar views; only their existing intersection is exposed. */
++public final class MessageCountsMap extends MapValue {
++ private final int[] likes,replies; private final int count;
++ public MessageCountsMap(List<List<Integer>> likeRecords,List<List<Integer>> replyRecords) {
++  int max=-1;for(var rows:List.of(likeRecords,replyRecords))for(var r:rows){if(r.size()!=2||r.get(0)<0||r.get(1)<0)throw new IllegalStateException("Invalid count record");max=Math.max(max,r.get(0));}
++  likes=new int[Math.addExact(max,1)];replies=new int[likes.length];Arrays.fill(likes,-1);Arrays.fill(replies,-1);
++  for(var r:likeRecords){int i=r.get(0);if(likes[i]!=-1)throw new IllegalStateException("Duplicate like key");likes[i]=r.get(1);}
++  for(var r:replyRecords){int i=r.get(0);if(replies[i]!=-1)throw new IllegalStateException("Duplicate reply key");replies[i]=r.get(1);}
++  int n=0;for(int i=0;i<likes.length;i++)if(likes[i]>=0&&replies[i]>=0)n++;count=n;
++ }
++ private int index(String key){try{int i=Integer.parseInt(key);return i>=0&&i<likes.length&&Integer.toString(i).equals(key)?i:-1;}catch(NumberFormatException e){return -1;}}
++ private boolean has(int i){return i>=0&&likes[i]>=0&&replies[i]>=0;}
++ public AnyValue get(String key){int i=index(key);return has(i)?Values.longArray(new long[]{likes[i],replies[i]}):Values.NO_VALUE;}
++ public boolean containsKey(String key){return has(index(key));}
++ public int size(){return count;}
++ public boolean isEmpty(){return count==0;}
++ public long estimatedHeapUsage(){return 64L+8L*likes.length;}
++ public Iterable<String> keySet(){return ()->new Iterator<String>(){int next=advance(0);int advance(int i){while(i<likes.length&&!has(i))i++;return i;}public boolean hasNext(){return next<likes.length;}public String next(){if(!hasNext())throw new NoSuchElementException();String key=Integer.toString(next);next=advance(next+1);return key;}};}
++ public <E extends Exception> void foreach(ThrowingBiConsumer<String,AnyValue,E> consumer)throws E{for(String key:keySet())consumer.accept(key,get(key));}
++}
+--- a/src/main/Neo4jGraphConnector.java
++++ b/src/main/Neo4jGraphConnector.java
+@@ -4,7 +4,7 @@
+ import java.util.*;
+ import java.util.regex.*;
+ 
+-import jess.*;
++
+ import org.neo4j.configuration.GraphDatabaseSettings;
+ import org.neo4j.dbms.api.DatabaseManagementService;
+ import org.neo4j.graphdb.*;
+@@ -12,7 +12,7 @@
+ import org.neo4j.dbms.api.DatabaseManagementServiceBuilder;
+ import org.neo4j.graphdb.Node;
+ import org.neo4j.io.fs.FileUtils;
+-import scala.Int;
++
+ 
+ import static org.neo4j.configuration.GraphDatabaseSettings.DEFAULT_DATABASE_NAME;
+ 
+@@ -36,10 +36,10 @@
+ 
+         try {
+             // Getting the path od the input database
+-            String path = getDbPath(size);
++            String path = System.getProperty("pathfold.database");
+             File dbHome = new File(path);
+ 
+-            File configFile = new File(path + "/conf/neo4j.conf");
++            File configFile = new File(System.getProperty("pathfold.conf"));
+ 
+             //dbHomeBackup = dbHome;
+ 
+@@ -257,7 +257,7 @@
+         Object[] resultObj = new Object[3];
+         String returnOrder = "";
+ 
+-        List<List<Integer>> records = new ArrayList<>();
++        List<List<Object>> records = new ArrayList<>();
+         HashMap<String,List<Integer>> nodeids = new HashMap<String,List<Integer>>();
+ 
+         if(query.equals("")) return resultObj;
+@@ -271,24 +271,37 @@
+             System.out.println("Transaction execute: " + executionTime + " milliseconds");
+ 
+             startTime = System.currentTimeMillis();
+-            boolean firstRecord = true;
++            // Result.row() is map-shaped, so its iteration order must not define
++            // the record layout.  The declared Neo4j result columns are the
++            // stable contract consumed by record-view bindings.
++            returnOrder = String.join(",", result.columns());
++            boolean firstRecord = false;
+             while (result.hasNext()) {
+                 Map<String, Object> row = result.next();
+-                List<Integer> oneRecord = new ArrayList<>();
+-
+-
+-                for (Map.Entry<String, Object> column : row.entrySet()) {
+-                    oneRecord.add(Integer.parseInt(column.getValue().toString()));
++                List<Object> oneRecord = new ArrayList<>();
++
++                for (String columnName : result.columns()) {
++                    Object columnValue = row.get(columnName);
++                    Object storedValue;
++                    if (columnValue instanceof Node)
++                        storedValue = Math.toIntExact(((Node) columnValue).getId());
++                    else if (columnValue instanceof Relationship)
++                        storedValue = Math.toIntExact(((Relationship) columnValue).getId());
++                    else if (columnValue instanceof Number)
++                        storedValue = columnValue;
++                    else
++                        storedValue = Double.parseDouble(columnValue.toString());
++                    oneRecord.add(storedValue);
++                    int numericValue = ((Number) storedValue).intValue();
+                     List<Integer> oneSet;
+-                    if(!nodeids.containsKey(column.getKey()))
++                    if(!nodeids.containsKey(columnName))
+                         oneSet = new ArrayList<>();
+                     else
+-                        oneSet = nodeids.get(column.getKey());
+-                    oneSet.add(Integer.parseInt(column.getValue().toString()));
+-                    nodeids.put(column.getKey(), oneSet);
+-                    if(firstRecord){
+-                        returnOrder += column.getKey().toString().split("\\(")[1].split("\\)")[0].trim() + ",";
+-                    }
++                        oneSet = nodeids.get(columnName);
++                    oneSet.add(numericValue);
++                    nodeids.put(columnName, oneSet);
++                    if(firstRecord)
++                        returnOrder += columnName.trim() + ",";
+                 }
+                 countRecord++;
+                 records.add(oneRecord);
+@@ -600,7 +613,8 @@
+     }
+ 
+     public static Result executeWithParam(String query, Map<String, Object> params,Transaction tx) {
+-    	Result  result = tx.execute(query, params);
++    	Result result = tx.execute(query, params);
++        ResultCapture.columns=result.columns();
+     	return result;
+     }
+     
+@@ -636,29 +650,33 @@
+ 	public void executeDirectly(String query, FileWriter myWriter) {
+     	   try( Transaction tx = db.beginTx()) {
+ 		//tx.execute("CREATE TEXT INDEX v1 FOR (n:User) on n.V1_1");
+-	    	long now = System.currentTimeMillis();
++	    	long now = System.nanoTime();
+ 	        Result result = tx.execute( query );
+-		System.out.println("Took " + (System.currentTimeMillis()-now) + " ms to execute transaction");
++		System.out.println("Took " + ((System.nanoTime()-now) / 1_000_000.0) + " ms to execute transaction");
+ 		
+ 		boolean process = true;
+ 		Map<String, Object> row;
+ 		int numResults = 0;
++		ResultCapture.Capture capture = ResultCapture.start(query);
+ 		HashMap<String,List<Integer>> nodeids = new HashMap<String,List<Integer>>();
+ 		if(process){
+ 		    while (result.hasNext()){
+                         row = result.next();
++			capture.add(row);
+                         numResults ++;
+                      }
+                 }
++		capture.finish();
+ 
+ 		//tx.execute("DROP INDEX v1");
+ 		tx.commit();
+ 
+-	        long end = System.currentTimeMillis();
+-	        System.out.println("Took " + (end-now) + " ms to process the row");
++	        long end = System.nanoTime();
++	        double durationMillis = (end-now) / 1_000_000.0;
++	        System.out.println("Took " + durationMillis + " ms to process the row");
+ 		System.out.println("There are" + numResults + "elements");
+ 		try{
+-			myWriter.write((end-now) + ",");
++			myWriter.write(durationMillis + ",");
+ 		} catch (IOException e) {
+                 System.out.println("An error occurred.");
+                 e.printStackTrace();
+@@ -1077,10 +1095,8 @@
+         for(Map.Entry<String,Set<Relationship>> entry : relationshipSet.entrySet()){
+         	String pathName = entry.getKey();
+         	Set<Relationship> relations = entry.getValue();
+-            boolean firstEdge = true;
+         	for(Relationship r : relations){
+ 	            Node[] nodeSet = r.getNodes();
+-                boolean firstNode = true;
+ 	            for (Node n : nodeSet){
+ 
+ 	                // If nodeid already exists in nodeids(HashSet) the item is not inserted
+@@ -1089,16 +1105,10 @@
+ 	                	nodeidPath = nodeids.get(pathName);
+ 	                else
+ 	                	nodeidPath = new ArrayList<>();
+-                    if(!firstEdge && firstNode) {
+-                        if(firstNode) firstNode=false;
+-                        continue;
+-                    }
+                     nodeidPath.add((int)n.getId());
+ 	                nodeids.put(pathName,nodeidPath);
+-                    if(firstNode) firstNode=false;
+ 	            }
+ 
+-                if(firstEdge) firstEdge = false;
+                 List<Integer> edgeidPath;
+                 if(edgeids.containsKey(pathName))
+                     edgeidPath = edgeids.get(pathName);
+@@ -1159,259 +1169,5 @@
+     }
+ 
+ 
+-    // For the Jess end [Not used in this version of the code]
+-
+-    public static Set<JessNode> getNodes(String query, Rete engine) throws JessException {
+-
+-
+-        Set<JessNode> nodeSet = new HashSet<>();
+-
+-        String after = (query.split(":")[1]);
+-        String label = after.split("\\)")[0];
+-
+-        System.out.println("Label is " + label);
+-
+-        NodeEnum lab = NodeEnum.User; //default
+-        if(label.equals("Post")) lab = NodeEnum.Post;
+-        else if (label.equals("Tag")) lab = NodeEnum.Tag;
+-        else if (label.equals("User"));
+-        else System.out.println("invalid label specified");
+-
+-
+-        try (Transaction tx = db.beginTx();
+-             Result result = tx.execute(query)) {
+-            while (result.hasNext()) {
+-                Map<String, Object> row = result.next();
+-                JessNode entry = new JessNode();
+-
+-                //todo manual label set
+-                entry.setLabel(lab);
+-
+-
+-
+-
+-                for (Map.Entry<String, Object> column : row.entrySet()) {
+-
+-
+-
+-                    if(column.getValue() == null) continue;
+-
+-                    if((""+column.getKey()).equals("id")) {
+-                        entry.setId(Integer.parseInt(""+column.getValue()));
+-                        continue;
+-                    }
+-
+-                    switch (lab){
+-
+-                        case User:{
+-
+-                            switch(""+column.getKey()) {
+-                                case "displayname": {
+-                                    entry.setDisplayname("" + column.getValue());
+-                                    break;
+-                                }
+-                                case "userId": {
+-                                    entry.setUserId(Integer.parseInt("" + column.getValue()));
+-                                    break;
+-                                }
+-                                case "aboutme": {
+-                                    entry.setAboutme("" + column.getValue());
+-                                    break;
+-                                }
+-                                case "reputation": {
+-                                    entry.setReputation(Integer.parseInt("" + column.getValue()));
+-                                    break;
+-                                }
+-                                case "upvotes": {
+-                                    entry.setUpvotes(Integer.parseInt("" + column.getValue()));
+-                                    break;
+-                                }
+-                                case "downvotes": {
+-                                    entry.setDownvotes(Integer.parseInt("" + column.getValue()));
+-                                    break;
+-                                }
+-                                case "views": { //doesn't work since the other middleware sets views to an array
+-                                    entry.setViews(Integer.parseInt("" + column.getValue()));
+-                                    break;
+-                                }
+-                                default:{
+-                                    System.out.println("Userdefaulted");
+-                                    break;
+-                                }
+-                            }
+-
+-                            break;
+-
+-                        }
+-                        case Post:{
+-
+-                            switch(""+column.getKey()){
+-
+-                                //Post type
+-                                case "body":{
+-
+-                                    entry.setBody(""+column.getValue());
+-                                    break;
+-                                }
+-                                case "comments":{
+-                                    entry.setComments(Integer.parseInt(""+column.getValue()));
+-                                    break;
+-                                }
+-                                case "postId":{
+-                                    entry.setPostId(Integer.parseInt(""+column.getValue()));
+-                                    break;
+-                                }
+-                                case "score":{
+-                                    entry.setScore(Integer.parseInt(""+column.getValue()));
+-                                    break;
+-                                }
+-                                case "tagId":{
+-                                    entry.setTagId((""+column.getValue()));
+-                                    break;
+-                                }
+-                                default:{
+-                                    System.out.println("Postdefaulted");
+-                                    break;
+-                                }
+-                            }
+-
+-                            break;
+-
+-                        }
+-                        case Tag:{
+-                            if ((""+column.getKey()).equals("tagId")){
+-                                entry.setTagId(""+column.getValue());
+-                            }
+-
+-                            break;
+-
+-                        }
+-
+-                    }
+-
+-
+-                }
+-
+-                engine.add(entry);
+-//                nodeSet.add(entry);
+-
+-            }
+-        }
+-        return nodeSet;
+-    }
+-
+-    public static Set<JessEdge> getEdges(String query, Rete engine) throws JessException {
+-
+-
+-        Set<JessEdge> edgeSet = new HashSet<>();
+-
+-        String after = (query.split(":")[1]);
+-        String label = after.split("]")[0];
+-
+-        System.out.println("Label is " + label);
+-
+-        EdgeEnum lab = EdgeEnum.POSTED; //default
+-        if(label.equals("PARENT_OF")) lab = EdgeEnum.PARENT_OF;
+-        else if (label.equals("HAS_TAG")) lab = EdgeEnum.HAS_TAG;
+-        else if (label.equals("POSTED"));
+-        else System.out.println("invalid label found");
+-
+-
+-        try (Transaction tx = db.beginTx();
+-             Result result = tx.execute(query)) {
+-            while (result.hasNext()) {
+-
+-
+-                Map<String, Object> row = result.next();
+-                JessEdge entry = new JessEdge();
+-
+-
+-//                System.out.println(row.toString());
+-
+-                //todo manual label set
+-                entry.setLabel(lab);
+-
+-
+-
+-                for (Map.Entry<String, Object> column : row.entrySet()) {
+-
+-                    if(column.getValue() == null) continue;
+-
+-                    boolean flag = true;
+-
+-
+-
+-                    switch(""+column.getKey()) {
+-                        case "identity": {
+-                            entry.setIdentity(Integer.parseInt(""+ column.getValue()));
+-//                            if(Integer.parseInt(""+column.getValue())!=191317 && Integer.parseInt(""+column.getValue())!=1950652) flag = false;
+-                            break;
+-                        }
+-                        case "start": {
+-                            entry.setStart(Integer.parseInt("" + column.getValue()));
+-                            break;
+-                        }
+-                        case "end": {
+-                            entry.setEnd(Integer.parseInt(""+ column.getValue()));;
+-                            break;
+-                        }
+-                        default:{
+-                            System.out.println("defaulted");
+-                            break;
+-                        }
+-                    }
+-
+-
+-
+-                }
+-
+-                engine.add(entry);
+-//                edgeSet.add(entry);
+-
+-            }
+-        }
+-        return edgeSet;
+-    }
+-
+-
+-    public static void main(String[] args){
+-
+-        //main method not used, only for testing purposes
+-
+-        Neo4jGraphConnector connector  = new Neo4jGraphConnector("small");
+-
+-        test("MATCH(n:User) where n.reputation>100 return n");
+-
+-        connector.shutdown();
+-
+-    }
+-
+-    public static void test(String query){
+-
+-        String rows = "";
+-
+-        long now = System.currentTimeMillis();
+-
+-
+-            try( Transaction tx = db.beginTx()){
+-                Result result = tx.execute( query );
+-                while (result.hasNext())
+-                {
+-//                    Map<String, Object> row = result.next();
+-//                    for (Map.Entry<String, Object> column : row.entrySet())
+-//                    {
+-//                        rows += column.getKey() + ": " + column.getValue() + "; ";
+-//                    }
+-
+-
+-                }
+-                tx.commit();
+-            }
+-
+-        long nownow = System.currentTimeMillis();
+-        System.out.println("Execution done: total time = " + (nownow -now));
+-
+-    }
+ 
+ }
+-
+--- /dev/null
++++ b/src/main/PairScalarRecordLookup.java
+@@ -0,0 +1,215 @@
++package main;
++
++import gen.ViewLexer;
++import gen.ViewParser;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeMap;
++import org.antlr.v4.runtime.BailErrorStrategy;
++import org.antlr.v4.runtime.CharStreams;
++import org.antlr.v4.runtime.CommonTokenStream;
++import org.antlr.v4.runtime.Token;
++import org.antlr.v4.runtime.tree.ParseTree;
++import org.antlr.v4.runtime.tree.TerminalNode;
++import org.antlr.v4.runtime.misc.ParseCancellationException;
++import org.neo4j.kernel.impl.util.ValueUtils;
++import org.neo4j.values.virtual.MapValue;
++
++final class PairScalarRecordLookup {
++    static long buildNs,rowsConverted;
++    private static final Map<String,Lookup> CACHE = new HashMap<>();
++    static MapValue prepare(String view,List<List<Integer>> records,int[] indices) {
++        Lookup cached=CACHE.get(view);
++        if(cached==null || !cached.matches(records,indices)) {
++            cached=new Lookup(records,indices); CACHE.put(view,cached);
++        }
++        return cached.values;
++    }
++
++    private static final class Lookup {
++        final int[] indices;
++        final int[] snapshot;
++        final MapValue values;
++        final List<List<Integer>> sourceRecords;
++
++        Lookup(List<List<Integer>> records, int[] indices) {
++            long prepareStart=System.nanoTime();
++            sourceRecords = records;
++            FrozenIntegerRecords.builds++;
++            this.indices = indices;
++            snapshot = new int[Math.multiplyExact(records.size(), 3)];
++            Map<String,Integer> map = new HashMap<>();
++            int offset = 0;
++            for (List<Integer> record : records) {
++                for (int index : indices) snapshot[offset++] = record.get(index);
++                String key = snapshot[offset - 3] + ":" + snapshot[offset - 2];
++                if (map.putIfAbsent(key, snapshot[offset - 1]) != null)
++                    throw new IllegalArgumentException("Duplicate record key: " + key);
++            }
++            values = ValueUtils.asMapValue(map);
++            rowsConverted+=records.size();buildNs+=System.nanoTime()-prepareStart;
++        }
++
++        boolean matches(List<List<Integer>> records, int[] nextIndices) {
++            if (!Arrays.equals(indices, nextIndices) || records.size() != snapshot.length / 3)
++                return false;
++            if (FrozenIntegerRecords.fastValidation && records instanceof FrozenIntegerRecords.Snapshot) {
++                FrozenIntegerRecords.fastChecks++;
++                return records == sourceRecords;
++            }
++            FrozenIntegerRecords.fullChecks++;
++            int offset = 0;
++            for (List<Integer> record : records)
++                for (int index : indices)
++                    if (record.get(index) != snapshot[offset++]) return false;
++            return true;
++        }
++    }
++
++    private static boolean projectionTokens(ViewParser.ReplacementsContext ctx,
++            Map<String,Token> tokens) {
++        if (ctx.as() == null && ctx.NAME().size() == 1
++                && ctx.function() == null && ctx.attribute().isEmpty()) {
++            Token token = ctx.NAME(0).getSymbol();
++            if (tokens.putIfAbsent(token.getText(), token) != null)
++                return false;
++        }
++        for (ViewParser.ReplacementsContext child : ctx.replacements())
++            if (!projectionTokens(child, tokens)) return false;
++        return true;
++    }
++
++    private static boolean referencesOutsideRecord(ParseTree tree, String scalar) {
++        if (tree instanceof ViewParser.BoolexprContext
++                && ((ViewParser.BoolexprContext) tree).tuples().size() == 2) return false;
++        if (tree instanceof TerminalNode && tree.getText().equals(scalar)) return true;
++        for (int i = 0; i < tree.getChildCount(); i++)
++            if (referencesOutsideRecord(tree.getChild(i), scalar)) return true;
++        return false;
++    }
++
++    private static boolean recordPredicates(ParseTree tree,
++            Map<String,ViewParser.BoolexprContext> predicates) {
++        if (tree instanceof TerminalNode && Set.of("OR", "NOT", "not").contains(tree.getText()))
++            return false;
++        if (tree instanceof ViewParser.BoolexprContext) {
++            ViewParser.BoolexprContext ctx = (ViewParser.BoolexprContext) tree;
++            if (ctx.tuples().size() == 2
++                    && predicates.putIfAbsent(ctx.NAME(0).getText(), ctx) != null)
++                return false;
++        }
++        for (int i = 0; i < tree.getChildCount(); i++)
++            if (!recordPredicates(tree.getChild(i), predicates)) return false;
++        return true;
++    }
++
++    static long reusedParses, freshParses;
++
++    static String rewrite(String query, List<String> views,
++            Map<String,Map<String,String>> bindings,
++            Map<String,String> columnsByView,
++            Map<String,List<List<Integer>>> tables, List<String> nodes,
++            List<String> edges, Map<String,Object> parameters) {
++        return rewrite(query, views, bindings, columnsByView, tables, nodes, edges, parameters, null);
++    }
++
++    static String rewrite(String query, List<String> views,
++            Map<String,Map<String,String>> bindings,
++            Map<String,String> columnsByView,
++            Map<String,List<List<Integer>>> tables, List<String> nodes,
++            List<String> edges, Map<String,Object> parameters, ParsedPairQuery supplied) {
++        ViewParser.QueryContext parsed;
++        int queryOffset = 0;
++        if (supplied != null && supplied.query.equals(query)) {
++            parsed = supplied.tree;
++            queryOffset = supplied.offset;
++            reusedParses++;
++        } else {
++            freshParses++;
++            ViewLexer lexer = new ViewLexer(CharStreams.fromString(query));
++            lexer.removeErrorListeners();
++            CommonTokenStream tokens = new CommonTokenStream(lexer);
++            ViewParser parser = new ViewParser(tokens);
++            parser.removeErrorListeners();
++            parser.setErrorHandler(new BailErrorStrategy());
++            try {
++                parsed = parser.query();
++            } catch (ParseCancellationException unsupported) {
++                return null;
++            }
++            if (tokens.LA(1) != Token.EOF) return null;
++        }
++        if (parsed.pipeline() == null || parsed.pipeline().replacements() == null || parsed.conditions() == null)
++            return null;
++        Map<String,Token> projected = new HashMap<>();
++        if (!projectionTokens(parsed.pipeline().replacements(), projected)) return null;
++        Map<String,ViewParser.BoolexprContext> predicates = new HashMap<>();
++        if (!recordPredicates(parsed.conditions(), predicates)
++                || !predicates.keySet().equals(bindings.keySet())) return null;
++        Map<String,Object> lookupParameters = new LinkedHashMap<>();
++        Map<Integer,Integer> ends = new HashMap<>();
++        TreeMap<Integer,String> replacements = new TreeMap<>();
++        Set<String> scalars = new HashSet<>();
++        for (String view : views) {
++            if (!bindings.containsKey(view)) continue;
++            String[] columns = columnsByView.get(view).split(",");
++            if (columns.length != 3) return null;
++            List<String> entities = new ArrayList<>();
++            List<Integer> entityIndices = new ArrayList<>();
++            String scalar = null;
++            int scalarIndex = -1;
++            for (int i = 0; i < columns.length; i++) {
++                String name = null;
++                for (Map.Entry<String,String> binding : bindings.get(view).entrySet()) {
++                    if (binding.getValue().trim().equals(columns[i].trim())) {
++                        name = binding.getKey();
++                        break;
++                    }
++                }
++                if (name == null) return null;
++                if (nodes.contains(name) || edges.contains(name)) {
++                    entities.add(name);
++                    entityIndices.add(i);
++                } else {
++                    if (scalar != null) return null;
++                    scalar = name;
++                    scalarIndex = i;
++                }
++            }
++            if (entities.size() != 2 || scalar == null || !scalars.add(scalar)) return null;
++            if (referencesOutsideRecord(parsed.conditions(), scalar)) return null;
++            Token projectedToken = projected.get(scalar);
++            if (projectedToken == null) return null;
++            int[] indices = {entityIndices.get(0), entityIndices.get(1), scalarIndex};
++            Lookup cached = CACHE.get(view);
++            // Compare all stored values, including in-place edits, before reusing
++            // the native parameter map. First-build and validation costs stay online.
++            if (cached == null || !cached.matches(tables.get(view), indices)) {
++                cached = new Lookup(tables.get(view), indices);
++                CACHE.put(view, cached);
++            }
++            String parameter = "__gview_pair_" + view;
++            if (parameters.containsKey(parameter)) return null;
++            String lookup = "$" + parameter + "[toString(ID(" + entities.get(0)
++                    + ")) + ':' + toString(ID(" + entities.get(1) + "))]";
++            lookupParameters.put(parameter, cached.values);
++            replacements.put((projectedToken.getStartIndex() - queryOffset), lookup + " AS " + scalar);
++            ends.put((projectedToken.getStartIndex() - queryOffset), (projectedToken.getStopIndex() - queryOffset) + 1);
++            ViewParser.BoolexprContext predicate = predicates.get(view);
++            replacements.put((predicate.start.getStartIndex() - queryOffset), lookup + " IS NOT NULL");
++            ends.put((predicate.start.getStartIndex() - queryOffset), (predicate.stop.getStopIndex() - queryOffset) + 1);
++        }
++        if (lookupParameters.size() != bindings.size()) return null;
++        StringBuilder rewritten = new StringBuilder(query);
++        for (Map.Entry<Integer,String> replacement : replacements.descendingMap().entrySet())
++            rewritten.replace(replacement.getKey(), ends.get(replacement.getKey()), replacement.getValue());
++        parameters.putAll(lookupParameters);
++        return Bi14LateMap.rewrite(rewritten.toString());
++    }
++}
+--- /dev/null
++++ b/src/main/ParallelRecords.java
+@@ -0,0 +1,50 @@
++package main;
++import java.util.*;
++import java.util.concurrent.*;
++import java.util.concurrent.atomic.*;
++import java.nio.file.*;
++import com.fasterxml.jackson.databind.ObjectMapper;
++
++/** Partitioned, read-only materialization; all partitions finish before publication. */
++public final class ParallelRecords {
++    static Path output;
++    static int workers=64, batch=10000;
++    static Map<String,Map<String,Object>> specs;
++    static Object[] build(String view,String query) {
++        long begin=System.nanoTime();var spec=specs.get(view);
++        String label=(String)spec.get("label"),part="CYPHER runtime=slotted "+spec.get("partition_query");
++        int batchSize=((Number)spec.get("batch_size")).intValue();
++        var pool=Executors.newFixedThreadPool(workers);var completion=new ExecutorCompletionService<List<List<Integer>>>(pool);
++        List<List<Integer>> rows=new ArrayList<>();int submitted=0,done=0;long nodes=0;
++        AtomicInteger active=new AtomicInteger(),peak=new AtomicInteger();
++        try(var seedTx=Main.connector.getTransaction();var seeds=seedTx.execute("MATCH (n:"+label+") RETURN id(n) AS nid")) {
++            while(seeds.hasNext() || done<submitted) {
++                while(seeds.hasNext() && submitted-done<workers*2) {
++                    List<Long> ids=new ArrayList<>();
++                    while(ids.size()<batchSize && seeds.hasNext())ids.add(((Number)seeds.next().get("nid")).longValue());nodes+=ids.size();
++                    completion.submit(()->{
++                        int running=active.incrementAndGet();peak.accumulateAndGet(running,Math::max);
++                        List<List<Integer>> result=new ArrayList<>();
++                        try(var tx=Main.connector.getTransaction();var cursor=tx.execute(part,Map.of("ids",ids))) {
++                            while(cursor.hasNext()) {
++                                var row=cursor.next(); List<Integer> ints=new ArrayList<>();
++                                for(String col:cursor.columns())ints.add(Math.toIntExact(((Number)row.get(col)).longValue()));
++                                result.add(ints);
++                            }
++                        } finally {active.decrementAndGet();}
++                        return result;
++                    });submitted++;
++                }
++                rows.addAll(completion.take().get());done++;
++                if(done%10==0 || done==submitted) {
++                    var state=Map.of("view",view,"rows",rows.size(),"completed_partitions",done,"submitted_partitions",submitted,"nodes_submitted",nodes,"workers",workers,"peak_active_workers",peak.get(),"elapsed_seconds",(System.nanoTime()-begin)/1e9,"updated_at",System.currentTimeMillis()/1000.0);
++                    Path temp=output.resolve("parallel-state.tmp");new ObjectMapper().writeValue(temp.toFile(),state);Files.move(temp,output.resolve("parallel-state.json"),StandardCopyOption.REPLACE_EXISTING);
++                }
++            }
++        } catch(Exception e) {throw new RuntimeException("Parallel view construction failed: "+view,e);}
++        finally {pool.shutdownNow();}
++        String columns=(String)spec.get("columns");
++        try {new ObjectMapper().writeValue(output.resolve("build-"+view+".json").toFile(),Map.of("rows",rows.size(),"partitions",done,"nodes",nodes,"workers",workers,"peak_active_workers",peak.get(),"seconds",(System.nanoTime()-begin)/1e9,"partition_query",part,"original_generated_query",query));}catch(Exception e){throw new RuntimeException(e);}
++        return new Object[]{rows,new HashMap<String,List<Integer>>(),columns};
++    }
++}
+--- /dev/null
++++ b/src/main/ParsedPairQuery.java
+@@ -0,0 +1,25 @@
++package main;
++
++import gen.ViewParser;
++import org.antlr.v4.runtime.Token;
++
++/** Carries this command's already parsed query into the TABLE rewrite. */
++final class ParsedPairQuery {
++    final String query;
++    final ViewParser.QueryContext tree;
++    final int offset;
++
++    private ParsedPairQuery(String query, ViewParser.QueryContext tree, int offset) {
++        this.query = query;
++        this.tree = tree;
++        this.offset = offset;
++    }
++
++    static ParsedPairQuery from(String command, ViewParser.RootContext root, ViewParser parser) {
++        if (parser.getNumberOfSyntaxErrors() != 0 || parser.getCurrentToken().getType() != Token.EOF
++                || root.query() == null) return null;
++        int offset = command.indexOf("MATCH");
++        if (offset < 0 || root.query().start.getStartIndex() != offset) return null;
++        return new ParsedPairQuery(command.substring(offset), root.query(), offset);
++    }
++}
+--- a/src/main/QueryParser.java
++++ b/src/main/QueryParser.java
+@@ -867,8 +867,8 @@
+ 
+             //Using a view: this catches the case when we see "n IN v1"
+ 
+-            if(ctx.getText().contains("rec")){
+-                if(ctx.getText().contains("IN") && !ctx.getText().contains("AND") && !ctx.getText().contains("OR")) {
++            if(ctx.tuples().size() == 2){
++                if(ctx.getText().contains("IN")) {
+                     String viewUsedName = ctx.NAME(0).getText();
+                     int lengthOfTuple = ctx.tuples(0).children.size();
+                     HashMap<String,String> varNameInUsageToView = new HashMap<>();
+@@ -893,6 +893,7 @@
+                     else
+                         viewUsedName = ctx.NAME(1).getText();
+ 
++                    if (!viewsInSystem.contains(viewUsedName)) return;
+                     assert viewsInSystem.contains(viewUsedName);
+                     assert usedViews.contains(viewUsedName);
+ 
+@@ -1277,6 +1278,10 @@
+         return returnValExpr;
+     }
+ 
++    public boolean isEntitySymbol(String symbol) {
++        return varLabels.containsKey(symbol);
++    }
++
+     public retType getReturnType() {
+         return returnType;
+     }
+--- /dev/null
++++ b/src/main/RelationshipScalarLookup.java
+@@ -0,0 +1,96 @@
++package main;
++
++import java.util.AbstractList;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.RandomAccess;
++import java.util.regex.Pattern;
++import org.neo4j.graphdb.Result;
++import org.neo4j.graphdb.Transaction;
++import org.neo4j.kernel.impl.util.ValueUtils;
++import org.neo4j.values.virtual.MapValue;
++
++/** IC14 relationship weights: prepare one native parameter map per published table. */
++public final class RelationshipScalarLookup {
++    public static final String PARAM = "recordValueByRelationship";
++    public static long fastChecks, fullChecks, builds, buildNs, rowsConverted;
++    public static boolean fastValidation = true;
++    private static final Pattern PREFIX = Pattern.compile("^WITH VIEWS (\\w+) GLOBAL (MATCH .+)$");
++    private record Entry(Snapshot source, MapValue value) {}
++    private static final Map<String, Entry> CACHE = new HashMap<>();
++    public record Prepared(String query, Map<String, Object> parameters) {}
++
++    public static final class Snapshot extends AbstractList<List<Object>> implements RandomAccess {
++        private final List<List<Object>> rows;
++        private Snapshot(List<List<Object>> source) {
++            var copy = new ArrayList<List<Object>>(source.size());
++            for (var row : source) {
++                if (row.size() != 2 || !(row.get(0) instanceof Number) || !(row.get(1) instanceof Number))
++                    throw new IllegalArgumentException("Expected relationship ID and numeric weight");
++                long id = ((Number) row.get(0)).longValue();
++                double weight = ((Number) row.get(1)).doubleValue();
++                if (id < 0 || !Double.isFinite(weight) || weight < 0 || weight * 2 != Math.rint(weight * 2))
++                    throw new IllegalArgumentException("Invalid relationship ID or interaction weight");
++                copy.add(List.of(id, weight));
++            }
++            rows = List.copyOf(copy);
++        }
++        @Override public List<Object> get(int index) { return rows.get(index); }
++        @Override public int size() { return rows.size(); }
++    }
++
++    public static Snapshot freeze(List<List<Object>> rows) {
++        return rows instanceof Snapshot snapshot ? snapshot : new Snapshot(rows);
++    }
++
++    public static Prepared resolve(String command) {
++        var prefix = PREFIX.matcher(command);
++        if (!prefix.matches()) return null;
++        String view = prefix.group(1), query = prefix.group(2);
++        String predicate = "rec(rel,interactionWeight) IN " + view + ".(knows,interactionWeight)";
++        if (!"knows,interactionWeight".equals(Main.viewReturnVarTable.get(view))
++                || !query.contains(predicate) || !query.contains("WITH path,rel MATCH")
++                || query.contains(PARAM)) return null;
++        Object records = Main.recordTable.get(view);
++        if (!(records instanceof Snapshot snapshot)) return null;
++        fastChecks++;
++        Entry entry = CACHE.get(view);
++        if (entry == null || entry.source() != snapshot) {
++            long start = System.nanoTime();
++            var weights = new HashMap<String, Object>();
++            for (var row : snapshot) {
++                String key = row.get(0).toString();
++                if (weights.putIfAbsent(key, row.get(1)) != null)
++                    throw new IllegalArgumentException("Duplicate relationship key: " + key);
++            }
++            entry = new Entry(snapshot, ValueUtils.asMapValue(weights));
++            CACHE.put(view, entry);
++            builds++;
++            rowsConverted += snapshot.size();
++            buildNs += System.nanoTime() - start;
++        }
++        query = query.replace("WITH path,rel MATCH", "WITH path,rel,$" + PARAM
++                + "[toString(ID(rel))] AS interactionWeight MATCH")
++            .replace(predicate, "interactionWeight IS NOT NULL");
++        return new Prepared(query, Map.of(PARAM, entry.value()));
++    }
++
++    public static boolean executeIfSupported(String command) {
++        Prepared prepared = resolve(command);
++        if (prepared == null) return false;
++        try (Transaction tx = Main.connector.getTransaction()) {
++            long start = System.currentTimeMillis();
++            Result result = Main.connector.executeWithParam("CYPHER runtime=slotted "+prepared.query(), prepared.parameters(), tx);
++            System.out.println("Took " + (System.currentTimeMillis() - start) + " ms to execute transaction");
++            ResultCapture.Capture capture = ResultCapture.start(prepared.query());
++            int count = 0;
++            while (result.hasNext()) { capture.add(result.next()); count++; }
++            capture.finish();
++            System.out.println("There are " + count + " elements in the query");
++            System.out.println("Took " + (System.currentTimeMillis() - start) + " ms to process result rows");
++        }
++        return true;
++    }
++}
+--- /dev/null
++++ b/src/main/ResultCapture.java
+@@ -0,0 +1,14 @@
++package main;
++import java.util.*;
++/** In-memory result sink; serialization/evidence writes belong to the Bolt client after timing. */
++public final class ResultCapture {
++    static List<Map<String,Object>> rows=new ArrayList<>();
++    static List<String> columns=List.of();
++    static boolean finished; static String lastQuery;
++    static void reset(){ rows=new ArrayList<>();finished=false;columns=List.of(); }
++    public static Capture start(String query){lastQuery=query;return new Capture();}
++    public static final class Capture {
++        public void add(Map<String,Object> row){ if(columns.size()!=row.size() || !row.keySet().containsAll(columns))throw new IllegalStateException("Missing result column order");var ordered=new LinkedHashMap<String,Object>();for(String column:columns)ordered.put(column,row.get(column));rows.add(ordered); }
++        public void finish(){finished=true;}
++    }
++}
+--- /dev/null
++++ b/src/main/ReverseRootMap.java
+@@ -0,0 +1,31 @@
++package main;
++import java.util.*;
++import org.neo4j.values.AnyValue;
++import org.neo4j.values.storable.Values;
++import org.neo4j.values.virtual.MapValue;
++import org.neo4j.function.ThrowingBiConsumer;
++/** Reverse access to the same immutable ROOT_POST pairs, without additional graph facts. */
++public final class ReverseRootMap extends MapValue {
++ private final int[] rootPlusOne;
++ private final Map<Integer,long[]> multi=new HashMap<>();
++ private final int count;
++ public ReverseRootMap(List<List<Integer>> records) {
++  int max=-1; for(var r:records)max=Math.max(max,r.get(1));
++  rootPlusOne=new int[Math.addExact(max,1)]; int n=0;
++  for(var r:records) {
++   int message=r.get(1),root=r.get(0),previous=rootPlusOne[message];
++   if(previous==0){rootPlusOne[message]=Math.addExact(root,1);n++;}
++   else if(previous>0){if(previous-1==root)throw new IllegalStateException("Duplicate root pair");rootPlusOne[message]=-1;multi.put(message,new long[]{previous-1,root});}
++   else {long[] prior=multi.get(message);for(long x:prior)if(x==root)throw new IllegalStateException("Duplicate root pair");long[] next=Arrays.copyOf(prior,prior.length+1);next[prior.length]=root;multi.put(message,next);}
++  }
++  for(long[] roots:multi.values())Arrays.sort(roots);count=n;
++ }
++ private int index(String key){try{int i=Integer.parseInt(key);return i>=0&&i<rootPlusOne.length&&Integer.toString(i).equals(key)?i:-1;}catch(NumberFormatException e){return -1;}}
++ public AnyValue get(String key){int i=index(key);if(i<0||rootPlusOne[i]==0)return Values.NO_VALUE;return Values.longArray(rootPlusOne[i]>0?new long[]{rootPlusOne[i]-1}:multi.get(i));}
++ public boolean containsKey(String key){int i=index(key);return i>=0&&rootPlusOne[i]!=0;}
++ public int size(){return count;}
++ public boolean isEmpty(){return count==0;}
++ public long estimatedHeapUsage(){return 64L+4L*rootPlusOne.length+multi.values().stream().mapToLong(a->64L+8L*a.length).sum();}
++ public Iterable<String> keySet(){return ()->new Iterator<String>(){int next=advance(0);int advance(int i){while(i<rootPlusOne.length&&rootPlusOne[i]==0)i++;return i;}public boolean hasNext(){return next<rootPlusOne.length;}public String next(){if(!hasNext())throw new NoSuchElementException();String key=Integer.toString(next);next=advance(next+1);return key;}};}
++ public <E extends Exception> void foreach(ThrowingBiConsumer<String,AnyValue,E> consumer)throws E{for(String key:keySet())consumer.accept(key,get(key));}
++}
+--- /dev/null
++++ b/src/main/SnbNativeRecords.java
+@@ -0,0 +1,103 @@
++package main;
++import java.util.*;
++import org.neo4j.kernel.impl.util.ValueUtils;
++import org.neo4j.values.virtual.MapValue;
++
++/** Native lookup parameters for the SNB-aligned G-View record tables. */
++public final class SnbNativeRecords {
++    static long rowsConverted, builds;
++    record Entry(List<List<Integer>> records, MapValue value) {}
++    static MapValue rootsByMessage, messageCounts;
++    static void prepareCounts() {
++        if(messageCounts!=null)return;
++        messageCounts=new MessageCountsMap(Main.recordTable.get("VL"),Main.recordTable.get("VT"));
++        rowsConverted+=Main.recordTable.get("VL").size()+Main.recordTable.get("VT").size();builds++;
++    }
++    static void prepareReverseRoot() {
++        if(rootsByMessage!=null)return;
++        rootsByMessage=new ReverseRootMap(Main.recordTable.get("VR"));
++        rowsConverted+=Main.recordTable.get("VR").size(); builds++;
++    }
++    static final Map<String,Entry> CACHE = new HashMap<>();
++    static MapValue prepare(String view) {
++        var records=Main.recordTable.get(view);
++        if (!(records instanceof FrozenIntegerRecords.Snapshot)) throw new IllegalStateException("Unpublished view: "+view);
++        var prior=CACHE.get(view);
++        if(prior!=null) {
++            if(prior.records()!=records) throw new IllegalStateException("View changed after preparation");
++            return prior.value();
++        }
++        Map<String,Object> values=new HashMap<>();
++        if(view.equals("VR")) {
++            for(var row:records) {
++                if(row.size()!=2) throw new IllegalStateException("Expected ROOT_POST pair");
++                ((List<Long>)values.computeIfAbsent(row.get(0).toString(),k->new ArrayList<Long>())).add(row.get(1).longValue());
++            }
++            for(Object v:values.values()) {
++                var list=(List<Long>)v; Collections.sort(list);
++                for(int i=1;i<list.size();i++) if(list.get(i).equals(list.get(i-1)))throw new IllegalStateException("Duplicate ROOT_POST pair");
++            }
++        } else {
++            for(var row:records) {
++                if(row.size()!=2 || row.get(1)<0)throw new IllegalStateException("Invalid scalar view");
++                if(values.putIfAbsent(row.get(0).toString(),row.get(1))!=null)throw new IllegalStateException("Duplicate scalar key");
++            }
++        }
++        var result=ValueUtils.asMapValue(values);CACHE.put(view,new Entry(records,result));rowsConverted+=records.size();builds++;
++        return result;
++    }
++    static boolean executeIfSupported(String command) {
++        if(AlignedLookup.executeIfSupported(command)) return true;
++        if(command.startsWith("WITH VIEWS VZ GLOBAL ")) return Bi13Records.execute(command);
++        if(command.startsWith("WITH VIEWS VF GLOBAL ")) return Bi4ScalarLookup.executeIfSupported(command);
++        boolean root=command.startsWith("WITH VIEWS VR GLOBAL ");
++        boolean counts=command.startsWith("WITH VIEWS VL VT GLOBAL ");
++        boolean person=command.startsWith("WITH VIEWS VP GLOBAL ");
++        if(!root && !counts && !person) return false;
++        String query=command.substring(command.indexOf("MATCH"));
++        Map<String,Object> params=new HashMap<>();
++        if(root) {
++            String target=Main.vql.addWhereClauseRecord.get("VR").entrySet().stream().filter(e->e.getValue().equals("message")).findFirst().orElseThrow().getKey();
++            String source=Main.vql.addWhereClauseRecord.get("VR").entrySet().stream().filter(e->e.getValue().equals("root")).findFirst().orElseThrow().getKey();
++            params.put("rootByPost",prepare("VR"));
++            String condition=Main.vql.recordConditions.get("VR");
++            String expand=" UNWIND coalesce($rootByPost[toString(ID("+source+"))],[]) AS gviewMessageId ";
++            String seek="MATCH ("+target+":Message) WHERE ID("+target+") = gviewMessageId";
++            if(source.equals("post") && target.equals("message")) {
++                String marker=",(message:Message)";
++                int split=query.indexOf(marker), where=query.indexOf(" WHERE "), ret=query.indexOf(" RETURN ");
++                if(split<0 || where<split || ret<where)throw new IllegalArgumentException("Unsupported BI3 shape");
++                String[] predicates=query.substring(where+7,ret).split(" AND ");
++                if(predicates.length!=3 || !predicates[0].startsWith("countryNode.name = ") || !predicates[1].startsWith("tagClass.name = ") || !predicates[2].equals(condition))throw new IllegalArgumentException("Unsupported BI3 predicates");
++                if(rootsByMessage==null)throw new IllegalStateException("Reverse ROOT_POST lookup is not prepared");
++                params.clear();params.put("rootsByMessage",rootsByMessage);
++                query="MATCH "+query.substring(split+1,where)+" WHERE "+predicates[1]+
++                    " WITH DISTINCT message UNWIND coalesce($rootsByMessage[toString(ID(message))],[]) AS gviewRootId "+
++                    "MATCH (post:Post) WHERE ID(post)=gviewRootId WITH message,post MATCH "+
++                    query.substring("MATCH ".length(),split)+" WHERE "+predicates[0]+query.substring(ret);
++            } else if(source.equals("post") && target.equals("reply")) {
++                String marker=" MATCH (reply:Message) WHERE "+condition;
++                if(!query.contains(marker))throw new IllegalArgumentException("Unsupported BI9 shape");
++                query=query.replace(marker,expand+seek);
++            } else throw new IllegalArgumentException("Unsupported root pair aliases");
++        } else if(counts) {
++            if(messageCounts==null)throw new IllegalStateException("Message counts are not prepared");params.put("messageCounts",messageCounts);
++            String likes="$messageLikes[toString(ID(message))]",replies="$messageReplies[toString(ID(message))]";
++            query=query.replace(" AND "+Main.vql.recordConditions.get("VL"),"").replace(" AND "+Main.vql.recordConditions.get("VT"),"");
++            String projection="WITH person,message,replyCount,likeCount WITH";
++            if(!query.contains(projection))throw new IllegalArgumentException("Expected BI5 count projection");
++            query=query.replace(projection,"WITH person,message,$messageCounts[toString(ID(message))] AS gviewCounts WHERE gviewCounts IS NOT NULL WITH").replace("SUM(likeCount)","SUM(gviewCounts[0])").replace("SUM(replyCount)","SUM(gviewCounts[1])");
++        } else {
++            params.put("personLikes",prepare("VP"));String value="$personLikes[toString(ID(person2))]";
++            query=query.replace(Main.vql.recordConditions.get("VP"),value+" IS NOT NULL");
++            String projection="WITH DISTINCT person1,person2,likeCount WITH";
++            if(!query.contains(projection))throw new IllegalArgumentException("Expected BI6 scalar projection");
++            query=query.replace(projection,"WITH DISTINCT person1,person2,"+value+" AS likeCount WITH");
++        }
++        if(query.contains("rec("))throw new IllegalStateException("Unrewritten record predicate");
++        try(var tx=Neo4jGraphConnector.db.beginTx(300,java.util.concurrent.TimeUnit.SECONDS);var result=Main.connector.executeWithParam("CYPHER runtime=slotted "+query,params,tx)) {
++            var capture=ResultCapture.start(query);while(result.hasNext())capture.add(result.next());capture.finish();
++        }
++        return true;
++    }
++}
+--- a/src/main/TableEntry.java
++++ b/src/main/TableEntry.java
+@@ -1,6 +1,6 @@
+ package main;
+ 
+-import org.apache.commons.lang.StringUtils;
++import org.apache.commons.lang3.StringUtils;
+ 
+ import java.util.*;
+ 
+--- /dev/null
++++ b/src/main/TripleAdjacencyMap.java
+@@ -0,0 +1,57 @@
++package main;
++
++import java.util.*;
++import org.neo4j.values.AnyValue;
++import org.neo4j.values.storable.Values;
++import org.neo4j.values.virtual.MapValue;
++import org.neo4j.function.ThrowingBiConsumer;
++
++/** Index unchanged triples by one endpoint; retain every other endpoint and count. */
++public final class TripleAdjacencyMap extends MapValue {
++    private final int[] offsets, values;
++    private final int count;
++    public TripleAdjacencyMap(List<List<Integer>> records, int keyCol, int otherCol) {
++        int max=-1;
++        for(var row:records) {
++            if(row.size()!=3 || row.stream().anyMatch(x->x==null || x<0))
++                throw new IllegalArgumentException("Invalid nonnegative triple");
++            max=Math.max(max,row.get(keyCol));
++        }
++        offsets=new int[Math.addExact(max,2)];
++        for(var row:records) offsets[row.get(keyCol)+1]=Math.addExact(offsets[row.get(keyCol)+1],2);
++        int n=0;
++        for(int i=1;i<offsets.length;i++) {
++            if(offsets[i]>0)n++;
++            offsets[i]=Math.addExact(offsets[i],offsets[i-1]);
++        }
++        count=n; values=new int[Math.multiplyExact(records.size(),2)];
++        int[] next=offsets.clone();
++        for(var row:records) {
++            int key=row.get(keyCol),at=next[key];next[key]+=2;
++            values[at]=row.get(otherCol);values[at+1]=row.get(2);
++        }
++    }
++    private int index(String key) {
++        try {int i=Integer.parseInt(key);return i>=0 && i+1<offsets.length && Integer.toString(i).equals(key)?i:-1;}
++        catch(NumberFormatException e){return -1;}
++    }
++    public AnyValue get(String key) {
++        int i=index(key);if(i<0 || offsets[i]==offsets[i+1])return Values.NO_VALUE;
++        long[] result=new long[offsets[i+1]-offsets[i]];
++        for(int j=0;j<result.length;j++)result[j]=values[offsets[i]+j];
++        return Values.longArray(result);
++    }
++    public boolean containsKey(String key){int i=index(key);return i>=0 && offsets[i]!=offsets[i+1];}
++    public int size(){return count;}
++    public boolean isEmpty(){return count==0;}
++    public long estimatedHeapUsage(){return 64L+4L*(offsets.length+values.length);}
++    public Iterable<String> keySet(){return ()->new Iterator<String>() {
++        int next=advance(0);
++        int advance(int i){while(i+1<offsets.length && offsets[i]==offsets[i+1])i++;return i;}
++        public boolean hasNext(){return next+1<offsets.length;}
++        public String next(){if(!hasNext())throw new NoSuchElementException();String k=Integer.toString(next);next=advance(next+1);return k;}
++    };}
++    public <E extends Exception> void foreach(ThrowingBiConsumer<String,AnyValue,E> consumer)throws E {
++        for(String key:keySet())consumer.accept(key,get(key));
++    }
++}

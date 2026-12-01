@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+8,endDate=2010-07-09|startDate=2010-06-26|tag=China,4332,21,206.285714,4311
+48,endDate=2010-06-22|startDate=2010-06-12|tag=Che_Guevara,4296,22,195.272727,4274
+68,endDate=2010-07-02|startDate=2010-06-22|tag=Alexander_Pope,3894,21,185.428571,3873
+28,endDate=2010-07-06|startDate=2010-06-25|tag=Charles_Gounod,3848,21,183.238095,3827
+92,endDate=2010-07-06|startDate=2010-06-25|tag=Confucius,3615,21,172.142857,3594

@@ -1,0 +1,1 @@
+MATCH (p:Part) WHERE (p.__neug_fill_state_n_rows_c7b8da4f5c185a42 > 0) RETURN ((100.000000 * sum(CASE WHEN (p.type STARTS WITH 'PROMO') THEN p.tpchMonthRev ELSE 0.000000 END)) / sum(p.tpchMonthRev)) AS promo_revenue

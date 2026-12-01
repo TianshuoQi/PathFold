@@ -1,0 +1,2998 @@
+[
+  {
+    "case": "a02_direction",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]-(b:A) RETURN a.id,count(b) ORDER BY a.id"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]-(b:A) RETURN a.id,count(b) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 4,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 6,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a03_optional_simple",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(b:A {id:3}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A) OPTIONAL MATCH(a)-[:R]->(b:A) WHERE a.age>30 RETURN a.id,count(b) ORDER BY a.id"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(a:A) OPTIONAL MATCH(a)-[:R]->(b:A) WHERE a.age>30 RETURN a.id,count(b) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 6,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a03_optional_compound",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(b:A {id:3}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A) OPTIONAL MATCH(a)-[:R]->(b:A) WHERE a.age>30 AND b.age>40 RETURN a.id,count(b) ORDER BY a.id"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(a:A) OPTIONAL MATCH(a)-[:R]->(b:A) WHERE a.age>30 AND b.age>40 RETURN a.id,count(b) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 6,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a04_nullable_projection",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE X(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM X TO A)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO B)"
+      },
+      {
+        "query": "CREATE (:X {id:1}),(:X {id:2}),(:A {id:1}),(:A {id:2}),(:B {id:1})"
+      },
+      {
+        "query": "MATCH(x:X {id:1}),(a:A) CREATE(x)-[:S]->(a)"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:B) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(x:X) OPTIONAL MATCH(x)-[:S]->(a:A)-[:R]->(b:B) RETURN x.id,a.id,count(b) ORDER BY x.id,a.id"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(x:X) OPTIONAL MATCH(x)-[:S]->(a:A)-[:R]->(b:B) RETURN x.id,a.id,count(b) ORDER BY x.id,a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            null,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 9,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 10,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            null,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a05_clause_predicate",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A) WHERE a.age=20 OPTIONAL MATCH(a)-[:R]->(b:A) RETURN a.id,a.age,count(b) ORDER BY a.id"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) WHERE a.age=20 RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(a:A) WHERE a.age=20 OPTIONAL MATCH(a)-[:R]->(b:A) RETURN a.id,a.age,count(b) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 4,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            20,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 6,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            20,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a07_nullable_count",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM A TO A)"
+      },
+      {
+        "query": "MATCH(a:A) OPTIONAL MATCH(a)-[:S]->(missing:A) WITH a,missing MATCH(a)-[:R]->(b:A) RETURN a.id,count(missing)"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(*))"
+      },
+      {
+        "query": "MATCH(a:A) OPTIONAL MATCH(a)-[:S]->(missing:A) WITH a,missing MATCH(a)-[:R]->(b:A) RETURN a.id,count(missing)"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 6,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a08_carrier_identity",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE X(id INT64,v INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE K(FROM A TO A,c INT64 DEFAULT 0,w INT64 DEFAULT 0)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO X)"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM X TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:A {id:2}),(:A {id:3}),(:X {id:1,v:7})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(b:A {id:3}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(x:X),(b:A {id:3}) CREATE(a)-[:R]->(x)-[:S]->(b)"
+      },
+      {
+        "query": "MATCH(p:A)-[first:K]->(q:A)-[second:K]->(r:A),(q)-[:R]->(x:X)-[:S]->(r) RETURN p.id,q.id,r.id,count(x)"
+      },
+      {
+        "query": "FILL K(c) FROM (MATCH(a:A)-[k:K]->(b:A) WITH a,b MATCH(a)-[:R]->(x:X)-[:S]->(b) RETURN a.id,b.id,count(x))"
+      },
+      {
+        "query": "MATCH(p:A)-[first:K]->(q:A)-[second:K]->(r:A),(q)-[:R]->(x:X)-[:S]->(r) RETURN p.id,q.id,r.id,count(x)"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 10,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 11,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a06_optional_sum_1",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE X(id INT64,v INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE K(FROM A TO A,c INT64 DEFAULT 0,w INT64 DEFAULT 0)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO X)"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM X TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:A {id:2}),(:A {id:3}),(:X {id:1,v:7})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(b:A {id:3}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(x:X),(b:A {id:3}) CREATE(a)-[:R]->(x)-[:S]->(b)"
+      },
+      {
+        "query": "MATCH(a:A)-[k:K]->(b:A) OPTIONAL MATCH(a)-[:R]->(x:X)-[:S]->(b) WHERE b.id>1 RETURN a.id,b.id,sum(CASE WHEN x IS NOT NULL THEN x.v ELSE 0 END) ORDER BY a.id"
+      },
+      {
+        "query": "FILL K(w) FROM (MATCH(a:A)-[k:K]->(b:A) WITH a,b MATCH(a)-[:R]->(x:X)-[:S]->(b) RETURN a.id,b.id,sum(CASE WHEN x IS NOT NULL THEN x.v ELSE 0 END))"
+      },
+      {
+        "query": "MATCH(a:A)-[k:K]->(b:A) OPTIONAL MATCH(a)-[:R]->(x:X)-[:S]->(b) WHERE b.id>1 RETURN a.id,b.id,sum(CASE WHEN x IS NOT NULL THEN x.v ELSE 0 END) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            7
+          ]
+        ]
+      },
+      {
+        "index": 10,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 11,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            7
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a06_optional_sum_100",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE X(id INT64,v INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE K(FROM A TO A,c INT64 DEFAULT 0,w INT64 DEFAULT 0)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO X)"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM X TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:A {id:2}),(:A {id:3}),(:X {id:1,v:7})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(b:A {id:3}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A {id:2}),(x:X),(b:A {id:3}) CREATE(a)-[:R]->(x)-[:S]->(b)"
+      },
+      {
+        "query": "MATCH(a:A)-[k:K]->(b:A) OPTIONAL MATCH(a)-[:R]->(x:X)-[:S]->(b) WHERE b.id>100 RETURN a.id,b.id,sum(CASE WHEN x IS NOT NULL THEN x.v ELSE 0 END) ORDER BY a.id"
+      },
+      {
+        "query": "FILL K(w) FROM (MATCH(a:A)-[k:K]->(b:A) WITH a,b MATCH(a)-[:R]->(x:X)-[:S]->(b) RETURN a.id,b.id,sum(CASE WHEN x IS NOT NULL THEN x.v ELSE 0 END))"
+      },
+      {
+        "query": "MATCH(a:A)-[k:K]->(b:A) OPTIONAL MATCH(a)-[:R]->(x:X)-[:S]->(b) WHERE b.id>100 RETURN a.id,b.id,sum(CASE WHEN x IS NOT NULL THEN x.v ELSE 0 END) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 10,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 11,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a21_dag_ready",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "ALTER TABLE A ADD s INT64 DEFAULT 0"
+      },
+      {
+        "dag": [
+          "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))",
+          "FILL A(s) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,sum(b.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "ALTER TABLE A ADD marker INT64 DEFAULT 0"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 6,
+        "kind": "row_count",
+        "expected": 2
+      },
+      {
+        "index": 8,
+        "kind": "row_count",
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "case": "a22_drop_cache",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b) ORDER BY a.id"
+      },
+      {
+        "drop_first": "A"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b) ORDER BY a.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 6,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a31_metadata_failure",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,age INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1,age:20}),(:A {id:2,age:40}),(:A {id:3,age:50})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "mkdir": "catalog_indexes.shadow.tmp"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "rmdir": "catalog_indexes.shadow.tmp"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:A) RETURN a.id,b.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "error",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 0
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a22_drop_generation",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:A {id:2})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b)"
+      },
+      {
+        "cache_version": true
+      },
+      {
+        "drop_first": "A"
+      },
+      {
+        "cache_version": true
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b)"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 7,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "kind": "cache_generation_increases",
+        "expected": "> 5"
+      }
+    ]
+  },
+  {
+    "case": "a09_builder_guard",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE KNOWS(FROM PERSON TO PERSON,bi14_case1_fwd INT64 DEFAULT 0,bi15_post_fwd INT64 DEFAULT 0,bi14_case2_rev INT64 DEFAULT 0)"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM COMMENT TO PERSON,FROM POST TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO COMMENT,FROM COMMENT TO POST)"
+      },
+      {
+        "query": "CREATE REL TABLE LIKES(FROM PERSON TO POST,FROM PERSON TO COMMENT)"
+      },
+      {
+        "probe9": true
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "reject_invalid_builder_prefix",
+        "expected": false,
+        "field": "reply_accepts_empty_prefix"
+      },
+      {
+        "index": 7,
+        "kind": "reject_invalid_builder_prefix",
+        "expected": false,
+        "field": "interaction_accepts_empty_prefix"
+      }
+    ]
+  },
+  {
+    "case": "a12_condition_plain",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:2,creationDate:TIMESTAMP('2010-01-01')}),(:POST {id:10,creationDate:TIMESTAMP('2011-01-01')}),(:COMMENT {id:11,creationDate:TIMESTAMP('2011-01-01')})"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(m:POST) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(m:COMMENT) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(p:PERSON) OPTIONAL MATCH(p)<-[:HASCREATOR]-(m:POST:COMMENT) WITH p,TIMESTAMP('2012-01-01') AS idate,p.creationDate AS zdate,sum(CASE WHEN m IS NOT NULL AND m.creationDate<TIMESTAMP('2012-01-01') THEN 1 ELSE 0 END) AS n RETURN p.id,idate,zdate,n ORDER BY p.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            "2012-01-01 00:00:00.000",
+            "2010-01-01 00:00:00.000",
+            2
+          ],
+          [
+            2,
+            "2012-01-01 00:00:00.000",
+            "2010-01-01 00:00:00.000",
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a12_condition_and",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:2,creationDate:TIMESTAMP('2010-01-01')}),(:POST {id:10,creationDate:TIMESTAMP('2011-01-01')}),(:COMMENT {id:11,creationDate:TIMESTAMP('2011-01-01')})"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(m:POST) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(m:COMMENT) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(p:PERSON) OPTIONAL MATCH(p)<-[:HASCREATOR]-(m:POST:COMMENT) WITH p,TIMESTAMP('2012-01-01') AS idate,p.creationDate AS zdate,sum(CASE WHEN m IS NOT NULL AND m.creationDate<TIMESTAMP('2012-01-01') AND m.id<>10 THEN 1 ELSE 0 END) AS n RETURN p.id,idate,zdate,n ORDER BY p.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            "2012-01-01 00:00:00.000",
+            "2010-01-01 00:00:00.000",
+            1
+          ],
+          [
+            2,
+            "2012-01-01 00:00:00.000",
+            "2010-01-01 00:00:00.000",
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a12_condition_not",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:2,creationDate:TIMESTAMP('2010-01-01')}),(:POST {id:10,creationDate:TIMESTAMP('2011-01-01')}),(:COMMENT {id:11,creationDate:TIMESTAMP('2011-01-01')})"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(m:POST) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(m:COMMENT) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(p:PERSON) OPTIONAL MATCH(p)<-[:HASCREATOR]-(m:POST:COMMENT) WITH p,TIMESTAMP('2012-01-01') AS idate,p.creationDate AS zdate,sum(CASE WHEN NOT(m.creationDate<TIMESTAMP('2012-01-01')) THEN 1 ELSE 0 END) AS n RETURN p.id,idate,zdate,n ORDER BY p.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            "2012-01-01 00:00:00.000",
+            "2010-01-01 00:00:00.000",
+            0
+          ],
+          [
+            2,
+            "2012-01-01 00:00:00.000",
+            "2010-01-01 00:00:00.000",
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a12_membership_False",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE LIKES(FROM PERSON TO POST,FROM PERSON TO COMMENT)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:2,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:3,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:99,creationDate:TIMESTAMP('2013-01-01')}),(:POST {id:10}),(:COMMENT {id:11})"
+      },
+      {
+        "query": "MATCH(m:POST),(p:PERSON {id:1}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(m:COMMENT),(p:PERSON {id:2}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(m:POST),(p:PERSON) WHERE p.id IN [2,3] CREATE(p)-[:LIKES]->(m)"
+      },
+      {
+        "query": "MATCH(m:COMMENT),(p:PERSON {id:99}) CREATE(p)-[:LIKES]->(m)"
+      },
+      {
+        "query": "MATCH(zombie:PERSON) WHERE zombie.id<3 WITH collect(zombie) AS zombies UNWIND zombies AS zombie OPTIONAL MATCH(zombie)<-[:HASCREATOR]-(message:POST:COMMENT)<-[:LIKES]-(likerZombie:PERSON) WITH zombie,zombies,sum(CASE WHEN likerZombie IN zombies THEN 1 ELSE 0 END) AS zombieLikeCount OPTIONAL MATCH(zombie)<-[:HASCREATOR]-(message:POST:COMMENT)<-[:LIKES]-(likerPerson:PERSON) WITH zombie,zombieLikeCount,sum(CASE WHEN likerPerson IS NOT NULL AND likerPerson.creationDate<TIMESTAMP('2012-01-01') THEN 1 ELSE 0 END) AS totalLikeCount RETURN zombie.id,zombieLikeCount,totalLikeCount ORDER BY zombie.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 10,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a12_membership_True",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,creationDate TIMESTAMP,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE LIKES(FROM PERSON TO POST,FROM PERSON TO COMMENT)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:2,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:3,creationDate:TIMESTAMP('2010-01-01')}),(:PERSON {id:99,creationDate:TIMESTAMP('2013-01-01')}),(:POST {id:10}),(:COMMENT {id:11})"
+      },
+      {
+        "query": "MATCH(m:POST),(p:PERSON {id:1}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(m:COMMENT),(p:PERSON {id:2}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(m:POST),(p:PERSON) WHERE p.id IN [2,3] CREATE(p)-[:LIKES]->(m)"
+      },
+      {
+        "query": "MATCH(m:COMMENT),(p:PERSON {id:99}) CREATE(p)-[:LIKES]->(m)"
+      },
+      {
+        "query": "MATCH(x:PERSON {id:99}),(zombie:PERSON) WHERE zombie.id<3 WITH zombie,[x] AS zombies OPTIONAL MATCH(zombie)<-[:HASCREATOR]-(message:POST:COMMENT)<-[:LIKES]-(likerZombie:PERSON) WITH zombie,zombies,sum(CASE WHEN likerZombie IN zombies THEN 1 ELSE 0 END) AS zombieLikeCount OPTIONAL MATCH(zombie)<-[:HASCREATOR]-(message:POST:COMMENT)<-[:LIKES]-(likerPerson:PERSON) WITH zombie,zombieLikeCount,sum(CASE WHEN likerPerson IS NOT NULL AND likerPerson.creationDate<TIMESTAMP('2012-01-01') THEN 1 ELSE 0 END) AS totalLikeCount RETURN zombie.id,zombieLikeCount,totalLikeCount ORDER BY zombie.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 10,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a14_non_tree_False",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE N(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM N TO N)"
+      },
+      {
+        "query": "CREATE REL TABLE V(FROM N TO N)"
+      },
+      {
+        "query": "CREATE (:N {id:1}),(:N {id:2}),(:N {id:3})"
+      },
+      {
+        "query": "MATCH(a:N {id:1}),(b:N) WHERE b.id<>1 CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL V() FROM (MATCH(a:N)-[:R*0..2]->(b:N) RETURN DISTINCT a.id,b.id)"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 6,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a14_non_tree_True",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE N(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM N TO N)"
+      },
+      {
+        "query": "CREATE REL TABLE V(FROM N TO N)"
+      },
+      {
+        "query": "CREATE (:N {id:1}),(:N {id:2}),(:N {id:3})"
+      },
+      {
+        "query": "MATCH(a:N {id:1}),(b:N) WHERE b.id<>1 CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:N {id:2}),(b:N {id:1}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL V() FROM (MATCH(a:N)-[:R*0..2]->(b:N) RETURN DISTINCT a.id,b.id)"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 6,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a15_nearest_eq",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE PLACE(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE KNOWS(FROM PERSON TO PERSON,weight DOUBLE)"
+      },
+      {
+        "query": "CREATE REL TABLE ISLOCATEDIN(FROM PERSON TO PLACE)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1}),(:PERSON {id:2}),(:PERSON {id:3}),(:PLACE {id:1}),(:PLACE {id:2})"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(c:PLACE {id:1}) CREATE(p)-[:ISLOCATEDIN]->(c)"
+      },
+      {
+        "query": "MATCH(p:PERSON),(c:PLACE {id:2}) WHERE p.id>1 CREATE(p)-[:ISLOCATEDIN]->(c)"
+      },
+      {
+        "query": "MATCH(a:PERSON {id:1}),(b:PERSON {id:2}) CREATE(a)-[:KNOWS {weight:1.0}]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON {id:2}),(b:PERSON {id:3}) CREATE(a)-[:KNOWS {weight:1.0}]->(b)"
+      },
+      {
+        "query": "MATCH (person2:PERSON)-[:ISLOCATEDIN]->(city2:PLACE {id: 1})\nMATCH (person2)-[e:KNOWS* WSHORTEST(weight)(r, n | WHERE r.weight <> 10000000000000.0)]-(person1:PERSON)-[:ISLOCATEDIN]->(city1:PLACE {id: 2})\nWITH person1.id AS person1Id, person2.id AS person2Id,\n     cast(cost(e), 'DOUBLE') AS totalWeight\nWITH min(totalWeight) AS minWeight,\n     collect([cast(person1Id, 'DOUBLE'), cast(person2Id, 'DOUBLE'), totalWeight]) AS results\nUNWIND results AS result\nWITH cast(result[0], 'INT64') AS person1Id,\n     cast(result[1], 'INT64') AS person2Id,\n     result[2] AS totalWeight,\n     minWeight\nWHERE totalWeight = minWeight\nRETURN person1Id, person2Id, totalWeight\nORDER BY person1Id, person2Id;\n\n"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a15_nearest_self_eq",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE PLACE(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE KNOWS(FROM PERSON TO PERSON,weight DOUBLE)"
+      },
+      {
+        "query": "CREATE REL TABLE ISLOCATEDIN(FROM PERSON TO PLACE)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1}),(:PERSON {id:2}),(:PERSON {id:3}),(:PLACE {id:1}),(:PLACE {id:2})"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(c:PLACE {id:1}) CREATE(p)-[:ISLOCATEDIN]->(c)"
+      },
+      {
+        "query": "MATCH(p:PERSON),(c:PLACE {id:2}) WHERE p.id>1 CREATE(p)-[:ISLOCATEDIN]->(c)"
+      },
+      {
+        "query": "MATCH(a:PERSON {id:1}),(b:PERSON {id:2}) CREATE(a)-[:KNOWS {weight:1.0}]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON {id:2}),(b:PERSON {id:3}) CREATE(a)-[:KNOWS {weight:1.0}]->(b)"
+      },
+      {
+        "query": "MATCH (person2:PERSON)-[:ISLOCATEDIN]->(city2:PLACE {id: 1})\nMATCH (person2)-[e:KNOWS* WSHORTEST(weight)(r, n | WHERE r.weight <> 10000000000000.0)]-(person1:PERSON)-[:ISLOCATEDIN]->(city1:PLACE {id: 2})\nWITH person1.id AS person1Id, person2.id AS person2Id,\n     cast(cost(e), 'DOUBLE') AS totalWeight\nWITH min(totalWeight) AS minWeight,\n     collect([cast(person1Id, 'DOUBLE'), cast(person2Id, 'DOUBLE'), totalWeight]) AS results\nUNWIND results AS result\nWITH cast(result[0], 'INT64') AS person1Id,\n     cast(result[1], 'INT64') AS person2Id,\n     result[2] AS totalWeight,\n     minWeight\nWHERE minWeight = minWeight\nRETURN person1Id, person2Id, totalWeight\nORDER BY person1Id, person2Id;\n\n"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a15_nearest_or_true",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE PLACE(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE KNOWS(FROM PERSON TO PERSON,weight DOUBLE)"
+      },
+      {
+        "query": "CREATE REL TABLE ISLOCATEDIN(FROM PERSON TO PLACE)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1}),(:PERSON {id:2}),(:PERSON {id:3}),(:PLACE {id:1}),(:PLACE {id:2})"
+      },
+      {
+        "query": "MATCH(p:PERSON {id:1}),(c:PLACE {id:1}) CREATE(p)-[:ISLOCATEDIN]->(c)"
+      },
+      {
+        "query": "MATCH(p:PERSON),(c:PLACE {id:2}) WHERE p.id>1 CREATE(p)-[:ISLOCATEDIN]->(c)"
+      },
+      {
+        "query": "MATCH(a:PERSON {id:1}),(b:PERSON {id:2}) CREATE(a)-[:KNOWS {weight:1.0}]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON {id:2}),(b:PERSON {id:3}) CREATE(a)-[:KNOWS {weight:1.0}]->(b)"
+      },
+      {
+        "query": "MATCH (person2:PERSON)-[:ISLOCATEDIN]->(city2:PLACE {id: 1})\nMATCH (person2)-[e:KNOWS* WSHORTEST(weight)(r, n | WHERE r.weight <> 10000000000000.0)]-(person1:PERSON)-[:ISLOCATEDIN]->(city1:PLACE {id: 2})\nWITH person1.id AS person1Id, person2.id AS person2Id,\n     cast(cost(e), 'DOUBLE') AS totalWeight\nWITH min(totalWeight) AS minWeight,\n     collect([cast(person1Id, 'DOUBLE'), cast(person2Id, 'DOUBLE'), totalWeight]) AS results\nUNWIND results AS result\nWITH cast(result[0], 'INT64') AS person1Id,\n     cast(result[1], 'INT64') AS person2Id,\n     result[2] AS totalWeight,\n     minWeight\nWHERE totalWeight = minWeight OR true\nRETURN person1Id, person2Id, totalWeight\nORDER BY person1Id, person2Id;\n\n"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a26_narrowing",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,x INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO B)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1,x:9007199254740993})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "ALTER TABLE A ADD v INT32 DEFAULT 9"
+      },
+      {
+        "query": "FILL A(v) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,b.x)"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.v"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      }
+    ],
+    "checks": [
+      {
+        "index": 6,
+        "kind": "error",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            9
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "kind": "row_count",
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "case": "a27_duplicate_rel_keys",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,x INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE C(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE K(FROM A TO C,v INT64 DEFAULT 7,ONE_ONE)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO B)"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM B TO C)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1,x:3}),(:B {id:2,x:5}),(:C {id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B),(c:C) CREATE(a)-[:R]->(b)-[:S]->(c)"
+      },
+      {
+        "query": "MATCH(a:A),(c:C) CREATE(a)-[:K]->(c)"
+      },
+      {
+        "query": "FILL K(v) FROM (MATCH(a:A)-[k:K]->(c:C),(a)-[:R]->(b:B)-[:S]->(c) RETURN a.id,c.id,b.x)"
+      },
+      {
+        "query": "MATCH ()-[k:K]->() RETURN k.v"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      }
+    ],
+    "checks": [
+      {
+        "index": 9,
+        "kind": "error",
+        "expected": null
+      },
+      {
+        "index": 10,
+        "kind": "rows",
+        "expected": [
+          [
+            7
+          ]
+        ]
+      },
+      {
+        "index": 11,
+        "kind": "row_count",
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "case": "a24_recursive_rebuild",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO COMMENT,FROM COMMENT TO POST,MANY_ONE)"
+      },
+      {
+        "query": "CREATE REL TABLE ROOT_POST(FROM COMMENT TO POST)"
+      },
+      {
+        "query": "CREATE (:POST {id:1}),(:COMMENT {id:1}),(:COMMENT {id:2})"
+      },
+      {
+        "query": "MATCH(c:COMMENT {id:1}),(p:POST) CREATE(c)-[:REPLYOF]->(p)"
+      },
+      {
+        "query": "MATCH(c:COMMENT {id:2}),(p:COMMENT {id:1}) CREATE(c)-[:REPLYOF]->(p)"
+      },
+      {
+        "query": "FILL ROOT_POST() FROM (MATCH(c:COMMENT)-[:REPLYOF*1..]->(p:POST) RETURN DISTINCT c.id,p.id)"
+      },
+      {
+        "query": "FILL ROOT_POST() FROM (MATCH(c:COMMENT)-[:REPLYOF*1..]->(p:POST) RETURN DISTINCT c.id,p.id)"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "drop_first": "ROOT_POST"
+      },
+      {
+        "query": "FILL ROOT_POST() FROM (MATCH(c:COMMENT)-[:REPLYOF*1..]->(p:POST) RETURN DISTINCT c.id,p.id)"
+      },
+      {
+        "query": "MATCH(c:COMMENT)-[:ROOT_POST]->(p:POST) RETURN c.id,p.id ORDER BY c.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 8,
+        "kind": "error",
+        "expected": null
+      },
+      {
+        "index": 9,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 10,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 11,
+        "kind": "error",
+        "expected": null
+      },
+      {
+        "index": 12,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a29_lifecycle_concurrency",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:A {id:2})"
+      },
+      {
+        "query": "MATCH(a:A {id:1}),(b:A {id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:A) RETURN a.id,count(b))"
+      },
+      {
+        "probe29": true
+      },
+      {
+        "query": "ALTER TABLE A ADD marker INT64 DEFAULT 0"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "case": "a11_bounded_recursive_fill",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE FORUM(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO POST,FROM COMMENT TO COMMENT)"
+      },
+      {
+        "query": "CREATE REL TABLE CONTAINEROF(FROM FORUM TO POST)"
+      },
+      {
+        "query": "CREATE REL TABLE BI4_MESSAGE_COUNT(FROM FORUM TO PERSON,messageCount INT64)"
+      },
+      {
+        "query": "CREATE (:PERSON {id:1}),(:PERSON {id:2}),(:FORUM {id:100}),(:POST {id:10}),(:COMMENT {id:20}),(:COMMENT {id:21})"
+      },
+      {
+        "query": "MATCH(m:POST),(p:PERSON {id:2}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(m:COMMENT {id:20}),(p:PERSON {id:1}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(m:COMMENT {id:21}),(p:PERSON {id:2}) CREATE(m)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(c:COMMENT {id:20}),(p:POST) CREATE(c)-[:REPLYOF]->(p)"
+      },
+      {
+        "query": "MATCH(c:COMMENT {id:21}),(p:COMMENT {id:20}) CREATE(c)-[:REPLYOF]->(p)"
+      },
+      {
+        "query": "MATCH(f:FORUM),(p:POST) CREATE(f)-[:CONTAINEROF]->(p)"
+      },
+      {
+        "query": "MATCH(f:FORUM)-[:CONTAINEROF]->(p:POST)<-[:REPLYOF*0..1]-(message:COMMENT:POST)-[:HASCREATOR]->(person:PERSON) RETURN f.id,person.id,count(DISTINCT message) ORDER BY person.id"
+      },
+      {
+        "query": "FILL BI4_MESSAGE_COUNT() FROM (MATCH(f:FORUM)-[:CONTAINEROF]->(p:POST)<-[:REPLYOF*0..1]-(message:COMMENT:POST)-[:HASCREATOR]->(person:PERSON) RETURN f.id,person.id,count(DISTINCT message))"
+      },
+      {
+        "query": "MATCH(f:FORUM)-[v:BI4_MESSAGE_COUNT]->(p:PERSON) RETURN f.id,p.id,v.messageCount ORDER BY p.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 15,
+        "kind": "rows",
+        "expected": [
+          [
+            100,
+            1,
+            1
+          ],
+          [
+            100,
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 16,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 17,
+        "kind": "rows",
+        "expected": [
+          [
+            100,
+            1,
+            1
+          ],
+          [
+            100,
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a30_concurrent_0",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM A TO B)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM B TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:S]->(b),(b)-[:R]->(a)"
+      },
+      {
+        "concurrent": [
+          "FILL A(c) FROM (MATCH(a:A)-[:S]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(b:B)-[:R]->(a:A) RETURN b.id,SUM(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.c"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a30_concurrent_1",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM A TO B)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM B TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:S]->(b),(b)-[:R]->(a)"
+      },
+      {
+        "concurrent": [
+          "FILL A(c) FROM (MATCH(a:A)-[:S]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(b:B)-[:R]->(a:A) RETURN b.id,SUM(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.c"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a30_concurrent_2",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM A TO B)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM B TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:S]->(b),(b)-[:R]->(a)"
+      },
+      {
+        "concurrent": [
+          "FILL A(c) FROM (MATCH(a:A)-[:S]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(b:B)-[:R]->(a:A) RETURN b.id,SUM(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.c"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a30_concurrent_3",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM A TO B)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM B TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:S]->(b),(b)-[:R]->(a)"
+      },
+      {
+        "concurrent": [
+          "FILL A(c) FROM (MATCH(a:A)-[:S]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(b:B)-[:R]->(a:A) RETURN b.id,SUM(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.c"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a30_concurrent_4",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE S(FROM A TO B)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM B TO A)"
+      },
+      {
+        "query": "CREATE (:A {id:1}),(:B {id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:S]->(b),(b)-[:R]->(a)"
+      },
+      {
+        "concurrent": [
+          "FILL A(c) FROM (MATCH(a:A)-[:S]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(b:B)-[:R]->(a:A) RETURN b.id,SUM(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.c"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "a11_builder_guard",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE FORUM(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO POST,FROM COMMENT TO COMMENT)"
+      },
+      {
+        "query": "CREATE REL TABLE CONTAINEROF(FROM FORUM TO POST)"
+      },
+      {
+        "query": "CREATE REL TABLE BI4_MESSAGE_COUNT(FROM FORUM TO PERSON,messageCount INT64)"
+      },
+      {
+        "probe11": true
+      }
+    ],
+    "checks": [
+      {
+        "index": 8,
+        "kind": "ok",
+        "expected": null
+      },
+      {
+        "index": 8,
+        "kind": "reject_incomplete_recursive_builder",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "case": "ic14_full_expression_canonical",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE KNOWS(FROM PERSON TO PERSON,w DOUBLE DEFAULT 0.0)"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO POST,FROM COMMENT TO COMMENT)"
+      },
+      {
+        "query": "CREATE (:PERSON{id:1}),(:PERSON{id:2}),(:PERSON{id:3}),(:POST{id:10}),(:COMMENT{id:30}),(:COMMENT{id:31})"
+      },
+      {
+        "query": "MATCH(a:PERSON{id:1}),(b:PERSON{id:2}) CREATE(a)-[:KNOWS]->(b)"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:30}),(p:PERSON{id:1}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:31}),(p:PERSON{id:2}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(n:POST{id:10}),(p:PERSON{id:2}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:30}),(m:POST{id:10}) CREATE(n)-[:REPLYOF]->(m)"
+      },
+      {
+        "query": "FILL KNOWS(w) FROM (MATCH (person1:PERSON)-[e:KNOWS]->(person2:PERSON) WITH person1, person2 MATCH (person1)<-[:HASCREATOR]-(n:COMMENT:POST)-[:REPLYOF]-(m:COMMENT:POST)-[:HASCREATOR]->(person2) RETURN person1.id, person2.id,SUM(CASE n IS NOT NULL WHEN TRUE THEN CASE (label(m) = 'POST' OR label(n) = 'POST') WHEN TRUE THEN 1.0 ELSE 0.5 END ELSE 0.0 END))"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:30}),(m:COMMENT{id:31}) CREATE(n)-[:REPLYOF]->(m)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:COMMENT)-[r:REPLYOF]->(:POST) DELETE r"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:COMMENT{id:31})-[r:HASCREATOR]->() DELETE r"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:31}),(p:PERSON{id:3}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(a:PERSON{id:1}),(b:PERSON{id:3}) CREATE(a)-[:KNOWS]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:PERSON{id:1})-[e:KNOWS]->(:PERSON{id:3}) DELETE e"
+      },
+      {
+        "query": "MATCH(a:PERSON{id:1}),(b:PERSON{id:3}) CREATE(a)-[:KNOWS]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 13,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "1"
+          ]
+        ]
+      },
+      {
+        "index": 15,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "1.5"
+          ]
+        ]
+      },
+      {
+        "index": 17,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0.5"
+          ]
+        ]
+      },
+      {
+        "index": 20,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0"
+          ]
+        ]
+      },
+      {
+        "index": 22,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0"
+          ],
+          [
+            "1",
+            "3",
+            "0.5"
+          ]
+        ]
+      },
+      {
+        "index": 25,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0"
+          ],
+          [
+            "1",
+            "3",
+            "0.5"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "ic14_full_expression_variant",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE KNOWS(FROM PERSON TO PERSON,w DOUBLE DEFAULT 0.0)"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM POST TO PERSON,FROM COMMENT TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO POST,FROM COMMENT TO COMMENT)"
+      },
+      {
+        "query": "CREATE (:PERSON{id:1}),(:PERSON{id:2}),(:PERSON{id:3}),(:POST{id:10}),(:COMMENT{id:30}),(:COMMENT{id:31})"
+      },
+      {
+        "query": "MATCH(a:PERSON{id:1}),(b:PERSON{id:2}) CREATE(a)-[:KNOWS]->(b)"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:30}),(p:PERSON{id:1}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:31}),(p:PERSON{id:2}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(n:POST{id:10}),(p:PERSON{id:2}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:30}),(m:POST{id:10}) CREATE(n)-[:REPLYOF]->(m)"
+      },
+      {
+        "query": "FILL KNOWS(w) FROM (MATCH (person1:PERSON)-[e:KNOWS]->(person2:PERSON) WITH person1, person2 MATCH (person1)<-[:HASCREATOR]-(n:COMMENT:POST)-[:REPLYOF]-(m:COMMENT:POST)-[:HASCREATOR]->(person2) RETURN person1.id, person2.id,SUM(CASE n IS NOT NULL WHEN TRUE THEN CASE (label(m) = 'POST' OR label(n) = 'POST') AND false WHEN TRUE THEN 1.0 ELSE 0.5 END ELSE 0.0 END))"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:30}),(m:COMMENT{id:31}) CREATE(n)-[:REPLYOF]->(m)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:COMMENT)-[r:REPLYOF]->(:POST) DELETE r"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:COMMENT{id:31})-[r:HASCREATOR]->() DELETE r"
+      },
+      {
+        "query": "MATCH(n:COMMENT{id:31}),(p:PERSON{id:3}) CREATE(n)-[:HASCREATOR]->(p)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(a:PERSON{id:1}),(b:PERSON{id:3}) CREATE(a)-[:KNOWS]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:PERSON{id:1})-[e:KNOWS]->(:PERSON{id:3}) DELETE e"
+      },
+      {
+        "query": "MATCH(a:PERSON{id:1}),(b:PERSON{id:3}) CREATE(a)-[:KNOWS]->(b)"
+      },
+      {
+        "query": "MATCH(a:PERSON)-[e:KNOWS]->(b:PERSON) RETURN a.id,b.id,e.w ORDER BY a.id,b.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 13,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0.5"
+          ]
+        ]
+      },
+      {
+        "index": 15,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "1"
+          ]
+        ]
+      },
+      {
+        "index": 17,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0.5"
+          ]
+        ]
+      },
+      {
+        "index": 20,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0"
+          ]
+        ]
+      },
+      {
+        "index": 22,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0"
+          ],
+          [
+            "1",
+            "3",
+            "0.5"
+          ]
+        ]
+      },
+      {
+        "index": 25,
+        "kind": "rows",
+        "expected": [
+          [
+            "1",
+            "2",
+            "0"
+          ],
+          [
+            "1",
+            "3",
+            "0.5"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "recursive_non_tree_updates",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE N(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM N TO N)"
+      },
+      {
+        "query": "CREATE REL TABLE V(FROM N TO N)"
+      },
+      {
+        "query": "CREATE (:N{id:1}),(:N{id:2}),(:N{id:3})"
+      },
+      {
+        "query": "MATCH(a:N{id:1}),(b:N) WHERE b.id>1 CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL V() FROM (MATCH(a:N)-[:R*0..2]->(b:N) RETURN DISTINCT a.id,b.id)"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(a:N{id:2}),(b:N{id:3}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:N{id:1})-[r:R]->(:N{id:3}) DELETE r"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(:N{id:2})-[r:R]->(:N{id:3}) DELETE r"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      },
+      {
+        "query": "MATCH(a:N{id:2}),(b:N{id:1}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "MATCH(a:N)-[:V]->(b:N) RETURN a.id,b.id ORDER BY a.id,b.id"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": true
+      },
+      {
+        "index": 6,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "index": 10,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "index": 12,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "index": 14,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "source_uniqueness_failure_recovery",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,v INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,x INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO B)"
+      },
+      {
+        "query": "CREATE (:A{id:1}),(:B{id:1,x:7}),(:B{id:2,x:9})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B{id:1}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "FILL A(v) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,b.x)"
+      },
+      {
+        "query": "MATCH(a:A),(b:B{id:2}) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:B) RETURN a.v,b.id"
+      },
+      {
+        "query": "MATCH(b:B{id:1}) SET b.x=11"
+      },
+      {
+        "query": "MATCH(a:A) RETURN a.v"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "ok",
+        "expected": true
+      },
+      {
+        "index": 6,
+        "kind": "error",
+        "expected": false
+      },
+      {
+        "index": 7,
+        "kind": "row_count",
+        "expected": 1
+      },
+      {
+        "index": 8,
+        "kind": "rows",
+        "expected": [
+          [
+            7,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 10,
+        "kind": "rows",
+        "expected": [
+          [
+            11
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "rel_nullable_count_case",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE X(id INT64,v INT64,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE K(FROM A TO A,c INT64 DEFAULT 0)"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO X)"
+      },
+      {
+        "query": "CREATE (:A{id:1}),(:A{id:2}),(:X{id:10})"
+      },
+      {
+        "query": "MATCH(a:A{id:1}),(b:A{id:2}) CREATE(a)-[:K]->(b)"
+      },
+      {
+        "query": "MATCH(a:A{id:1}),(x:X) CREATE(a)-[:R]->(x)"
+      },
+      {
+        "query": "MATCH(a:A)-[k:K]->(b:A),(a)-[:R]->(x:X) RETURN a.id,b.id,count(*)"
+      },
+      {
+        "query": "FILL K(c) FROM (MATCH(a:A)-[k:K]->(b:A) WITH a,b MATCH(a)-[:R]->(x:X) RETURN a.id,b.id,count(CASE WHEN x.id<0 THEN x ELSE NULL END))"
+      },
+      {
+        "query": "MATCH(a:A)-[k:K]->(b:A),(a)-[:R]->(x:X) RETURN a.id,b.id,count(*)"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "kind": "ok",
+        "expected": true
+      },
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "case": "dag_prepare_failure_rollback",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO B)"
+      },
+      {
+        "query": "CREATE (:A{id:1}),(:B{id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "dag": [
+          "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN b.id,sum(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:B) RETURN a.c,count(*)"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,count(b))"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "error",
+        "expected": false
+      },
+      {
+        "index": 6,
+        "kind": "row_count",
+        "expected": 0
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "kind": "ok",
+        "expected": true
+      },
+      {
+        "index": 9,
+        "kind": "row_count",
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "case": "parallel_prepare_failure_rollback",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE A(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE NODE TABLE B(id INT64,c INT64 DEFAULT 0,PRIMARY KEY(id))"
+      },
+      {
+        "query": "CREATE REL TABLE R(FROM A TO B)"
+      },
+      {
+        "query": "CREATE (:A{id:1}),(:B{id:1})"
+      },
+      {
+        "query": "MATCH(a:A),(b:B) CREATE(a)-[:R]->(b)"
+      },
+      {
+        "parallel": [
+          "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,count(b))",
+          "FILL B(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN b.id,sum(1.0*a.id))"
+        ]
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      },
+      {
+        "query": "MATCH(a:A)-[:R]->(b:B) RETURN a.c,count(*)"
+      },
+      {
+        "query": "FILL A(c) FROM (MATCH(a:A)-[:R]->(b:B) RETURN a.id,count(b))"
+      },
+      {
+        "query": "CALL show_indexes() RETURN *"
+      }
+    ],
+    "checks": [
+      {
+        "index": 5,
+        "kind": "error",
+        "expected": false
+      },
+      {
+        "index": 6,
+        "kind": "row_count",
+        "expected": 0
+      },
+      {
+        "index": 7,
+        "kind": "rows",
+        "expected": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 8,
+        "kind": "ok",
+        "expected": true
+      },
+      {
+        "index": 9,
+        "kind": "row_count",
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "case": "reply_tree_vertex_local_refresh",
+    "actions": [
+      {
+        "query": "CREATE NODE TABLE PERSON(id INT64 PRIMARY KEY,c INT64 DEFAULT 0)"
+      },
+      {
+        "query": "CREATE NODE TABLE POST(id INT64 PRIMARY KEY,language STRING,content STRING,length INT64,creationDate TIMESTAMP)"
+      },
+      {
+        "query": "CREATE NODE TABLE COMMENT(id INT64 PRIMARY KEY,content STRING,length INT64,creationDate TIMESTAMP)"
+      },
+      {
+        "query": "CREATE REL TABLE HASCREATOR(FROM COMMENT TO PERSON,FROM POST TO PERSON)"
+      },
+      {
+        "query": "CREATE REL TABLE REPLYOF(FROM COMMENT TO COMMENT,FROM COMMENT TO POST)"
+      },
+      {
+        "query": "CREATE (:PERSON{id:1}),(:POST{id:10,language:'en',content:'root',length:5,creationDate:TIMESTAMP('2012-01-01')}),(:COMMENT{id:20,content:'x',length:5,creationDate:TIMESTAMP('2012-01-01')})"
+      },
+      {
+        "query": "MATCH (m:COMMENT{id:20}),(p:PERSON{id:1}),(root:POST{id:10}) CREATE (m)-[:HASCREATOR]->(p),(m)-[:REPLYOF]->(root)"
+      },
+      {
+        "query": "FILL PERSON(c) FROM (MATCH (person:PERSON)<-[:HASCREATOR]-(message:COMMENT:POST)-[:REPLYOF*0..]->(post:POST) WHERE message.content IS NOT NULL AND message.length < 10 AND message.creationDate > TIMESTAMP('2000-01-01') AND post.language IN CAST(['en'] AS STRING[]) RETURN person.id, count(message))"
+      },
+      {
+        "source_timing": "PERSON(c)"
+      },
+      {
+        "query": "MATCH (p:PERSON) RETURN p.id,p.c"
+      },
+      {
+        "query": "MATCH (m:COMMENT{id:20}) SET m.length=20"
+      },
+      {
+        "source_timing": "PERSON(c)"
+      },
+      {
+        "query": "MATCH (p:PERSON) RETURN p.id,p.c"
+      },
+      {
+        "query": "MATCH (m:COMMENT{id:20}) SET m.length=5"
+      },
+      {
+        "source_timing": "PERSON(c)"
+      },
+      {
+        "query": "MATCH (p:PERSON) RETURN p.id,p.c"
+      }
+    ],
+    "checks": [
+      {
+        "index": 7,
+        "kind": "ok",
+        "expected": true
+      },
+      {
+        "index": 8,
+        "kind": "field",
+        "field": "source_full",
+        "expected": 1
+      },
+      {
+        "index": 9,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "index": 11,
+        "kind": "field",
+        "field": "source_full",
+        "expected": 1
+      },
+      {
+        "index": 11,
+        "kind": "field",
+        "field": "source_keys",
+        "expected": 1
+      },
+      {
+        "index": 12,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 14,
+        "kind": "field",
+        "field": "source_full",
+        "expected": 1
+      },
+      {
+        "index": 14,
+        "kind": "field",
+        "field": "source_keys",
+        "expected": 2
+      },
+      {
+        "index": 15,
+        "kind": "rows",
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ]
+  }
+]

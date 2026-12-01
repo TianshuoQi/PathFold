@@ -1,0 +1,16 @@
+diff --git a/src/compiler/binder/rewriter/rewriter_v4.cpp b/src/compiler/binder/rewriter/rewriter_v4.cpp
+--- a/src/compiler/binder/rewriter/rewriter_v4.cpp
++++ b/src/compiler/binder/rewriter/rewriter_v4.cpp
+@@ -2744,6 +2744,12 @@
+       }
+       addRelAndEndpoints(graph, targetRel);
+     }
++    // Reusing an expression does not preserve its scan. A local FILL target
++    // may have been removed together with the materialized interaction graph.
++    if (targetRel != nullptr &&
++        !graph.queryRelNameToPosMap.contains(targetRel->getUniqueName())) {
++      addRelAndEndpoints(graph, targetRel);
++    }
+   }
+   if (aggregateTargetRel == nullptr) {
+     aggregateTargetRel = targetRel;

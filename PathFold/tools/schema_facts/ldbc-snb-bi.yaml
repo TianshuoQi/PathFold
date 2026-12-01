@@ -1,0 +1,13 @@
+# NeuG schema facts for LDBC SNB BI databases (relation names of the BI loader:
+# HASCREATOR, REPLYOF, CONTAINEROF, ISLOCATEDIN, ISPARTOF). Copy this file to
+# <database>/schema_facts.yaml; it is read when the database opens
+# (neug/fill/schema_facts.h). The stores load these relations MANY_TO_MANY, so
+# only this declaration proves the LDBC SNB cardinalities below.
+schema_facts_version: 1
+dataset: ldbc-snb-bi
+functional:
+  - {relation: REPLYOF, from: source}          # a Comment replies to exactly one Message
+  - {relation: HASCREATOR, from: source}       # a Message has exactly one creator
+  - {relation: CONTAINEROF, from: destination} # a Post lies in exactly one Forum
+  - {relation: ISLOCATEDIN, from: source}      # a Person or Message has one place
+  - {relation: ISPARTOF, from: source}         # a City lies in one Country, a Country in one Continent

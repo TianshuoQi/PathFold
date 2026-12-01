@@ -1,0 +1,113 @@
+From a011769bc980279a6c59fd65eb585a97db0ee8d8 Mon Sep 17 00:00:00 2001
+From: TianshuoQi <TianshuoQi@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 14:41:34 +0800
+Subject: [PATCH 3/5] Add Exp-4 specs for the Exp-1 BI4 message count, BI9 post
+ creator, BI11 same-country KNOWS and BI17 root forum indexes
+
+---
+ .../scripts/run_index_updates_sound.py        | 25 +++++++++++++--
+ .../framework/workloads/bi/index_specs.cpp    | 31 +++++++++++++++++++
+ 2 files changed, 54 insertions(+), 2 deletions(-)
+
+diff --git a/tests/inc/framework/scripts/run_index_updates_sound.py b/tests/inc/framework/scripts/run_index_updates_sound.py
+index 190ec3cf..35aeb68c 100644
+--- a/tests/inc/framework/scripts/run_index_updates_sound.py
++++ b/tests/inc/framework/scripts/run_index_updates_sound.py
+@@ -38,6 +38,15 @@ from run_index_updates_no_writeback import (BI_GROUPS, digest, inventory, save,
+                                             number, paired, check_verify)
+ 
+ getcontext().prec = 50
++# Exp-1 indexes added to final-test after the original Exp-4 specs (index_specs.cpp).
++NEW_BI_GROUPS = {
++    "bi4m": ("CONTAINEROF_FORUM_POST", "REPLYOF_COMMENT", "REPLYOF_POST", "HASCREATOR_COMMENT", "HASCREATOR_POST"),
++    "bi9p": ("HASCREATOR_POST",),
++    "bi11s": ("KNOWS_PERSON_PERSON", "ISLOCATEDIN_PERSON_PLACE", "ISPARTOF_PLACE_PLACE"),
++    "bi17f": ("REPLYOF_COMMENT", "REPLYOF_POST", "CONTAINEROF_FORUM_POST"),
++}
++NEW_BI_FILES = {"bi4m": ("bi4/message-count.cypher",), "bi9p": ("bi9/post-creator.cypher",),
++                "bi11s": ("bi11/same-country-knows.cypher",), "bi17f": ("bi17/root-forum.cypher",)}
+ MUTATION = re.compile(r"^  Mutation: (\S+)$")
+ ROUND = re.compile(r"^    round (\d+)(?: \(warmup\))?$")
+ RESTORED = re.compile(r"^ROUND_RESTORED group=(\S+) round=(\d+) equal=1$")
+@@ -217,7 +226,7 @@ def main() -> int:
+     ap.add_argument("--core", default="23", help="CPU core for taskset")
+     ap.add_argument("--scan", action="store_true", help="continue after a failing index")
+     a = ap.parse_args()
+-    groups = HET_GROUPS if a.workload == "hetionet" else BI_GROUPS
++    groups = HET_GROUPS if a.workload == "hetionet" else {**BI_GROUPS, **NEW_BI_GROUPS}
+     indexes = list(dict.fromkeys(a.indexes or groups))
+     percentages = [pct_token(p) for p in a.percentages.split(",")]
+     if any(i not in groups for i in indexes) or a.rounds < 3 or a.fill_repeats < 1:
+@@ -243,6 +252,18 @@ def main() -> int:
+         output.mkdir(parents=True)
+         definitions = prepare_definitions(a.docs.resolve(strict=True), output, parameters)
+         definition_root = output / "definitions"
++        source_defs = a.docs.resolve(strict=True) / "NeuG/queries/index/ldbc-bi"
++        bi3 = (source_defs / "bi3/index.cypher").read_text()
++        root_post = bi3[bi3.index("DROP TABLE IF EXISTS ROOT_POST"):]  # the ROOT_POST part of BI3's file
++        for name, files in NEW_BI_FILES.items():
++            folder = definition_root / name
++            folder.mkdir()
++            text = "\n".join((source_defs / f).read_text() for f in files)
++            if name == "bi4m":  # BI4_MESSAGE_COUNT reads ROOT_POST; build it first (untimed)
++                text = "// ROOT_POST from bi3/index.cypher (dependency, not timed)\n" + root_post + "\n" + text
++            (folder / "index.cypher").write_text(text)
++            definitions[name] = {"original": [str(source_defs / f) for f in files],
++                                 "definition_sha256": digest(folder / "index.cypher")}
+         verifier = build / "tests/inc/bi/verify_bi_all"
+         bench = {i: build / "tests/inc/bi/bench_bi_all" for i in indexes}
+     baseline_inventory = inventory(baseline)
+@@ -250,7 +271,7 @@ def main() -> int:
+     save(output / "run.json", dict(
+         workload=a.workload, source_database=str(baseline), engine=str(engine), engine_sha256=engine_hash,
+         source_commit=subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip(),
+-        docs_commit=(subprocess.check_output(["git", "-C", str(a.docs), "rev-parse", "HEAD"], text=True).strip() if a.docs else None),
++        docs=str(a.docs) if a.docs else None,
+         runner_sha256=digest(Path(__file__)), definitions=definitions, percentages=percentages,
+         rounds=a.rounds, warmup_rounds=1, fill_repeats=a.fill_repeats, core=a.core, engine_threads=1,
+         maintenance_thread_cap=1, timing="compute (write-back excluded) and inclusive", indexes=indexes,
+diff --git a/tests/inc/framework/workloads/bi/index_specs.cpp b/tests/inc/framework/workloads/bi/index_specs.cpp
+index c04cda70..0bc653d4 100644
+--- a/tests/inc/framework/workloads/bi/index_specs.cpp
++++ b/tests/inc/framework/workloads/bi/index_specs.cpp
+@@ -274,6 +274,37 @@ std::vector<IndexSpec> biIndexSpecs() {
+        withFillTargets(group("STUDYAT_PERSON_ORGANISATION", {edge("PERSON", "STUDYAT", "ORGANISATION", {"classYear", "creationDate"})}),
+                        {"KNOWS(bi20StudyPairCount,bi20MinYearGap)"})},
+       dropProperties({{"KNOWS", "bi20StudyPairCount"}, {"KNOWS", "bi20MinYearGap"}})});
++  // Exp-1 indexes of experiment-docs final-test that the older specs did not cover:
++  // BI4 per-(forum, person) message count over ROOT_POST, BI9 post creator columns,
++  // BI11 same-country KNOWS edges and BI17 message -> forum of its root post. Each
++  // spec updates every physical edge table its pattern reads; definitions are
++  // <NEUG_BI_INDEX_ROOT>/<name>/index.cypher (BI4's also builds ROOT_POST, untimed).
++  auto contained = [] {
++    return group("CONTAINEROF_FORUM_POST", {edge("FORUM", "CONTAINEROF", "POST", {"creationDate"})});
++  };
++  specs.push_back({"bi4m", {"MATCH (f:FORUM)-[e:BI4_MESSAGE_COUNT]->(p:PERSON) RETURN f.id, p.id, e.messageCount"},
++      {withFillTargets(contained(), {"BI4_MESSAGE_COUNT()"}),
++       withFillTargets(reply_comment(), {"BI4_MESSAGE_COUNT()"}),
++       withFillTargets(reply_post(), {"BI4_MESSAGE_COUNT()"}),
++       withFillTargets(creator_comment(), {"BI4_MESSAGE_COUNT()"}),
++       withFillTargets(creator_post(), {"BI4_MESSAGE_COUNT()"})},
++      dropTables({"BI4_MESSAGE_COUNT", "ROOT_POST"})});
++  specs.push_back({"bi9p", {"MATCH (p:POST) RETURN p.id, p.creatorId, p.creatorFirstName, p.creatorLastName"},
++      {withFillTargets(creator_post(), {"POST(creatorId,creatorFirstName,creatorLastName)"})},
++      dropProperties({{"POST", "creatorId"}, {"POST", "creatorFirstName"}, {"POST", "creatorLastName"}})});
++  auto sck_knows = knows();
++  sck_knows.name = "KNOWS_PERSON_PERSON";
++  specs.push_back({"bi11s", {"MATCH (a:PERSON)-[e:BI11_SAME_COUNTRY_KNOWS]->(b:PERSON) RETURN a.id, b.id, e.creationDate"},
++      {withFillTargets(sck_knows, {"BI11_SAME_COUNTRY_KNOWS()"}),
++       withFillTargets(located(), {"BI11_SAME_COUNTRY_KNOWS()"}),
++       withFillTargets(part_of(), {"BI11_SAME_COUNTRY_KNOWS()"})},
++      dropTables({"BI11_SAME_COUNTRY_KNOWS"})});
++  specs.push_back({"bi17f", {"MATCH (m:COMMENT)-[:ROOT_FORUM]->(f:FORUM) RETURN m.id, f.id",
++                             "MATCH (m:POST)-[:ROOT_FORUM]->(f:FORUM) RETURN m.id, f.id"},
++      {withFillTargets(reply_comment(), {"ROOT_FORUM()"}),
++       withFillTargets(reply_post(), {"ROOT_FORUM()"}),
++       withFillTargets(contained(), {"ROOT_FORUM()"})},
++      dropTables({"ROOT_FORUM"})});
+   // Keep physical edge tables separate so each ratio has one unambiguous input.
+   for (auto& spec : specs) {
+     std::vector<EdgeGroup> physical_groups;
+-- 
+2.34.1
+

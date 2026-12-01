@@ -1,0 +1,1 @@
+MATCH (g2:Gene)-[cico_r1:ASSOCIATES_DaG]-(d:Disease), (pw:Pathway)-[cico_r2:PARTICIPATES_GpPW]-(g2) WHERE (pw.het_binds_cbg_participates_gppw_from_compound_count > 0) RETURN COALESCE(CAST(sum(pw.het_binds_cbg_participates_gppw_from_compound_count) AS INT64), 0) AS `count`;

@@ -1,0 +1,874 @@
+graph: ldbc_snb
+loading_config:
+  data_source:
+    scheme: file
+    location: /dev/shm/exp4-data/bi-sf10-composite-projected-fk/graphs/csv/bi/composite-projected-fk/initial_snapshot
+  import_option: init
+  format:
+    type: csv
+    metadata:
+      delimiter: '|'
+vertex_mappings:
+- type_name: PLACE
+  inputs:
+  - static/Place/part-00000-84db0875-932d-4a22-b9d5-06a4b2f3bc63-c000.csv
+  column_mappings:
+  - column:
+      index: 0
+      name: id
+    property: id
+  - column:
+      index: 1
+      name: name
+    property: name
+  - column:
+      index: 2
+      name: url
+    property: url
+  - column:
+      index: 3
+      name: type
+    property: type
+- type_name: PERSON
+  inputs:
+  - dynamic/Person/part-00000-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00001-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00002-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00003-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00004-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00005-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00006-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  - dynamic/Person/part-00007-ed4e440d-cbca-46cd-937a-7da80afaaadc-c000.csv
+  column_mappings:
+  - column:
+      index: 1
+      name: id
+    property: id
+  - column:
+      index: 2
+      name: firstName
+    property: firstName
+  - column:
+      index: 3
+      name: lastName
+    property: lastName
+  - column:
+      index: 4
+      name: gender
+    property: gender
+  - column:
+      index: 5
+      name: birthday
+    property: birthday
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+  - column:
+      index: 6
+      name: locationIP
+    property: locationIP
+  - column:
+      index: 7
+      name: browserUsed
+    property: browserUsed
+  - column:
+      index: 8
+      name: language
+    property: language
+  - column:
+      index: 9
+      name: email
+    property: email
+- type_name: COMMENT
+  inputs:
+  - dynamic/Comment/part-00000-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00001-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00005-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00009-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00013-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00017-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00021-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00025-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00028-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00029-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00030-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00031-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  - dynamic/Comment/part-00032-ebc15b04-14f4-482a-8b20-00b3dec0e230-c000.csv
+  column_mappings:
+  - column:
+      index: 1
+      name: id
+    property: id
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+  - column:
+      index: 2
+      name: locationIP
+    property: locationIP
+  - column:
+      index: 3
+      name: browserUsed
+    property: browserUsed
+  - column:
+      index: 4
+      name: content
+    property: content
+  - column:
+      index: 5
+      name: length
+    property: length
+- type_name: POST
+  inputs:
+  - dynamic/Post/part-00000-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00002-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00006-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00010-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00014-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00017-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00021-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00024-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  - dynamic/Post/part-00028-df3aa305-db88-46fa-88e9-e6e5b0e466ce-c000.csv
+  column_mappings:
+  - column:
+      index: 1
+      name: id
+    property: id
+  - column:
+      index: 2
+      name: imageFile
+    property: imageFile
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+  - column:
+      index: 3
+      name: locationIP
+    property: locationIP
+  - column:
+      index: 4
+      name: browserUsed
+    property: browserUsed
+  - column:
+      index: 5
+      name: language
+    property: language
+  - column:
+      index: 6
+      name: content
+    property: content
+  - column:
+      index: 7
+      name: length
+    property: length
+- type_name: FORUM
+  inputs:
+  - dynamic/Forum/part-00000-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00001-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00002-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00003-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00004-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00005-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00006-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  - dynamic/Forum/part-00007-793ba7e6-7fcb-41c9-96da-ac840402a293-c000.csv
+  column_mappings:
+  - column:
+      index: 1
+      name: id
+    property: id
+  - column:
+      index: 2
+      name: title
+    property: title
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_name: ORGANISATION
+  inputs:
+  - static/Organisation/part-00000-bf5adbf3-2df3-467d-aa18-530576bdb081-c000.csv
+  column_mappings:
+  - column:
+      index: 0
+      name: id
+    property: id
+  - column:
+      index: 1
+      name: type
+    property: type
+  - column:
+      index: 2
+      name: name
+    property: name
+  - column:
+      index: 3
+      name: url
+    property: url
+- type_name: TAGCLASS
+  inputs:
+  - static/TagClass/part-00000-710d624d-1cd2-4a4c-9e3a-af28bbd8ca3f-c000.csv
+  column_mappings:
+  - column:
+      index: 0
+      name: id
+    property: id
+  - column:
+      index: 1
+      name: name
+    property: name
+  - column:
+      index: 2
+      name: url
+    property: url
+- type_name: TAG
+  inputs:
+  - static/Tag/part-00000-07208a37-e574-42de-b903-0e4f890649c4-c000.csv
+  column_mappings:
+  - column:
+      index: 0
+      name: id
+    property: id
+  - column:
+      index: 1
+      name: name
+    property: name
+  - column:
+      index: 2
+      name: url
+    property: url
+edge_mappings:
+- type_triplet:
+    edge: HASCREATOR
+    source_vertex: COMMENT
+    destination_vertex: PERSON
+  inputs:
+  - dynamic/Comment_hasCreator_Person/part-00000-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00001-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00005-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00009-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00013-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00017-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00021-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00025-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00028-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00029-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00030-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00031-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  - dynamic/Comment_hasCreator_Person/part-00032-dc390c91-2fb9-4422-9ee2-db7f872b8360-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: CommentId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PersonId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASCREATOR
+    source_vertex: POST
+    destination_vertex: PERSON
+  inputs:
+  - dynamic/Post_hasCreator_Person/part-00000-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00002-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00006-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00010-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00014-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00017-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00021-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00024-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  - dynamic/Post_hasCreator_Person/part-00028-3b17bbd8-dce4-4947-990b-7590adf9841b-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PostId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PersonId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASTAG
+    source_vertex: POST
+    destination_vertex: TAG
+  inputs:
+  - dynamic/Post_hasTag_Tag/part-00000-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00001-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00003-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00005-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00007-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00009-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00011-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00013-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  - dynamic/Post_hasTag_Tag/part-00014-7bfd512a-3a16-4bf7-b545-844b9232d50d-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PostId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: TagId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASTAG
+    source_vertex: COMMENT
+    destination_vertex: TAG
+  inputs:
+  - dynamic/Comment_hasTag_Tag/part-00000-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00001-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00004-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00007-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00010-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00013-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00016-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00019-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  - dynamic/Comment_hasTag_Tag/part-00028-88178ab3-dcb6-452f-88b2-07245bea604e-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: CommentId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: TagId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASTAG
+    source_vertex: FORUM
+    destination_vertex: TAG
+  inputs:
+  - dynamic/Forum_hasTag_Tag/part-00000-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00001-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00002-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00003-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00004-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00005-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00006-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  - dynamic/Forum_hasTag_Tag/part-00007-bb1c3d09-ba63-4091-9b94-78f02d7bcf3a-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: ForumId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: TagId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: REPLYOF
+    source_vertex: COMMENT
+    destination_vertex: COMMENT
+  inputs:
+  - dynamic/Comment_replyOf_Comment/part-00000-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00001-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00005-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00009-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00013-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00017-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00021-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00025-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00028-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00029-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00030-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00031-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  - dynamic/Comment_replyOf_Comment/part-00032-fcb5bbed-0f30-4bf9-8dd7-1c0d5c53c452-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: Comment1Id
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: Comment2Id
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: REPLYOF
+    source_vertex: COMMENT
+    destination_vertex: POST
+  inputs:
+  - dynamic/Comment_replyOf_Post/part-00000-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00001-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00005-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00009-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00013-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00017-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00021-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00025-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00028-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00029-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00030-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00031-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  - dynamic/Comment_replyOf_Post/part-00032-b4d317c0-1ad1-4ff9-88ad-d9c02c2bc386-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: CommentId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PostId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: CONTAINEROF
+    source_vertex: FORUM
+    destination_vertex: POST
+  inputs:
+  - dynamic/Forum_containerOf_Post/part-00000-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00002-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00006-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00010-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00014-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00017-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00021-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00024-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  - dynamic/Forum_containerOf_Post/part-00028-b54bebf2-f5d7-4b1f-be9c-3d624428c6c7-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: ForumId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PostId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASMEMBER
+    source_vertex: FORUM
+    destination_vertex: PERSON
+  inputs:
+  - dynamic/Forum_hasMember_Person/part-00000-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00001-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00004-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00007-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00010-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00013-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00016-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00019-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  - dynamic/Forum_hasMember_Person/part-00028-df51192e-9314-40d3-a3b7-6898588582c3-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: ForumId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PersonId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASMODERATOR
+    source_vertex: FORUM
+    destination_vertex: PERSON
+  inputs:
+  - dynamic/Forum_hasModerator_Person/part-00000-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00001-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00002-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00003-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00004-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00005-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00006-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  - dynamic/Forum_hasModerator_Person/part-00007-c718f303-193f-49e5-8fd0-9b5c9380077c-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: ForumId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PersonId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: HASINTEREST
+    source_vertex: PERSON
+    destination_vertex: TAG
+  inputs:
+  - dynamic/Person_hasInterest_Tag/part-00000-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00001-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00002-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00003-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00004-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00005-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00006-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  - dynamic/Person_hasInterest_Tag/part-00007-13fe9422-97af-4718-9f3c-b92b0c94f739-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: personId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: interestId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: ISLOCATEDIN
+    source_vertex: COMMENT
+    destination_vertex: PLACE
+  inputs:
+  - dynamic/Comment_isLocatedIn_Country/part-00000-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00001-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00005-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00009-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00013-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00017-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00021-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00025-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00028-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00029-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00030-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00031-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  - dynamic/Comment_isLocatedIn_Country/part-00032-cecd5ce5-6372-4644-a829-38ce74cee219-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: CommentId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: CountryId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: ISLOCATEDIN
+    source_vertex: PERSON
+    destination_vertex: PLACE
+  inputs:
+  - dynamic/Person_isLocatedIn_City/part-00000-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00001-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00002-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00003-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00004-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00005-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00006-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  - dynamic/Person_isLocatedIn_City/part-00007-2d2518a8-84c9-4e09-aebe-de41bd118e87-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PersonId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: CityId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: ISLOCATEDIN
+    source_vertex: POST
+    destination_vertex: PLACE
+  inputs:
+  - dynamic/Post_isLocatedIn_Country/part-00000-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00002-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00006-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00010-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00014-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00017-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00021-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00024-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  - dynamic/Post_isLocatedIn_Country/part-00028-7aaff26a-3e9a-49ff-9e2f-539b898ff39a-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PostId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: CountryId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: ORGANISATION_ISLOCATEDIN
+    source_vertex: ORGANISATION
+    destination_vertex: PLACE
+  inputs:
+  - static/Organisation_isLocatedIn_Place/part-00000-ed40b69e-7ad0-4d9f-b752-ffca97aaf2e1-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 0
+      name: OrganisationId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 1
+      name: PlaceId
+    property: id
+- type_triplet:
+    edge: KNOWS
+    source_vertex: PERSON
+    destination_vertex: PERSON
+  inputs:
+  - dynamic/Person_knows_Person/part-00000-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00001-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00002-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00003-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00004-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00005-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00006-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  - dynamic/Person_knows_Person/part-00007-a94f191e-cfc6-4eb1-824f-5b47ee448327-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: Person1Id
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: Person2Id
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: LIKES
+    source_vertex: PERSON
+    destination_vertex: COMMENT
+  inputs:
+  - dynamic/Person_likes_Comment/part-00000-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00001-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00004-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00007-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00010-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00013-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00016-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00019-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  - dynamic/Person_likes_Comment/part-00028-61d5dad3-4965-4d59-8f1f-d3f3b468bd88-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PersonId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: CommentId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: LIKES
+    source_vertex: PERSON
+    destination_vertex: POST
+  inputs:
+  - dynamic/Person_likes_Post/part-00000-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00001-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00003-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00006-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00008-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00010-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00012-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00014-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  - dynamic/Person_likes_Post/part-00021-6ac2b86b-03e7-465d-a2fe-67480d1e47e6-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PersonId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: PostId
+    property: id
+  column_mappings:
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: WORKAT
+    source_vertex: PERSON
+    destination_vertex: ORGANISATION
+  inputs:
+  - dynamic/Person_workAt_Company/part-00000-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00001-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00002-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00003-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00004-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00005-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00006-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  - dynamic/Person_workAt_Company/part-00007-e84dd6c1-d892-44d5-818d-af55d28e6ba2-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PersonId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: CompanyId
+    property: id
+  column_mappings:
+  - column:
+      index: 3
+      name: workFrom
+    property: workFrom
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate
+- type_triplet:
+    edge: ISPARTOF
+    source_vertex: PLACE
+    destination_vertex: PLACE
+  inputs:
+  - static/Place_isPartOf_Place/part-00000-47077e4f-46f8-4715-a80e-12ab01e249d9-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 0
+      name: Place1Id
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 1
+      name: Place2Id
+    property: id
+- type_triplet:
+    edge: HASTYPE
+    source_vertex: TAG
+    destination_vertex: TAGCLASS
+  inputs:
+  - static/Tag_hasType_TagClass/part-00000-eabcea08-00e8-4a9d-af24-9b5af8dc19be-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 0
+      name: TagId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 1
+      name: TagClassId
+    property: id
+- type_triplet:
+    edge: ISSUBCLASSOF
+    source_vertex: TAGCLASS
+    destination_vertex: TAGCLASS
+  inputs:
+  - static/TagClass_isSubclassOf_TagClass/part-00000-6e85de96-d9b1-479b-957a-cd4463166bbd-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 0
+      name: TagClass1Id
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 1
+      name: TagClass2Id
+    property: id
+- type_triplet:
+    edge: STUDYAT
+    source_vertex: PERSON
+    destination_vertex: ORGANISATION
+  inputs:
+  - dynamic/Person_studyAt_University/part-00000-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00001-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00002-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00003-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00004-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00005-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00006-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  - dynamic/Person_studyAt_University/part-00007-cec1e5e2-438b-46c0-a769-be81b50c173f-c000.csv
+  source_vertex_mappings:
+  - column:
+      index: 1
+      name: PersonId
+    property: id
+  destination_vertex_mappings:
+  - column:
+      index: 2
+      name: UniversityId
+    property: id
+  column_mappings:
+  - column:
+      index: 3
+      name: classYear
+    property: classYear
+  - column:
+      index: 0
+      name: creationDate
+    property: creationDate

@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+347,tag=George_I_of_Great_Britain,496,21,23.619048,475
+346,tag=George_Harrison,473,23,20.565217,450
+30,tag=Francis_Bacon,756,57,13.263158,699
+29,tag=Universal_Studios,630,61,10.327869,569
+348,tag=Jennifer_Lopez,170,22,7.727273,148

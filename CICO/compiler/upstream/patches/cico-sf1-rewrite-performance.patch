@@ -1,0 +1,842 @@
+diff --git a/src/compiler/binder/rewriter/complete_key_group_rewriter.cpp b/src/compiler/binder/rewriter/complete_key_group_rewriter.cpp
+index af5c13e..8bd713a 100644
+--- a/src/compiler/binder/rewriter/complete_key_group_rewriter.cpp
++++ b/src/compiler/binder/rewriter/complete_key_group_rewriter.cpp
+@@ -627,7 +627,8 @@ bool completeKeyGroupInputsAreClosed(
+       static const std::set<std::string> deterministic = {
+           "+", "-", "*", "/", "%", "LABEL", "STRUCT_EXTRACT", "TIMESTAMP", "ROUND",
+           "CAST_TO_INT64", "CAST_TO_DOUBLE", "CAST_TO_STRING", "CAST_TO_DATE",
+-          "CAST_TO_TIMESTAMP", "CAST_TO_FLOAT", "CAST", "ROUND", "ABS", "FLOOR", "CEIL",
++          "CAST_TO_TIMESTAMP", "CAST_TO_FLOAT", "CAST", "STARTS_WITH", "ENDS_WITH",
++          "ROUND", "ABS", "FLOOR", "CEIL",
+           "CEILING", "SIGN",
+           // Pure list/path functions (e.g. UNWIND rels(path) AS rel, IC14):
+           // their value depends only on their arguments, checked below.
+diff --git a/src/compiler/binder/rewriter/rewriter_v4.cpp b/src/compiler/binder/rewriter/rewriter_v4.cpp
+index 48e9e86..46bfb0f 100644
+--- a/src/compiler/binder/rewriter/rewriter_v4.cpp
++++ b/src/compiler/binder/rewriter/rewriter_v4.cpp
+@@ -195,18 +195,6 @@ struct ParsedIndexReplacement {
+            expression->expressionType == (zeroGuard ? ExpressionType::CASE_ELSE :
+                                                        ExpressionType::AGGREGATE_FUNCTION);
+   }
+-  static bool q2Shape(const NormalizedSingleQuery& query) {
+-    if (query.getNumQueryParts() != 2) return false;
+-    const auto& first = *query.getQueryPart(0);
+-    const auto& last = *query.getQueryPart(1);
+-    if (!projectionShape(first, 1, true, {"a", "b"}, 0, 0) ||
+-        !projectionShape(last, 1, false, {""}, 0, 2) ||
+-        !matchShape(first, 0, MatchClauseType::MATCH, 4, 3) ||
+-        !matchShape(last, 0, MatchClauseType::MATCH, 2, 1)) return false;
+-    const auto expression = last.getProjectionBody()->getProjectionExpressions()[0];
+-    return expression->getDataType().getLogicalTypeID() == LogicalTypeID::INT64 &&
+-           expression->expressionType == ExpressionType::CASE_ELSE;
+-  }
+ };
+ 
+ using RelLabelMap = std::unordered_map<table_id_t, std::string>;
+@@ -1659,8 +1647,41 @@ static std::set<std::string> mandatoryDerivedEndpointPredicates(
+     }
+     IndexPredicateBindings bindings{{src, "endpoint:0"}, {dst, "endpoint:1"}};
+     std::set<std::string> result;
++    const auto pattern = convertGraphPatternToIR(*graph);
++    const auto srcPos = pattern.nodeUniqNameToPos.at(src);
++    const auto dstPos = pattern.nodeUniqNameToPos.at(dst);
+     for (const auto& predicate : match.getConjunctivePredicates()) {
+-      if (const auto key = makeIndexPredicateKey(*predicate, bindings)) result.insert(*key);
++      if (const auto key = makeIndexPredicateKey(*predicate, bindings)) {
++        result.insert(*key);
++        continue;
++      }
++      std::optional<FillExistsPredicate> antiEdge;
++      try {
++        antiEdge = extractFillExistsPredicate(*predicate, pattern);
++      } catch (const std::exception&) {
++        continue;
++      }
++      if (!antiEdge || !antiEdge->negated || !antiEdge->directed ||
++          antiEdge->relTableIDs.size() != 1) continue;
++      // A positive edge of the same physical type contradicts the
++      // anti-edge if the other endpoint is the same node.
++      const auto opposite = [&](size_t endpoint) {
++        return endpoint == srcPos ? dstPos : endpoint == dstPos ? srcPos : endpoint;
++      };
++      const bool impliesDistinct = std::any_of(pattern.relsInfo.begin(), pattern.relsInfo.end(),
++          [&](const auto& edge) {
++            return edge.edgeType == EdgeType::OUTGOING && edge.relLabels == antiEdge->relTableIDs &&
++                ((antiEdge->srcNodePos != opposite(antiEdge->srcNodePos) &&
++                     edge.srcNodeIdx == opposite(antiEdge->srcNodePos) &&
++                     edge.dstNodeIdx == antiEdge->dstNodePos) ||
++                    (antiEdge->dstNodePos != opposite(antiEdge->dstNodePos) &&
++                        edge.srcNodeIdx == antiEdge->srcNodePos &&
++                        edge.dstNodeIdx == opposite(antiEdge->dstNodePos)));
++          });
++      if (!impliesDistinct) continue;
++      const auto distinct = sourceBinder.getExpressionBinder()->bindComparisonExpression(
++          ExpressionType::NOT_EQUALS, {graph->getQueryNode(src), graph->getQueryNode(dst)});
++      if (const auto key = makeIndexPredicateKey(*distinct, bindings)) result.insert(*key);
+     }
+     return result;
+   } catch (const std::exception&) {
+@@ -4346,8 +4367,11 @@ bool RewriterV4::validateRewriteCandidate(
+     if (propertyRewriteTargets.contains(expression.get()) || insideFinalizer(expression)) return true;
+     if (!expression || expression->expressionType != ExpressionType::AGGREGATE_FUNCTION) return false;
+     const auto& aggregate = expression->template constCast<AggregateFunctionExpression>();
+-    if (!aggregate.isDistinct() || aggregate.getFunction().name != "COUNT") return false;
+-    // A public-projection-only node FILL leaves an unrelated DISTINCT count as is.
++    const auto& function = aggregate.getFunction().name;
++    // Copying a property and collapsing duplicate witnesses preserves extrema
++    // over the surviving values. Coverage above proved that the input survives.
++    if (projectionOnly && (function == "MIN" || function == "MAX")) return true;
++    if (!aggregate.isDistinct() || function != "COUNT") return false;
+     if (projectionOnly) return true;
+     // A property-copy FILL's private row counter must not make an unrelated
+     // DISTINCT count look like an unweighted additive aggregate. It sees the
+@@ -6173,7 +6197,19 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+             target.targetNode != nullptr &&
+             makeFillAnchorJoinHint(*matchClause.getQueryGraphCollection(),
+                                    target.targetNode) != nullptr;
+-        const bool presenceAdded = fillAnchorable;
++        const bool isCountAggregate = aggregateFunctionName == "COUNT" ||
++                                      aggregateFunctionName == "COUNT_STAR";
++        bool publicCount = false;
++        if (isCountAggregate && !countBackedAggregate) {
++          for (size_t i = 0; i < indexInfo.getTargetColumns().size(); ++i) {
++            publicCount |= indexInfo.getTargetColumns()[i] == target.newPropertyName &&
++                isPublicRowCount(indexInfo, i);
++          }
++        }
++        // A union carrier exposes the count on every branch, where the
++        // target planner can push a filter before the remaining expansions.
++        const bool presenceAdded = fillAnchorable ||
++            (directGlobalCount && publicCount && !additionalFillTables.empty());
+         if (globalCountProductProof && oldUniqueName == globalCountProductProof->aggregateUniqueName) {
+           bool publicCount = false;
+           for (size_t column = 0; column < indexInfo.getTargetColumns().size(); ++column)
+@@ -6251,7 +6287,20 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+               // Under OPTIONAL MATCH the carrier edge may be NULL; the
+               // direction CASE then yields NULL, but the row counts 0.
+               matchClause.getMatchClauseType() == MatchClauseType::OPTIONAL_MATCH)))) {
+-          replacement = makeZeroIfNullExpression(binder, replacement);
++          // A stored column with a DEFAULT is never NULL on a non-optional
++          // carrier (the derived/ALTERed column is filled to its default).
++          // Skip the per-row zero-if-null guard there. Keep it for the
++          // direction-aware same-label REL case, where the direction CASE can
++          // still yield NULL on one orientation.
++          const bool nonNullColumn =
++              matchClause.getMatchClauseType() != MatchClauseType::OPTIONAL_MATCH &&
++              fillTable.has_value() &&
++              fillTable->entry->containsProperty(target.newPropertyName) &&
++              fillTable->entry->getProperty(target.newPropertyName).defaultExpr != nullptr &&
++              !(indexInfo.fillType == FillEntryType::REL && target.directionAwareSameLabelRel);
++          if (!nonNullColumn) {
++            replacement = makeZeroIfNullExpression(binder, replacement);
++          }
+         }
+         if (target.conditionalSumOperand != nullptr) {
+           const auto& conditional = target.conditionalSumOperand->constCast<CaseExpression>();
+@@ -6282,8 +6331,7 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+             countBackedAggregate && !countNonNull ? aggregateFunctionName :
+                 target.completePairDistinctCount ? "MAX" : "SUM";
+         const bool restoreEmptyCount = groupFreeProjection && binder != nullptr &&
+-            (aggregateFunctionName == "COUNT" || aggregateFunctionName == "COUNT_STAR") &&
+-            replacementFunctionName == "SUM";
++            isCountAggregate && replacementFunctionName == "SUM";
+         replacement = makeValueAggregateExpression(
+             clientContext, replacement, oldAlias, oldParsedName,
+             replacementRawVars, replacementFunctionName,
+@@ -6300,17 +6348,6 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+           auto value = makeProjectionAliasReference(*replacement, replacement->getUniqueName());
+           replacement = makeZeroIfNullExpression(binder, std::move(value));
+         }
+-        const bool zeroGuardedGlobalCount = directGlobalCount && presenceAdded &&
+-            !completeGlobalCount;
+-        if (zeroGuardedGlobalCount) {
+-          // The presence conjunct can empty the carrier that the eliminated
+-          // COUNT(*) still counted as zero; SUM over no rows is NULL.
+-          replacement->setUniqueName(oldUniqueName + "_direct_global_sum");
+-          replacement->setAlias("");
+-          replacementAggregateExpressions.push_back(replacement);
+-          auto value = makeProjectionAliasReference(*replacement, replacement->getUniqueName());
+-          replacement = makeZeroIfNullExpression(binder, std::move(value));
+-        }
+         // WITH aliases can be referenced across several query parts. Keep
+         // their bound identity for both node and relationship FILL aggregates.
+         replacement->setUniqueName(oldUniqueName);
+@@ -6320,7 +6357,7 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+           uniqueNameRewriteMap[oldUniqueName] = aliasRef;
+           uniqueNameRewriteMap[oldAlias] = aliasRef;
+         }
+-        if (!completeGlobalCount && !zeroGuardedGlobalCount)
++        if (!completeGlobalCount)
+           replacementAggregateExpressions.push_back(replacement);
+ 
+         // A regular MATCH must not manufacture a zero-count group when the
+@@ -6328,8 +6365,6 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+         // different zero-row semantics. A weighted SUM also requires source
+         // presence, but keeps its operand NULL rather than replacing it by 0.
+         // MIN/MAX also retain only anchors with at least one source row.
+-        const auto isCountAggregate = aggregateFunctionName == "COUNT" ||
+-                                      aggregateFunctionName == "COUNT_STAR";
+         if (compensation == nullptr && (((indexInfo.fillType == FillEntryType::NODE &&
+                (isCountAggregate || countBackedAggregate)) ||
+               (indexInfo.fillType == FillEntryType::REL && countBackedAggregate)) &&
+@@ -6347,13 +6382,14 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+           nonzeroCountPreProjectionPredicates.emplace_back(
+               target.newVarUniqueName, target.targetNode,
+               binder->getExpressionBinder()->bindComparisonExpression(
+-                  ExpressionType::NOT_EQUALS,
++                  publicCount && indexInfo.getFillType() == FillEntryType::NODE
++                      ? ExpressionType::GREATER_THAN : ExpressionType::NOT_EQUALS,
+                   expression_vector{std::move(countValue),
+                                     std::move(zeroExpr)}));
+           if (globalCountProductProof && oldUniqueName == globalCountProductProof->aggregateUniqueName)
+             globalCountProductProof->introducedPresencePredicates.insert(
+                 std::get<2>(nonzeroCountPreProjectionPredicates.back())->getUniqueName());
+-          if (directGlobalCount && presenceAdded && target.targetNode != nullptr) {
++          if (fillAnchorable && target.targetNode != nullptr) {
+             pendingFillAnchorHints.push_back(
+                 {std::get<2>(nonzeroCountPreProjectionPredicates.back()),
+                  target.targetNode});
+@@ -6428,16 +6464,13 @@ void RewriterV4::applyIndexExpressionRewrites(catalog::IndexCatalogEntry* entry,
+         if (restoreEmptyCount) {
+           // COUNT over no rows is 0; SUM over no rows is NULL. Without
+           // grouping keys the projection still emits that row, so project
+-          // CASE WHEN sum IS NULL THEN 0 ELSE sum END under the original name.
++          // coalesce(sum, 0) under the original name.
+           replacement->setUniqueName(oldUniqueName + "#fill_sum");
+-          // Aggregates have no copy(); both CASE operands share the node.
+-          auto isNull = binder->getExpressionBinder()->bindNullOperatorExpression(
+-              ExpressionType::IS_NULL, expression_vector{replacement});
+           auto zero = Value::createDefaultValue(replacement->getDataType());
+-          auto restored = std::make_shared<CaseExpression>(
+-              replacement->getDataType().copy(), replacement, oldUniqueName);
+-          restored->addCaseAlternative(std::move(isNull),
+-              std::make_shared<LiteralExpression>(zero, zero.toString()));
++          auto restored = binder->getExpressionBinder()->bindScalarFunctionExpression(
++              expression_vector{std::move(replacement),
++                  std::make_shared<LiteralExpression>(zero, zero.toString())}, "COALESCE");
++          restored->setUniqueName(oldUniqueName);
+           if (!oldAlias.empty()) restored->setAlias(oldAlias);
+           expr = std::move(restored);
+           return true;
+@@ -8730,12 +8763,25 @@ static void stripPinnedFillGuards(NormalizedSingleQuery& query) {
+ 
+ static void removeBoundSingletonFillSums(NormalizedSingleQuery& query) {
+   bool atMostOne = true;  // The initial query input is one empty tuple.
++  std::unordered_set<std::string> boundNodes;
+   for (common::idx_t i = 0; i < query.getNumQueryParts(); ++i) {
+     auto* part = query.getQueryPartUnsafe(i);
+-    if (part->hasUpdatingClause()) { atMostOne = false; continue; }
+-    for (common::idx_t j = 0; j < part->getNumReadingClause(); ++j) {
+-      atMostOne = atMostOne &&
+-                   isSingleBoundNodeScan(*part->getReadingClause(j));
++    if (part->hasUpdatingClause()) { atMostOne = false; boundNodes.clear(); continue; }
++    for (common::idx_t j = 0; atMostOne && j < part->getNumReadingClause(); ++j) {
++      const auto* clause = part->getReadingClause(j);
++      if (clause->getClauseType() != ClauseType::MATCH) { atMostOne = false; break; }
++      const auto& match = clause->constCast<BoundMatchClause>();
++      const auto* graphs = match.getQueryGraphCollection();
++      if (match.getMatchClauseType() != MatchClauseType::MATCH ||
++          graphs->getNumQueryGraphs() != 1 || !graphs->getQueryRels().empty() ||
++          graphs->getQueryNodes().size() != 1) {
++        atMostOne = false;
++        break;
++      }
++      const auto name = graphs->getQueryNodes()[0]->getUniqueName();
++      // Rechecking a carried node can filter this row but cannot add rows.
++      atMostOne = boundNodes.contains(name) || isSingleBoundNodeScan(*clause);
++      if (atMostOne) boundNodes.insert(name);
+     }
+     if (!part->hasProjectionBody()) continue;
+     auto* body = part->getProjectionBodyUnsafe();
+@@ -8747,6 +8793,12 @@ static void removeBoundSingletonFillSums(NormalizedSingleQuery& query) {
+     }
+     if (!body->getAggregateExpressions().empty() &&
+         body->getGroupByExpressions().empty()) atMostOne = true;
++    const auto outputs = body->getProjectionExpressions();
++    std::erase_if(boundNodes, [&](const auto& name) {
++      return std::none_of(outputs.begin(), outputs.end(), [&](const auto& expression) {
++        return ExpressionUtil::isNodePattern(*expression) && expression->getUniqueName() == name;
++      });
++    });
+   }
+ }
+ 
+@@ -9389,6 +9441,234 @@ static bool splitDistinctPresencePrefix(
+   return true;
+ }
+ 
++// Catalog FILL patterns have schema-pruned relationship domains. The
++// early OPTIONAL pass runs before ordinary local match pruning, so prune
++// impossible physical triplets in its proof IR too. Do not mutate shared
++// bound nodes: an OPTIONAL endpoint may also occur in an outer scope.
++static bool pruneFixedHopDomains(PatternIR& pattern, const main::ClientContext& context) {
++  const auto* catalog = context.getCatalog();
++  const auto* transaction = context.getTransaction();
++  for (auto& edge : pattern.relsInfo) {
++    if (edge.relType != QueryRelType::NON_RECURSIVE) continue;
++    const auto& src = pattern.nodesInfo.at(edge.srcNodeIdx).nodeLabels;
++    const auto& dst = pattern.nodesInfo.at(edge.dstNodeIdx).nodeLabels;
++    const auto contains = [](const auto& labels, auto label) {
++      return std::find(labels.begin(), labels.end(), label) != labels.end();
++    };
++    std::erase_if(edge.relLabels, [&](auto id) {
++      const auto* entry = catalog->getTableCatalogEntry(transaction, id);
++      if (!entry || entry->getType() != CatalogEntryType::REL_TABLE_ENTRY) return true;
++      const auto& physical = entry->template constCast<RelTableCatalogEntry>();
++      return !(contains(src, physical.getSrcTableID()) && contains(dst, physical.getDstTableID())) &&
++          !(edge.edgeType == EdgeType::UNDIRECTED && contains(src, physical.getDstTableID()) &&
++            contains(dst, physical.getSrcTableID()));
++    });
++  }
++  for (auto& node : pattern.nodesInfo) {
++    node.outgoing.clear(); node.incoming.clear(); node.undirected.clear();
++  }
++  for (const auto& edge : pattern.relsInfo) {
++    if (edge.edgeType == EdgeType::UNDIRECTED) {
++      pattern.nodesInfo[edge.srcNodeIdx].undirected.emplace_back(edge.dstNodeIdx, edge.relLabels);
++      pattern.nodesInfo[edge.dstNodeIdx].undirected.emplace_back(edge.srcNodeIdx, edge.relLabels);
++    } else {
++      pattern.nodesInfo[edge.srcNodeIdx].outgoing.emplace_back(edge.dstNodeIdx, edge.relLabels);
++      pattern.nodesInfo[edge.dstNodeIdx].incoming.emplace_back(edge.srcNodeIdx, edge.relLabels);
++    }
++  }
++  return std::none_of(pattern.relsInfo.begin(), pattern.relsInfo.end(),
++      [](const auto& edge) { return edge.relLabels.empty(); });
++}
++
++// A DISTINCT count of a newly bound node observes which nodes survived, not
++// how many witnesses each had. In an OPTIONAL MATCH, replace a private arm
++// connected to that node by an exact per-node materialized existence check.
++static size_t rewriteOptionalDistinctNodeWitnesses(NormalizedSingleQuery& query, Binder& binder,
++    main::ClientContext& context) {
++  size_t rewrites = 0;
++  for (uint32_t i = 1; i < query.getNumQueryParts(); ++i) {
++    auto* part = query.getQueryPartUnsafe(i);
++    const auto* previous = query.getQueryPart(i - 1);
++    if (!previous->hasProjectionBody() || part->getNumReadingClause() != 1 ||
++        !part->hasProjectionBody() || part->hasUpdatingClause()) continue;
++    auto* clause = part->getReadingClause(0);
++    if (clause->getClauseType() != ClauseType::MATCH) continue;
++    auto& match = clause->cast<BoundMatchClause>();
++    auto* collection = match.getQueryGraphCollectionUnsafe();
++    if (match.getMatchClauseType() != MatchClauseType::OPTIONAL_MATCH || match.hasHint() ||
++        collection->getNumQueryGraphs() != 1) continue;
++    auto* graph = collection->getQueryGraphUnsafe(0);
++    const auto* body = part->getProjectionBody();
++    const auto aggregates = body->getAggregateExpressions();
++    if (aggregates.size() != 1 ||
++        aggregates[0]->expressionType != ExpressionType::AGGREGATE_FUNCTION) continue;
++    const auto& count = aggregates[0]->constCast<AggregateFunctionExpression>();
++    if (count.getFunction().name != "COUNT" || !count.isDistinct() ||
++        count.getNumChildren() != 1 || body->hasOrderByExpressions() ||
++        !ExpressionUtil::isNodePattern(*count.getChild(0))) continue;
++    const auto& name = count.getChild(0)->getUniqueName();
++    if (!graph->containsQueryNode(name)) continue;
++    std::set<std::string> inputs;
++    for (const auto& expression : previous->getProjectionBody()->getProjectionExpressions())
++      inputs.insert(expression->getUniqueName());
++    if (inputs.contains(name)) continue;
++    // Only the previous scope and this count can be observed after the MATCH.
++    // Grouping by a removed witness would expose its multiplicity.
++    const auto visible = [&](const auto& expression) {
++      return inputs.contains(expression->getUniqueName());
++    };
++    const auto groups = body->getGroupByExpressions();
++    const auto projections = body->getProjectionExpressions();
++    if (!std::all_of(groups.begin(), groups.end(), visible) ||
++        !std::all_of(projections.begin(), projections.end(), [&](const auto& e) {
++          return e->getUniqueName() == aggregates[0]->getUniqueName() || visible(e);
++        })) continue;
++
++    auto requested = convertGraphPatternToIR(*graph);
++    if (!pruneFixedHopDomains(requested, context)) continue;
++    auto* catalog = context.getCatalog();
++    auto entries = catalog->getExtendedIndexEntries(context.getTransaction());
++    filterAllowedRewriteTargets(entries);
++    for (const auto* entry : entries) {
++      const auto& info = entry->getAuxInfo().cast<FillIndexAuxInfo>();
++      if (info.getFillType() != FillEntryType::NODE || info.getSourceQuery().empty() ||
++          catalog->isExtendedIndexBuilding(entry->getName())) continue;
++      const auto& stored = info.getPatternIR();
++      if (stored.relsInfo.empty() || stored.relsInfo.size() + 1 != requested.relsInfo.size() ||
++          stored.nodesInfo.size() + 1 != requested.nodesInfo.size()) continue;
++      try {
++        const auto parsed = parser::Parser::parseQuery(info.getSourceQuery());
++        if (parsed.size() != 1 || parsed[0]->getStatementType() != StatementType::QUERY) continue;
++        Binder sourceBinder(&context);
++        sourceBinder.setAllowIndexRewrite(false);
++        const auto bound = sourceBinder.bind(*parsed[0]);
++        const auto& source = bound->constCast<BoundRegularQuery>();
++        if (source.getNumSingleQueries() != 1 || !source.getPreQueryPart().empty() ||
++            !source.getPreQueryExprs().empty() || source.getPostSingleQuery()) continue;
++        const auto* single = source.getSingleQuery(0);
++        if (single->getNumQueryParts() != 1) continue;
++        const auto* sourcePart = single->getQueryPart(0);
++        if (sourcePart->hasUpdatingClause() || sourcePart->hasProjectionBodyPredicate() ||
++            sourcePart->getNumReadingClause() != 1 || !sourcePart->hasProjectionBody() ||
++            sourcePart->getReadingClause(0)->getClauseType() != ClauseType::MATCH) continue;
++        const auto& sourceMatch = sourcePart->getReadingClause(0)->constCast<BoundMatchClause>();
++        const auto* sourceGraphs = sourceMatch.getQueryGraphCollection();
++        if (sourceMatch.getMatchClauseType() != MatchClauseType::MATCH ||
++            sourceMatch.hasHint() || sourceGraphs->getNumQueryGraphs() != 1) continue;
++        const auto* sourceGraph = sourceGraphs->getQueryGraph(0);
++        auto indexed = convertGraphPatternToIR(*sourceGraph);
++        if (!pruneFixedHopDomains(indexed, context)) continue;
++        if (indexed.nodesInfo.size() != stored.nodesInfo.size() ||
++            indexed.relsInfo.size() != stored.relsInfo.size()) continue;
++        const auto* sourceBody = sourcePart->getProjectionBody();
++        const auto outputs = sourceBody->getProjectionExpressions();
++        const auto sourceGroups = sourceBody->getGroupByExpressions();
++        if (sourceBody->isDistinct() || sourceBody->hasSkipOrLimit() ||
++            sourceGroups.size() != 1 || outputs.size() < 2 ||
++            outputs[0]->expressionType != ExpressionType::PROPERTY ||
++            outputs[0]->getUniqueName() != sourceGroups[0]->getUniqueName()) continue;
++        auto* table = resolveFillTargetTable(info, context);
++        const auto& pk = outputs[0]->constCast<PropertyExpression>();
++        if (!table || !pk.isSingleLabel() || !pk.isPrimaryKey(table->getTableID())) continue;
++
++        const auto [found, unused] = PatternIR::findMatch(requested, indexed, entry->getName(), [&] {
++          IndexPredicateBindings queryBindings, sourceBindings;
++          for (const auto& node : indexed.nodesInfo) {
++            if (node.matchedIdx >= requested.nodesInfo.size()) return false;
++            const auto& actual = requested.nodesInfo[node.matchedIdx];
++            if (!PatternIR::labelsEqual(node.nodeLabels, actual.nodeLabels) ||
++                (node.uniqName == pk.getVariableName() ? actual.uniqName != name
++                                                     : inputs.contains(actual.uniqName))) return false;
++            sourceBindings.emplace(node.uniqName, node.uniqName);
++            queryBindings.emplace(actual.uniqName, node.uniqName);
++          }
++          if (!sourceBindings.contains(pk.getVariableName())) return false;
++          for (const auto& edge : indexed.relsInfo) {
++            if (edge.matchedIdx >= requested.relsInfo.size()) return false;
++            const auto& actual = requested.relsInfo[edge.matchedIdx];
++            if (edge.relType != QueryRelType::NON_RECURSIVE ||
++                actual.relType != edge.relType || edge.edgeType != EdgeType::OUTGOING ||
++                actual.edgeType != edge.edgeType || inputs.contains(actual.uniqName) ||
++                !PatternIR::labelsEqual(edge.relLabels, actual.relLabels) ||
++                indexed.nodesInfo[edge.srcNodeIdx].matchedIdx != actual.srcNodeIdx ||
++                indexed.nodesInfo[edge.dstNodeIdx].matchedIdx != actual.dstNodeIdx) return false;
++            sourceBindings.emplace(edge.uniqName, edge.uniqName);
++            queryBindings.emplace(actual.uniqName, edge.uniqName);
++          }
++          const auto keys = [](const auto& filter, const auto& bindings) {
++            std::optional<std::multiset<std::string>> result(std::in_place);
++            for (const auto& predicate : filter.getConjunctivePredicates()) {
++              const auto key = makeIndexPredicateKey(*predicate, bindings);
++              if (!key) return decltype(result){};
++              result->insert(*key);
++            }
++            return result;
++          };
++          const auto actual = keys(match, queryBindings);
++          return actual && actual == keys(sourceMatch, sourceBindings);
++        });
++        (void)unused;
++        if (!found) continue;
++        const auto residual = std::find_if(requested.relsInfo.begin(), requested.relsInfo.end(),
++            [&](const auto& edge) {
++              return std::none_of(indexed.relsInfo.begin(), indexed.relsInfo.end(),
++                  [&](const auto& sourceEdge) { return requested.relsInfo[sourceEdge.matchedIdx].uniqName == edge.uniqName; });
++            });
++        if (residual == requested.relsInfo.end() || residual->relType != QueryRelType::NON_RECURSIVE ||
++            std::any_of(indexed.relsInfo.begin(), indexed.relsInfo.end(), [&](const auto& edge) {
++              return std::any_of(edge.relLabels.begin(), edge.relLabels.end(), [&](auto id) {
++                return std::find(residual->relLabels.begin(), residual->relLabels.end(), id) != residual->relLabels.end();
++              });
++            })) continue;
++        auto edge = graph->getQueryRel(residual->uniqName);
++        auto anchor = graph->getQueryNode(name);
++        if (!((edge->getSrcNodeName() == name && inputs.contains(edge->getDstNodeName())) ||
++              (edge->getDstNodeName() == name && inputs.contains(edge->getSrcNodeName())))) continue;
++        std::string column;
++        for (size_t j = 1; j < outputs.size() && j <= info.getTargetColumns().size(); ++j) {
++          if (outputs[j]->expressionType != ExpressionType::AGGREGATE_FUNCTION) continue;
++          const auto& agg = outputs[j]->constCast<AggregateFunctionExpression>();
++          if (agg.getFunction().name != "COUNT_STAR" &&
++              (agg.getFunction().name != "COUNT" || agg.getNumChildren() != 1 ||
++               agg.getChild(0)->expressionType != ExpressionType::PATTERN ||
++               (!sourceGraph->containsQueryNode(agg.getChild(0)->getUniqueName()) &&
++                !sourceGraph->containsQueryRel(agg.getChild(0)->getUniqueName())))) continue;
++          const auto& candidate = info.getTargetColumns()[j - 1];
++          if (!table->containsProperty(candidate)) continue;
++          const auto& property = table->getProperty(candidate);
++          if (property.getType().getLogicalTypeID() != LogicalTypeID::INT64) continue;
++          if (property.defaultExpr) {
++            if (property.defaultExpr->getExpressionType() != ExpressionType::LITERAL) continue;
++            const auto value = property.defaultExpr->constCast<parser::ParsedLiteralExpression>().getValue();
++            if (!value.isNull() && (value.getDataType().getLogicalTypeID() != LogicalTypeID::INT64 ||
++                                    value.getValue<int64_t>() != 0)) continue;
++          }
++          column = candidate;
++          break;
++        }
++        if (column.empty()) continue;
++        auto* eb = binder.getExpressionBinder();
++        auto present = eb->bindComparisonExpression(ExpressionType::GREATER_THAN,
++            {makeFillPropertyExpressionImpl(table, table->getTableID(), name,
++                 anchor->getVariableName(), column),
++             eb->createLiteralExpression(Value(int64_t{0}))});
++        QueryGraph reduced;
++        reduced.addQueryNode(edge->getSrcNode());
++        reduced.addQueryNode(edge->getDstNode());
++        reduced.addQueryRel(std::move(edge));
++        *graph = std::move(reduced);
++        match.setPredicate(std::move(present));
++        ++rewrites;
++        ++::neug::binder::committedIndexRewrites;
++        break;
++      } catch (const std::exception&) {
++        continue;
++      }
++    }
++  }
++  return rewrites;
++}
++
+ // A DISTINCT aggregate cannot in general be replaced by the sum of counts:
+ // different anchors may reach the same relationship. Use an exact count only
+ // as an existence filter before the optional expansion, retaining the original
+@@ -9569,42 +9849,6 @@ bool RewriterV4::tryRewriteOptionalCountPresence(NormalizedSingleQuery& query) {
+   const auto& schemaSnapshot = *optionalPresenceSchemaSnapshot;
+   struct Source { const FillIndexAuxInfo* info; TableCatalogEntry* table; std::string name, column; SplitRelPattern split; };
+   std::vector<Source> sources;
+-  // Catalog FILL patterns have schema-pruned relationship domains. The
+-  // early OPTIONAL pass runs before ordinary local match pruning, so prune
+-  // impossible physical triplets in its proof IR too. Do not mutate shared
+-  // bound nodes: an OPTIONAL endpoint may also occur in an outer scope.
+-  const auto pruneDomains = [&](PatternIR& pattern) {
+-    for (auto& edge : pattern.relsInfo) {
+-      if (edge.relType != QueryRelType::NON_RECURSIVE) continue;
+-      const auto& src = pattern.nodesInfo.at(edge.srcNodeIdx).nodeLabels;
+-      const auto& dst = pattern.nodesInfo.at(edge.dstNodeIdx).nodeLabels;
+-      const auto contains = [](const auto& labels, auto label) {
+-        return std::find(labels.begin(), labels.end(), label) != labels.end();
+-      };
+-      std::erase_if(edge.relLabels, [&](auto id) {
+-        const auto* entry = catalog->getTableCatalogEntry(transaction, id);
+-        if (!entry || entry->getType() != CatalogEntryType::REL_TABLE_ENTRY) return true;
+-        const auto& physical = entry->template constCast<RelTableCatalogEntry>();
+-        return !(contains(src, physical.getSrcTableID()) && contains(dst, physical.getDstTableID())) &&
+-            !(edge.edgeType == EdgeType::UNDIRECTED && contains(src, physical.getDstTableID()) &&
+-              contains(dst, physical.getSrcTableID()));
+-      });
+-    }
+-    for (auto& node : pattern.nodesInfo) {
+-      node.outgoing.clear(); node.incoming.clear(); node.undirected.clear();
+-    }
+-    for (const auto& edge : pattern.relsInfo) {
+-      if (edge.edgeType == EdgeType::UNDIRECTED) {
+-        pattern.nodesInfo[edge.srcNodeIdx].undirected.emplace_back(edge.dstNodeIdx, edge.relLabels);
+-        pattern.nodesInfo[edge.dstNodeIdx].undirected.emplace_back(edge.srcNodeIdx, edge.relLabels);
+-      } else {
+-        pattern.nodesInfo[edge.srcNodeIdx].outgoing.emplace_back(edge.dstNodeIdx, edge.relLabels);
+-        pattern.nodesInfo[edge.dstNodeIdx].incoming.emplace_back(edge.srcNodeIdx, edge.relLabels);
+-      }
+-    }
+-    return std::none_of(pattern.relsInfo.begin(), pattern.relsInfo.end(),
+-        [](const auto& edge) { return edge.relLabels.empty(); });
+-  };
+   // Necessary label compatibility before the full graph match and direction proof.
+   const auto labelsCanMatch = [](const PatternIR& candidate, const PatternIR& requested) {
+     if (candidate.nodesInfo.size() != requested.nodesInfo.size() ||
+@@ -9636,7 +9880,7 @@ bool RewriterV4::tryRewriteOptionalCountPresence(NormalizedSingleQuery& query) {
+     const auto shape = std::pair<size_t, size_t>{split->interactionPattern.nodesInfo.size(),
+         split->interactionPattern.relsInfo.size()};
+     if (std::find(optionalShapes.begin(), optionalShapes.end(), shape) == optionalShapes.end()) continue;
+-    if (!pruneDomains(split->interactionPattern)) continue;
++    if (!pruneFixedHopDomains(split->interactionPattern, *clientContext)) continue;
+     const auto presenceColumn = info.getRowCountColumn();
+     if (!presenceColumn.starts_with(InternalKeyword::FILL_ROW_COUNT_STATE_PREFIX) ||
+         !table->containsProperty(presenceColumn) ||
+@@ -9798,7 +10042,7 @@ retryOptionalPresence:
+     const auto* graph = match.getQueryGraphCollection()->getQueryGraph(0);
+     if (!graph->containsQueryNode(count.getChild(0)->getUniqueName()) && !graph->containsQueryRel(count.getChild(0)->getUniqueName())) continue;
+     auto queryIR = convertGraphPatternToIR(*graph);
+-    if (!pruneDomains(queryIR)) continue;
++    if (!pruneFixedHopDomains(queryIR, *clientContext)) continue;
+     for (auto& forward : sources) {
+       if (!labelsCanMatch(forward.split.interactionPattern, queryIR)) continue;
+       auto indexIR = forward.split.interactionPattern;
+@@ -10392,131 +10636,19 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+       const auto f = "(CASE WHEN r." + quote(forward.column) + " IS NULL THEN 0 ELSE r." + quote(forward.column) + " END)";
+       const auto r = "(CASE WHEN r." + quote(reverse.column) + " IS NULL THEN 0 ELSE r." + quote(reverse.column) + " END)";
+       const auto scan = "MATCH (a:" + quote(label) + ")-[r:" + quote(forward.label) + "]->(b:" + quote(label) + ") ";
+-      std::string selective;
+-      // A DISTINCT endpoint source gives every contributing pair a positive
+-      // mandatory interaction count. Enumerating those pairs before looking
+-      // up the carrier avoids scanning mostly zero-weight carrier edges. Keep
+-      // this path to the simple fixed-hop shape whose labels and directions
+-      // can be reproduced exactly from the already matched query graph.
+-      if (forward.distinctEndpoints && queryIR.nodesInfo.size() == 4 &&
+-          queryIR.relsInfo.size() == 4 && fc.matchedIdx < queryIR.relsInfo.size()) {
+-        bool simple = true;
+-        std::string interactions = "MATCH ";
+-        size_t emitted = 0;
+-        for (size_t i = 0; i < queryIR.relsInfo.size(); ++i) {
+-          if (i == fc.matchedIdx) continue;
+-          const auto& edge = queryIR.relsInfo[i];
+-          if (edge.edgeType != EdgeType::OUTGOING ||
+-              edge.relType != common::QueryRelType::NON_RECURSIVE ||
+-              edge.relLabels.size() != 1 ||
+-              edge.srcNodeIdx >= queryIR.nodesInfo.size() ||
+-              edge.dstNodeIdx >= queryIR.nodesInfo.size() ||
+-              queryIR.nodesInfo[edge.srcNodeIdx].nodeLabels.size() != 1 ||
+-              queryIR.nodesInfo[edge.dstNodeIdx].nodeLabels.size() != 1) {
+-            simple = false;
+-            break;
+-          }
+-          const auto node = [&](size_t position) {
+-            const auto nodeLabel = catalog->getTableCatalogEntry(transaction,
+-                queryIR.nodesInfo[position].nodeLabels[0])->getName();
+-            return "(n" + std::to_string(position) + ":" + quote(nodeLabel) + ")";
+-          };
+-          const auto edgeLabel = catalog->getTableCatalogEntry(transaction,
+-              edge.relLabels[0])->getName();
+-          if (emitted++) interactions += ", ";
+-          interactions += node(edge.srcNodeIdx) + "-[:" + quote(edgeLabel) + "]->" +
+-              node(edge.dstNodeIdx);
+-        }
+-        if (simple && emitted == 3) {
+-          const auto endpointA = "n" + std::to_string(source);
+-          const auto endpointB = "n" + std::to_string(destination);
+-          selective = interactions + " WITH DISTINCT " + endpointA + " AS a," +
+-              endpointB + " AS b MATCH (a)-[r:" + quote(forward.label) + "]-(b) " +
+-              "RETURN CASE WHEN count(*)=0 THEN 0 ELSE sum(CASE WHEN start_node(r)=a " +
+-              "THEN " + f + " ELSE " + r + " END) END";
+-        }
+-      }
+-      const auto text = !selective.empty() ? selective : scan + (forward.distinctEndpoints
+-          ? "RETURN sum(" + f + "+" + r + ")"
+-          : "WITH a,b,max(" + f + "+" + r + ") AS weight RETURN sum(weight)");
++      // Each physical carrier supplies both orientations. Aggregate the two
++      // columns in one scan, ignoring missing contributions and restoring
++      // COUNT's zero after aggregation.
++      const auto text = scan + (forward.distinctEndpoints
++          ? "RETURN coalesce(sum(r." + quote(forward.column) + "), 0) + coalesce(sum(r." +
++              quote(reverse.column) + "), 0)"
++          : "WITH a,b,max(" + f + "+" + r + ") AS weight RETURN coalesce(sum(weight), 0)");
+       try {
+-        using P = ParsedIndexReplacement;
+-        std::unique_ptr<BoundStatement> bound;
+-        bool useOriginalParser = selective.empty();
+-        if (!useOriginalParser) {
+-          try {
+-            parser::SingleQuery generated;
+-            std::vector<parser::PatternElement> interactionPatterns;
+-            interactionPatterns.reserve(queryIR.relsInfo.size() - 1);
+-            for (size_t i = 0; i < queryIR.relsInfo.size(); ++i) {
+-              if (i == fc.matchedIdx) continue;
+-              const auto& edge = queryIR.relsInfo[i];
+-              const auto nodeFor = [&](size_t position) {
+-                const auto name = "n" + std::to_string(position);
+-                const auto label = catalog->getTableCatalogEntry(transaction,
+-                    queryIR.nodesInfo[position].nodeLabels[0])->getName();
+-                return P::node(name, label);
+-              };
+-              auto pattern = parser::PatternElement(nodeFor(edge.srcNodeIdx));
+-              const auto edgeLabel = catalog->getTableCatalogEntry(transaction,
+-                  edge.relLabels[0])->getName();
+-              pattern.addPatternElementChain(parser::PatternElementChain(
+-                  P::relation("", edgeLabel, parser::ArrowDirection::RIGHT),
+-                  nodeFor(edge.dstNodeIdx)));
+-              interactionPatterns.push_back(std::move(pattern));
+-            }
+-            parser::parsed_expr_vector distinctEndpoints;
+-            auto endpointA = P::variable("n" + std::to_string(source));
+-            endpointA->setAlias("a");
+-            distinctEndpoints.push_back(std::move(endpointA));
+-            auto endpointB = P::variable("n" + std::to_string(destination));
+-            endpointB->setAlias("b");
+-            distinctEndpoints.push_back(std::move(endpointB));
+-            parser::QueryPart first(parser::WithClause(
+-                P::projection(std::move(distinctEndpoints), true)));
+-            first.addReadingClause(std::make_unique<parser::MatchClause>(
+-                std::move(interactionPatterns), MatchClauseType::MATCH));
+-            generated.addQueryPart(std::move(first));
+-
+-            auto carrierPattern = parser::PatternElement(P::node("a"));
+-            carrierPattern.addPatternElementChain(parser::PatternElementChain(
+-                P::relation("r", forward.label, parser::ArrowDirection::BOTH),
+-                P::node("b")));
+-            generated.addReadingClause(P::match(std::move(carrierPattern), MatchClauseType::MATCH));
+-
+-            auto orientation = std::make_unique<parser::ParsedCaseExpression>(
+-                "CASE WHEN start_node(r)=a THEN " + f + " ELSE " + r + " END");
+-            orientation->addCaseAlternative(parser::ParsedCaseAlternative(
+-                std::make_unique<parser::ParsedExpression>(ExpressionType::EQUALS,
+-                    P::call("start_node", P::variable("r")), P::variable("a"),
+-                    "start_node(r)=a"),
+-                P::nonnullProperty("r", forward.column)));
+-            orientation->setElseExpression(P::nonnullProperty("r", reverse.column));
+-            auto result = std::make_unique<parser::ParsedCaseExpression>(
+-                "CASE WHEN count(*)=0 THEN 0 ELSE sum(...) END");
+-            result->addCaseAlternative(parser::ParsedCaseAlternative(
+-                std::make_unique<parser::ParsedExpression>(ExpressionType::EQUALS,
+-                    P::countStar(), P::literal(0), "count(*)=0"), P::literal(0)));
+-            result->setElseExpression(P::call("sum", std::move(orientation)));
+-            parser::parsed_expr_vector finalValues;
+-            finalValues.push_back(std::move(result));
+-            generated.setReturnClause(parser::ReturnClause(
+-                P::projection(std::move(finalValues))));
+-            parser::RegularQuery ast(std::move(generated));
+-            Binder replacementBinder(clientContext); replacementBinder.setAllowIndexRewrite(false);
+-            bound = replacementBinder.bind(ast);
+-            if (!P::q2Shape(*bound->cast<BoundRegularQuery>().getSingleQueryUnsafe(0)))
+-              throw std::runtime_error("directional pair replacement shape mismatch");
+-          } catch (const std::exception&) {
+-            useOriginalParser = true;
+-          }
+-        }
+-        if (useOriginalParser) {
+-          const auto parsed = parser::Parser::parseQuery(text);
+-          if (parsed.size() != 1) continue;
+-          Binder replacementBinder(clientContext); replacementBinder.setAllowIndexRewrite(false);
+-          bound = replacementBinder.bind(*parsed[0]);
+-        }
++        const auto parsed = parser::Parser::parseQuery(text);
++        if (parsed.size() != 1) continue;
++        Binder replacementBinder(clientContext);
++        replacementBinder.setAllowIndexRewrite(false);
++        const auto bound = replacementBinder.bind(*parsed[0]);
+         auto* replacement = bound->cast<BoundRegularQuery>().getSingleQueryUnsafe(0);
+         auto* last = replacement->getQueryPartUnsafe(replacement->getNumQueryParts() - 1)->getProjectionBodyUnsafe();
+         const auto expression = last->getProjectionExpressions()[0];
+@@ -10527,8 +10659,7 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+         for (uint32_t i = 0; i < replacement->getNumQueryParts(); ++i) parts.push_back(std::move(*replacement->getQueryPartUnsafe(i)));
+         query.replaceQueryParts(std::move(parts));
+         ++::neug::binder::committedIndexRewrites, LOG(INFO) << "Successfully applied index rewrite: directional pair count indexes: "
+-                  << forward.name << ", " << reverse.name
+-                  << (!selective.empty() ? " (selective)" : " (scan)");
++                  << forward.name << ", " << reverse.name;
+         return true;
+       } catch (const std::exception& error) { VLOG(2) << "Carrier replacement declined: " << error.what(); continue; }
+     }
+@@ -11383,7 +11514,12 @@ void RewriterV4::visitSingleQueryUnsafe(NormalizedSingleQuery& query) {
+     }
+   }
+ 
+-  if (!binder->hasIndexRewriteReplay()) restrictOptionalSumWitnesses(query, *binder, clientContext);
++  if (!binder->hasIndexRewriteReplay()) {
++    restrictOptionalSumWitnesses(query, *binder, clientContext);
++    if (completeAggregateInputIsClosed) {
++      committedMatchRewrites += rewriteOptionalDistinctNodeWitnesses(query, *binder, *clientContext);
++    }
++  }
+ 
+   if (completeAggregateInputIsClosed && query.getNumQueryParts() == 1) {
+     const auto* part = query.getQueryPart(0);
+diff --git a/src/compiler/function/function_collection.cpp b/src/compiler/function/function_collection.cpp
+index 754ac31..cdd7de5 100644
+--- a/src/compiler/function/function_collection.cpp
++++ b/src/compiler/function/function_collection.cpp
+@@ -25,6 +25,7 @@
+ #include "neug/compiler/function/aggregate/count.h"
+ #include "neug/compiler/function/aggregate/count_star.h"
+ #include "neug/compiler/function/arithmetic/vector_arithmetic_functions.h"
++#include "neug/compiler/function/coalesce/coalesce_function.h"
+ #include "neug/compiler/function/cast/vector_cast_functions.h"
+ #include "neug/compiler/function/comparison/vector_comparison_functions.h"
+ #include "neug/compiler/function/csv_read_function.h"
+@@ -93,6 +94,7 @@ FunctionCollection* FunctionCollection::getFunctions() {
+       SCALAR_FUNCTION(AbsFunction),
+       SCALAR_FUNCTION(RoundFunction),
+       SCALAR_FUNCTION(SqrtFunction),
++      SCALAR_FUNCTION(CoalesceFunction),
+       SCALAR_FUNCTION(NegateFunction),
+ 
+       SCALAR_FUNCTION(ListCreationFunction),
+diff --git a/include/neug/compiler/function/coalesce/coalesce_function.h b/include/neug/compiler/function/coalesce/coalesce_function.h
+new file mode 100644
+index 0000000..2ef7b00
+--- /dev/null
++++ b/include/neug/compiler/function/coalesce/coalesce_function.h
+@@ -0,0 +1,25 @@
++#pragma once
++
++#include "neug/compiler/function/scalar_function.h"
++
++namespace neug {
++namespace function {
++
++// COALESCE(a, b, ...): the value of the first non-NULL argument. Variadic;
++// the binder matches same-typed arguments and the result type is that type.
++// Used by the rewriter's zero-if-null guard instead of the CASE spelling so
++// the target dialect (Kuzu/Neo4j) plans it as a plain coalesce.
++struct CoalesceFunction {
++  static constexpr const char* name = "COALESCE";
++
++  static function_set getFunctionSet();
++
++  static void execFunc(
++      const std::vector<std::shared_ptr<common::ValueVector>>& parameters,
++      const std::vector<common::SelectionVector*>& parameterSelVectors,
++      common::ValueVector& result, common::SelectionVector* resultSelVector,
++      void* dataPtr = nullptr);
++};
++
++}  // namespace function
++}  // namespace neug
+diff --git a/src/compiler/function/coalesce/coalesce_function.cpp b/src/compiler/function/coalesce/coalesce_function.cpp
+new file mode 100644
+index 0000000..cde63bd
+--- /dev/null
++++ b/src/compiler/function/coalesce/coalesce_function.cpp
+@@ -0,0 +1,56 @@
++#include "neug/compiler/function/coalesce/coalesce_function.h"
++
++using namespace neug::common;
++
++namespace neug {
++namespace function {
++
++void CoalesceFunction::execFunc(
++    const std::vector<std::shared_ptr<common::ValueVector>>& parameters,
++    const std::vector<common::SelectionVector*>& parameterSelVectors,
++    common::ValueVector& result, common::SelectionVector* resultSelVector,
++    void* /*dataPtr*/) {
++  for (auto selectedPos = 0u; selectedPos < resultSelVector->getSelSize();
++       ++selectedPos) {
++    auto pos = (*resultSelVector)[selectedPos];
++    bool found = false;
++    for (auto i = 0u; i < parameters.size(); ++i) {
++      const auto& parameter = parameters[i];
++      const auto& selVector = *parameterSelVectors[i];
++      auto paramPos = parameter->state->isFlat() ? selVector[0] : pos;
++      if (!parameter->isNull(paramPos)) {
++        result.copyFromVectorData(pos, parameter.get(), paramPos);
++        found = true;
++        break;
++      }
++    }
++    if (!found) {
++      result.setNull(pos, true);
++    }
++  }
++}
++
++static std::unique_ptr<FunctionBindData> bindFunc(
++    const ScalarBindFuncInput& input) {
++  // The binder coerces same-typed variadic arguments; result is that type.
++  LogicalType resultType = input.arguments[0]->getDataType().copy();
++  auto bindData = std::make_unique<FunctionBindData>(std::move(resultType));
++  for (auto& arg : input.arguments) {
++    bindData->paramTypes.push_back(arg->getDataType().copy());
++  }
++  return bindData;
++}
++
++function_set CoalesceFunction::getFunctionSet() {
++  function_set result;
++  auto function = std::make_unique<ScalarFunction>(
++      name, std::vector<LogicalTypeID>{LogicalTypeID::ANY}, LogicalTypeID::ANY,
++      execFunc);
++  function->bindFunc = bindFunc;
++  function->isVarLength = true;
++  result.push_back(std::move(function));
++  return result;
++}
++
++}  // namespace function
++}  // namespace neug

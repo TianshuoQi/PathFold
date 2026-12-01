@@ -1,0 +1,221 @@
+{
+  "queries": [
+    {
+      "workload": "bi",
+      "query": "BI2",
+      "baseline": "baseline/ldbc-bi/bi-2.cypher",
+      "optimized": "optimized/ldbc-bi/bi-2.cypher",
+      "index": [
+        "index/ldbc-bi/bi2/index.cypher"
+      ],
+      "parameter_index": [
+        "index/ldbc-bi/bi2/parameter.cypher"
+      ],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI3",
+      "baseline": "baseline/ldbc-bi/bi-3.cypher",
+      "optimized": "optimized/ldbc-bi/bi-3.cypher",
+      "index": [
+        "index/ldbc-bi/bi3/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI4",
+      "baseline": "baseline/ldbc-bi/bi-4.cypher",
+      "optimized": "optimized/ldbc-bi/bi-4.cypher",
+      "index": [
+        "index/ldbc-bi/bi3/index.cypher",
+        "index/ldbc-bi/bi4/forum-country.cypher",
+        "index/ldbc-bi/bi4/message-count.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI5",
+      "baseline": "baseline/ldbc-bi/bi-5.cypher",
+      "optimized": "optimized/ldbc-bi/bi-5.cypher",
+      "index": [
+        "index/ldbc-bi/bi5/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI6",
+      "baseline": "baseline/ldbc-bi/bi-6.cypher",
+      "optimized": "optimized/ldbc-bi/bi-6.cypher",
+      "index": [
+        "index/ldbc-bi/bi6/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI8",
+      "baseline": "baseline/ldbc-bi/bi-8.cypher",
+      "optimized": "optimized/ldbc-bi/bi-8.cypher",
+      "index": [
+        "index/ldbc-bi/bi8/index.cypher"
+      ],
+      "parameter_index": [
+        "index/ldbc-bi/bi8/parameter.cypher"
+      ],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI9",
+      "baseline": "baseline/ldbc-bi/bi-9.cypher",
+      "optimized": "optimized/ldbc-bi/bi-9.cypher",
+      "index": [
+        "index/ldbc-bi/bi3/index.cypher",
+        "index/ldbc-bi/bi9/post-creator.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI10",
+      "baseline": "baseline/ldbc-bi/bi-10.cypher",
+      "optimized": "optimized/ldbc-bi/bi-10.cypher",
+      "index": [
+        "index/ldbc-bi/bi3/index.cypher",
+        "index/ldbc-bi/bi10/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI11",
+      "baseline": "baseline/ldbc-bi/bi-11.cypher",
+      "optimized": "optimized/ldbc-bi/bi-11.cypher",
+      "index": [
+        "index/ldbc-bi/bi11/index.cypher",
+        "index/ldbc-bi/bi11/same-country-knows.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": false
+    },
+    {
+      "workload": "bi",
+      "query": "BI12",
+      "baseline": "baseline/ldbc-bi/bi-12.cypher",
+      "optimized": "optimized/ldbc-bi/bi-12.cypher",
+      "index": [
+        "index/ldbc-bi/bi3/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI13",
+      "baseline": "baseline/ldbc-bi/bi-13.cypher",
+      "optimized": "optimized/ldbc-bi/bi-13.cypher",
+      "index": [
+        "index/ldbc-bi/bi13/index.cypher"
+      ],
+      "parameter_index": [
+        "index/ldbc-bi/bi13/parameter.cypher"
+      ],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI14",
+      "baseline": "baseline/ldbc-bi/bi-14.cypher",
+      "optimized": "optimized/ldbc-bi/bi-14.cypher",
+      "index": [
+        "index/ldbc-bi/bi14/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI15",
+      "baseline": "baseline/ldbc-bi/bi-15.cypher",
+      "optimized": "optimized/ldbc-bi/bi-15.cypher",
+      "index": [],
+      "parameter_index": [
+        "index/ldbc-bi/bi15/parameter.cypher"
+      ],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI16",
+      "baseline": "baseline/ldbc-bi/bi-16.cypher",
+      "optimized": "optimized/ldbc-bi/bi-16.cypher",
+      "index": [
+        "index/ldbc-bi/bi16/index.cypher"
+      ],
+      "parameter_index": [
+        "index/ldbc-bi/bi16/parameter.cypher"
+      ],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI17",
+      "baseline": "baseline/ldbc-bi/bi-17.cypher",
+      "optimized": "optimized/ldbc-bi/bi-17.cypher",
+      "index": [
+        "index/ldbc-bi/bi17/root-forum.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI19",
+      "baseline": "baseline/ldbc-bi/bi-19.cypher",
+      "optimized": "optimized/ldbc-bi/bi-19.cypher",
+      "index": [
+        "index/ldbc-bi/bi19/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    },
+    {
+      "workload": "bi",
+      "query": "BI20",
+      "baseline": "baseline/ldbc-bi/bi-20.cypher",
+      "optimized": "optimized/ldbc-bi/bi-20.cypher",
+      "index": [
+        "index/ldbc-bi/bi20/index.cypher"
+      ],
+      "parameter_index": [],
+      "execution": "automatic_rewrite",
+      "selected_for_validation": true
+    }
+  ]
+}

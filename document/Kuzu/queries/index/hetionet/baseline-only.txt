@@ -1,0 +1,3 @@
+# Proper-prefix materializations that are slower than native traversal in Kuzu.
+2-02-CdGuD
+2-05-CuGdD

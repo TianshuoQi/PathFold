@@ -1,0 +1,433 @@
+diff --git a/include/neug/main/connection.h b/include/neug/main/connection.h
+index 91593bd0..617db7a8 100644
+--- a/include/neug/main/connection.h
++++ b/include/neug/main/connection.h
+@@ -157,6 +157,12 @@ class Connection {
+                             const std::string& access_mode,
+                             const rapidjson::Value& parameters_json);
+ 
++  // JSON-parameter counterpart of the per-query execution-thread overload.
++  result<QueryResult> Query(const std::string& query_string,
++                            const std::string& access_mode,
++                            const rapidjson::Value& parameters_json,
++                            int32_t num_threads);
++
+   result<std::vector<ParallelFillExecution>> QueryParallelNodeFills(
+       const std::vector<std::string>& query_strings, size_t worker_count,
+       int32_t threads_per_fill = 1, bool profile_memory = false);
+diff --git a/src/compiler/binder/rewriter/rewriter_v4.cpp b/src/compiler/binder/rewriter/rewriter_v4.cpp
+index dbf5b25b..bd97337b 100644
+--- a/src/compiler/binder/rewriter/rewriter_v4.cpp
++++ b/src/compiler/binder/rewriter/rewriter_v4.cpp
+@@ -7974,9 +7974,10 @@ bool RewriterV4::tryRewriteExcludedEndpointCount(NormalizedSingleQuery& query) {
+ }
+ 
+ // Existing relationships can carry counts for their complete endpoint pair.
+-// A parallel carrier is repeated in the FILL input and stores the same pair
+-// total on every physical edge. Read it once per ordered pair, not once per
+-// edge. An undirected request combines independently proved forward/reverse
++// Without endpoint DISTINCT, a parallel carrier is repeated in the FILL
++// input: read its pair total once per ordered pair. With endpoint DISTINCT,
++// each physical edge carries one interaction count: read every carrier edge.
++// An undirected request combines independently proved forward/reverse
+ // sources. NeuG's undirected expansion emits both orientations of a self-loop,
+ // so both contributions are retained there too.
+ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+@@ -7989,7 +7990,11 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+       !body->getGroupByExpressions().empty() || outputs.size() != 1 || aggregates.size() != 1 ||
+       outputs[0]->getUniqueName() != aggregates[0]->getUniqueName()) return false;
+   const auto& original = aggregates[0]->constCast<AggregateFunctionExpression>();
+-  if (original.getFunction().name != "COUNT_STAR" || original.isDistinct()) return false;
++  const auto countStar = original.getFunction().name == "COUNT_STAR";
++  const auto countPattern = original.getFunction().name == "COUNT" &&
++      original.getNumChildren() == 1 &&
++      original.getChild(0)->expressionType == ExpressionType::PATTERN;
++  if ((!countStar && !countPattern) || original.isDistinct()) return false;
+   for (uint32_t ci = 0; ci < part->getNumReadingClause(); ++ci) {
+     const auto* c = part->getReadingClause(ci);
+     if (c->getClauseType() != ClauseType::MATCH || c->hasPredicate()) return false;
+@@ -7997,11 +8002,17 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+     if (m.getMatchClauseType() != MatchClauseType::MATCH || m.hasHint()) return false;
+   }
+   auto queryIR = buildMergedQueryIR(query);
++  // COUNT(pattern) equals COUNT(*) only for a bound, mandatory graph identity.
++  // Properties and arbitrary nullable expressions are deliberately excluded.
++  if (countPattern &&
++      !queryIR.nodeUniqNameToPos.contains(original.getChild(0)->getUniqueName()) &&
++      !queryIR.relUniqueNameToPos.contains(original.getChild(0)->getUniqueName())) return false;
+   struct Source {
+     std::string name, label, column;
+     table_id_t table;
+     PatternIR pattern;
+     size_t carrier;
++    bool distinctEndpoints;
+   };
+   std::vector<Source> sources;
+   auto* catalog = clientContext->getCatalog();
+@@ -8036,7 +8047,7 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+         const auto* p = sq->getQueryPart(pi);
+         if (p->hasUpdatingClause() || !p->hasProjectionBody() || p->hasProjectionBodyPredicate() || p->getNumReadingClause() != 1) { valid = false; break; }
+         const auto* b = p->getProjectionBody(); const auto* c = p->getReadingClause(0);
+-        if (b->isDistinct() || b->hasSkipOrLimit() || b->hasOrderByExpressions() || c->hasPredicate() || c->getClauseType() != ClauseType::MATCH) { valid = false; break; }
++        if ((b->isDistinct() && pi != 0) || b->hasSkipOrLimit() || b->hasOrderByExpressions() || c->hasPredicate() || c->getClauseType() != ClauseType::MATCH) { valid = false; break; }
+         const auto& m = c->constCast<BoundMatchClause>();
+         if (m.getMatchClauseType() != MatchClauseType::MATCH || m.hasHint() || m.getQueryGraphCollection()->getNumQueryGraphs() != 1) { valid = false; break; }
+         for (const auto& r : m.getQueryGraphCollection()->getQueryRels()) if (r->isRecursive()) valid = false;
+@@ -8076,7 +8087,8 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+       if (pos == ir.relUniqueNameToPos.end()) continue;
+       const auto carrierPosition = pos->second;
+       VLOG(3) << "Proved carrier count source: " << entry->getName();
+-      sources.push_back({entry->getName(), info.getTableName(), columns[0], table->getTableID(), std::move(ir), carrierPosition});
++      sources.push_back({entry->getName(), info.getTableName(), columns[0], table->getTableID(),
++          std::move(ir), carrierPosition, first->getProjectionBody()->isDistinct()});
+     } catch (const std::exception&) { continue; }
+   }
+   const auto directions = [&](const Source& source) {
+@@ -8098,7 +8110,8 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+     const auto source = forward.pattern.nodesInfo[fc.srcNodeIdx].matchedIdx;
+     const auto destination = forward.pattern.nodesInfo[fc.dstNodeIdx].matchedIdx;
+     for (auto& reverse : sources) {
+-      if (reverse.table != forward.table || reverse.column == forward.column) continue;
++      if (reverse.table != forward.table || reverse.column == forward.column ||
++          reverse.distinctEndpoints != forward.distinctEndpoints) continue;
+       const auto [paired, unused] = PatternIR::findMatch(queryIR, reverse.pattern, reverse.name, [&] {
+         const auto& rc = reverse.pattern.relsInfo[reverse.carrier];
+         return directions(reverse) && rc.matchedIdx == fc.matchedIdx &&
+@@ -8113,8 +8126,10 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+           queryIR.nodesInfo[source].nodeLabels[0])->getName();
+       const auto f = "(CASE WHEN r." + quote(forward.column) + " IS NULL THEN 0 ELSE r." + quote(forward.column) + " END)";
+       const auto r = "(CASE WHEN r." + quote(reverse.column) + " IS NULL THEN 0 ELSE r." + quote(reverse.column) + " END)";
+-      const auto text = "MATCH (a:" + quote(label) + ")-[r:" + quote(forward.label) + "]->(b:" + quote(label) + ") "
+-          "WITH a,b,max(" + f + "+" + r + ") AS weight RETURN sum(weight)";
++      const auto scan = "MATCH (a:" + quote(label) + ")-[r:" + quote(forward.label) + "]->(b:" + quote(label) + ") ";
++      const auto text = scan + (forward.distinctEndpoints
++          ? "RETURN sum(" + f + "+" + r + ")"
++          : "WITH a,b,max(" + f + "+" + r + ") AS weight RETURN sum(weight)");
+       try {
+         const auto parsed = parser::Parser::parseQuery(text);
+         Binder replacementBinder(clientContext); replacementBinder.setAllowIndexRewrite(false);
+@@ -8128,7 +8143,7 @@ bool RewriterV4::tryRewriteCarrierPairCount(NormalizedSingleQuery& query) {
+         std::vector<NormalizedQueryPart> parts;
+         for (uint32_t i = 0; i < replacement->getNumQueryParts(); ++i) parts.push_back(std::move(*replacement->getQueryPartUnsafe(i)));
+         query.replaceQueryParts(std::move(parts));
+-        LOG(INFO) << "Successfully applied directional pair count indexes: " << forward.name << ", " << reverse.name;
++        LOG(INFO) << "Successfully applied index rewrite: directional pair count indexes: " << forward.name << ", " << reverse.name;
+         return true;
+       } catch (const std::exception& error) { VLOG(2) << "Carrier replacement declined: " << error.what(); continue; }
+     }
+diff --git a/src/execution/execute/ops/retrieve/path.cc b/src/execution/execute/ops/retrieve/path.cc
+index cff57f61..1b522ca5 100644
+--- a/src/execution/execute/ops/retrieve/path.cc
++++ b/src/execution/execute/ops/retrieve/path.cc
+@@ -1235,10 +1235,6 @@ static bool has_bi19_global_min_tail(const physical::PhysicalPlan& plan,
+   if (!select.has_select())
+     return false;
+   const auto& predicate = select.select().predicate();
+-  if (predicate.operators_size() != 3 ||
+-      !predicate.operators(1).has_logical() ||
+-      predicate.operators(1).logical() != ::common::Logical::EQ)
+-    return false;
+   auto kind = [&](int i) {
+     const auto& op = predicate.operators(i);
+     if (!op.has_var() || !op.var().has_tag() || op.var().has_property())
+@@ -1247,10 +1243,39 @@ static bool has_bi19_global_min_tail(const physical::PhysicalPlan& plan,
+     return found == bindings.end() ? MinimumTailValue::OTHER
+                                    : found->second.kind;
+   };
+-  return (kind(0) == MinimumTailValue::COST &&
+-          kind(2) == MinimumTailValue::MINIMUM) ||
+-         (kind(2) == MinimumTailValue::COST &&
+-          kind(0) == MinimumTailValue::MINIMUM);
++  auto minimum_equality = [&](int offset) {
++    const auto& comparison = predicate.operators(offset + 1);
++    return comparison.has_logical() &&
++           comparison.logical() == ::common::Logical::EQ &&
++           ((kind(offset) == MinimumTailValue::COST &&
++             kind(offset + 2) == MinimumTailValue::MINIMUM) ||
++            (kind(offset + 2) == MinimumTailValue::COST &&
++             kind(offset) == MinimumTailValue::MINIMUM));
++  };
++  if (predicate.operators_size() == 3) return minimum_equality(0);
++  // BI19 also rejects the no-interaction sentinel: cost = minimum AND
++  // minimum < 1e13. The minimum is unchanged by retaining each source's
++  // nearest ties, so a further conjunct cannot require discarded paths.
++  // Do not accept OR, NOT, or arbitrary expression shapes here.
++  if (predicate.operators_size() == 7 &&
++      predicate.operators(3).has_logical() &&
++      predicate.operators(3).logical() == ::common::Logical::AND) {
++    auto simple_comparison = [&](int offset) {
++      const auto& left = predicate.operators(offset);
++      const auto& right = predicate.operators(offset + 2);
++      const auto& op = predicate.operators(offset + 1);
++      return (left.has_var() || left.has_const_()) &&
++             (right.has_var() || right.has_const_()) && op.has_logical() &&
++             (op.logical() == ::common::Logical::EQ ||
++              op.logical() == ::common::Logical::LT ||
++              op.logical() == ::common::Logical::LE ||
++              op.logical() == ::common::Logical::GT ||
++              op.logical() == ::common::Logical::GE);
++    };
++    return (minimum_equality(0) && simple_comparison(4)) ||
++           (minimum_equality(4) && simple_comparison(0));
++  }
++  return false;
+ }
+ 
+ template <typename PERSON_PRED_T, typename CITY_PRED_T>
+diff --git a/src/execution/expression/exprs/pattern_agg_expr.cc b/src/execution/expression/exprs/pattern_agg_expr.cc
+index 13f6f208..c2c06801 100644
+--- a/src/execution/expression/exprs/pattern_agg_expr.cc
++++ b/src/execution/expression/exprs/pattern_agg_expr.cc
+@@ -415,6 +415,42 @@ class BindedPatternAggExpr final : public EdgeExprBase {
+ 
+   Value eval_edge(const LabelTriplet& triplet, vid_t src, vid_t dst,
+                   const void* data_ptr) const override {
++    // Count and label-only sums depend on endpoint witnesses, not on the
++    // carrier edge or its properties. Enumerate a touched source once per
++    // bound expression and group witnesses by destination. This cache lives
++    // only for this query; its construction remains inside query timing.
++    if (spec_.kind == PatternAggKind::kCount || spec_.label_sum) {
++      const MemoKey source_key{triplet, src, 0, nullptr};
++      std::shared_ptr<const std::unordered_map<vid_t, double>> values;
++      {
++        std::lock_guard<std::mutex> guard(memo_mutex_);
++        auto found = source_memo_.find(source_key);
++        if (found != source_memo_.end()) values = found->second;
++      }
++      if (!values) {
++        std::unordered_map<vid_t, State> grouped;
++        // Only retain destinations of this physical carrier. This bounds
++        // cache size by touched carrier edges even for high-fanout patterns.
++        auto carrier = graph_.GetGenericOutgoingGraphView(
++            triplet.src_label, triplet.dst_label, triplet.edge_label);
++        auto edges = carrier.get_edges(src);
++        for (auto edge = edges.begin(); edge != edges.end(); ++edge)
++          grouped.try_emplace(edge.get_vertex());
++        std::vector<Frame> frames;
++        frames.reserve(hops_.size());
++        State unused;
++        search(0, triplet.src_label, src, triplet.dst_label, 0,
++               frames, unused, &grouped);
++        auto computed = std::make_shared<std::unordered_map<vid_t, double>>();
++        computed->reserve(grouped.size());
++        for (const auto& entry : grouped)
++          computed->emplace(entry.first, finalize(entry.second));
++        std::lock_guard<std::mutex> guard(memo_mutex_);
++        values = source_memo_.emplace(source_key, std::move(computed)).first->second;
++      }
++      auto found = values->find(dst);
++      return Value::DOUBLE(found == values->end() ? 0.0 : found->second);
++    }
+     MemoKey key{triplet, src, dst, data_ptr};
+     {
+       std::lock_guard<std::mutex> guard(memo_mutex_);
+@@ -494,10 +530,16 @@ class BindedPatternAggExpr final : public EdgeExprBase {
+ 
+   void search(size_t depth, label_t from_label, vid_t from_vid,
+               label_t end_label, vid_t end_vid, std::vector<Frame>& frames,
+-              State& state) const {
++              State& state,
++              std::unordered_map<vid_t, State>* grouped = nullptr) const {
+     if (depth == hops_.size()) {
+-      if (from_label == end_label && from_vid == end_vid) {
+-        accumulate(frames, state);
++      if (from_label == end_label && (grouped || from_vid == end_vid)) {
++        if (grouped) {
++          auto found = grouped->find(from_vid);
++          if (found != grouped->end()) accumulate(frames, found->second);
++        } else {
++          accumulate(frames, state);
++        }
+       }
+       return;
+     }
+@@ -519,7 +561,7 @@ class BindedPatternAggExpr final : public EdgeExprBase {
+       auto nbrs = view.get_edges(from_vid);
+       for (auto it = nbrs.begin(); it != nbrs.end(); ++it) {
+         vid_t to_vid = it.get_vertex();
+-        if (terminal && to_vid != end_vid) {
++        if (terminal && !grouped && to_vid != end_vid) {
+           continue;
+         }
+         if (!edge_constraints_ok(alt, it.get_data_ptr()) ||
+@@ -528,7 +570,7 @@ class BindedPatternAggExpr final : public EdgeExprBase {
+         }
+         frames.push_back(Frame{&alt, it.get_data_ptr(), to_vid});
+         search(depth + 1, alt.to_label, to_vid, end_label, end_vid, frames,
+-               state);
++               state, grouped);
+         frames.pop_back();
+       }
+     }
+@@ -959,6 +1001,9 @@ class BindedPatternAggExpr final : public EdgeExprBase {
+   mutable std::unordered_map<VertexRecord, uint64_t> branch_memo_;
+   mutable std::mutex memo_mutex_;
+   mutable std::unordered_map<MemoKey, double, MemoKeyHash> memo_;
++  mutable std::unordered_map<
++      MemoKey, std::shared_ptr<const std::unordered_map<vid_t, double>>,
++      MemoKeyHash> source_memo_;
+ };
+ 
+ }  // namespace
+diff --git a/src/main/connection.cc b/src/main/connection.cc
+index 094bb1d1..70afd3e3 100644
+--- a/src/main/connection.cc
++++ b/src/main/connection.cc
+@@ -78,6 +78,17 @@ result<QueryResult> Connection::Query(const std::string& query_string,
+   return query_processor_->execute(query_string, access_mode, parameters_json);
+ }
+ 
++result<QueryResult> Connection::Query(const std::string& query_string,
++                                      const std::string& access_mode,
++                                      const rapidjson::Value& parameters_json,
++                                      int32_t num_threads) {
++  if (IsClosed()) {
++    RETURN_ERROR(Status(StatusCode::ERR_CONNECTION_CLOSED, "Connection is closed."));
++  }
++  return query_processor_->execute(query_string, access_mode, parameters_json,
++                                  num_threads);
++}
++
+ result<std::vector<ParallelFillExecution>> Connection::QueryParallelNodeFills(
+     const std::vector<std::string>& query_strings, size_t worker_count,
+     int32_t threads_per_fill, bool profile_memory) {
+diff --git a/src/transaction/fill_index_maintenance.cc b/src/transaction/fill_index_maintenance.cc
+index ef71ba38..e7536c8f 100644
+--- a/src/transaction/fill_index_maintenance.cc
++++ b/src/transaction/fill_index_maintenance.cc
+@@ -2032,6 +2032,15 @@ void RegisterFillIndexMaintainers(const catalog::Catalog& catalog,
+                                   FillIndexMaintenanceRegistry& registry,
+                                   size_t max_maintenance_workers,
+                                   IGraphPlanner* planner) {
++  // Explicit opt-in for static-data performance experiments. Materialized
++  // values and rewrite catalog entries are retained, but subsequent writes
++  // will NOT incrementally maintain them. Leave disabled in normal operation.
++  const char* skip = std::getenv("NEUG_BENCHMARK_SKIP_FILL_MAINTAINERS");
++  if (skip != nullptr && std::string(skip) == "1") {
++    LOG(INFO) << "NEUG_BENCHMARK_SKIP_FILL_MAINTAINERS=1: "
++                 "skipping maintenance registration; static-data benchmark only";
++    return;
++  }
+   auto entries = catalog.getExtendedIndexEntries(txn);
+   std::unordered_set<std::string> catalogIndexNames;
+   for (const auto& entry : entries) {
+diff --git a/tests/rewrite/test_bi15_online_weights.py b/tests/rewrite/test_bi15_online_weights.py
+index 9fd43988..8e2c023b 100644
+--- a/tests/rewrite/test_bi15_online_weights.py
++++ b/tests/rewrite/test_bi15_online_weights.py
+@@ -141,6 +141,27 @@ class BI15OnlineWeights(unittest.TestCase):
+             for rewrite in (False, True):
+                 self.assert_cost(text, expected, rewrite)
+ 
++    def test_source_grouping_keeps_destinations_separate_and_refreshes_per_query(self):
++        lower, upper = '2020-01-01', '2020-01-31'
++        # Two targets share one source; target 3 initially has no witnesses.
++        query = (f'MATCH(a:PERSON {{id:1}})-[p:KNOWS* '
++                 f'WSHORTEST({self.expression(lower, upper)}) 1..1]->(b:PERSON) '
++                 'RETURN b.id,cost(p) ORDER BY b.id')
++        def check():
++            rows, _ = self.f.execute(query, rewrite=False)
++            self.assertEqual([row[0] for row in rows], [2, 3])
++            for target, cost in rows:
++                self.assertAlmostEqual(cost, self.g.weight(1, target, lower, upper), places=10)
++        check()
++        # Another author witness changes both the zero/nonzero boundary and
++        # the aggregate. No query-local cache may survive this data update.
++        self.edge('POST', 10, 'HASCREATOR', 'PERSON', 3)
++        self.g.authors.append((10, 3))
++        check()
++        self.edge('POST', 10, 'HASCREATOR', 'PERSON', 3)
++        self.g.authors.append((10, 3))
++        check()
++
+     def test_parallel_carriers_reject_unsafe_materialization(self):
+         self.edge('PERSON', 1, 'KNOWS', 'PERSON', 2)
+         self.g.carriers.append((1, 2))
+diff --git a/tools/python_bind/neug/connection.py b/tools/python_bind/neug/connection.py
+index 16943255..af141052 100644
+--- a/tools/python_bind/neug/connection.py
++++ b/tools/python_bind/neug/connection.py
+@@ -104,7 +104,8 @@ class Connection(object):
+             self._is_open = False
+ 
+     def execute(
+-        self, query: str, access_mode="", parameters: Optional[Dict[str, Any]] = None
++        self, query: str, access_mode="", parameters: Optional[Dict[str, Any]] = None,
++        num_threads: int = 0
+     ) -> QueryResult:
+         """
+         Execute a cypher query on the database. User could specify multiple queries in a single string,
+@@ -160,6 +161,8 @@ class Connection(object):
+             - `insert`,`i`,`INSERT`,`I`: for insert-only queries
+             - `update`,`u`,`UPDATE`,`U`: for update queries (include deletion)
+             - `schema`,`s`,`SCHEMA`,`S`: for schema modification operations
++        num_threads : int
++            Maximum execution threads for this call; zero uses the database maximum.
+         parameters : dict[str, Any] | None
+             The parameters to be used in the query. The parameters should be a dictionary, where the keys are the
+             parameter names, and the values are the parameter values. If no parameters are needed, it can be set to None.
+@@ -188,8 +191,10 @@ class Connection(object):
+                 f"Invalid access_mode: {access_mode}. Supported access modes are "
+                 f"{valid_access_modes}."
+             )
++        if type(num_threads) is not int or num_threads < 0:
++            raise ValueError("num_threads must be a non-negative integer; zero uses the database maximum")
+         ret = QueryResult(
+-            self._py_connection.execute(query, access_mode, parameters or {})
++            self._py_connection.execute(query, access_mode, parameters or {}, num_threads)
+         )
+         status_code = ret._result.status_code()
+         try:
+diff --git a/tools/python_bind/src/py_connection.cc b/tools/python_bind/src/py_connection.cc
+index d19cb67b..21761f6a 100644
+--- a/tools/python_bind/src/py_connection.cc
++++ b/tools/python_bind/src/py_connection.cc
+@@ -38,6 +38,7 @@ void PyConnection::initialize(pybind11::handle& m) {
+       .def("execute", &PyConnection::execute, pybind11::arg("query_string"),
+            pybind11::arg("access_mode") = "",
+            pybind11::arg("parameters") = pybind11::dict(),
++           pybind11::arg("num_threads") = 0,
+            "Execute a query_string on the database. Which is passed to the "
+            "query "
+            "processor.\n\n"
+@@ -79,7 +80,7 @@ void PyConnection::close() {
+ 
+ std::unique_ptr<PyQueryResult> PyConnection::execute(
+     const std::string& query_string, const std::string& access_mode,
+-    const pybind11::dict& parameters) {
++    const pybind11::dict& parameters, int32_t num_threads) {
+   rapidjson::Document params_json;
+   for (auto item : parameters) {
+     std::string key = pybind11::cast<std::string>(item.first);
+@@ -87,7 +88,7 @@ std::unique_ptr<PyQueryResult> PyConnection::execute(
+         pybind11::reinterpret_borrow<pybind11::object>(item.second);
+     PyParameterSerializer::SerializeParameter(params_json, key, value);
+   }
+-  auto query_result = conn_->Query(query_string, access_mode, params_json);
++  auto query_result = conn_->Query(query_string, access_mode, params_json, num_threads);
+   if (!query_result) {
+     return std::make_unique<PyQueryResult>(query_result.error());
+   }
+diff --git a/tools/python_bind/src/py_connection.h b/tools/python_bind/src/py_connection.h
+index 47856656..1835bc7d 100644
+--- a/tools/python_bind/src/py_connection.h
++++ b/tools/python_bind/src/py_connection.h
+@@ -31,7 +31,7 @@ class PyConnection : public std::enable_shared_from_this<PyConnection> {
+  public:
+   static void initialize(pybind11::handle& m);
+ 
+-  // TODO: Add more parameter? thread_num, etc.
++  // Execution threads may be selected independently for each execute call.
+   explicit PyConnection(NeugDB& db, std::shared_ptr<Connection> conn);
+ 
+   void close();
+@@ -49,7 +49,8 @@ class PyConnection : public std::enable_shared_from_this<PyConnection> {
+    */
+   std::unique_ptr<PyQueryResult> execute(
+       const std::string& query_string, const std::string& access_mode = "",
+-      const pybind11::dict& parameters = pybind11::dict());
++      const pybind11::dict& parameters = pybind11::dict(),
++      int32_t num_threads = 0);
+ 
+   std::string get_schema() const;
+ 

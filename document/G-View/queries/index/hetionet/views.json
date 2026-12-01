@@ -1,0 +1,370 @@
+{
+ "workload": "hetionet",
+ "raw_checks": [
+  "MATCH (n) WHERE n.het_binds_cbg_binds_cbg_from_compound_count IS NOT NULL RETURN count(n) AS n",
+  "MATCH (n) WHERE n.het_binds_cbg_expresses_aeg_from_compound_count IS NOT NULL RETURN count(n) AS n",
+  "MATCH (n) WHERE n.het_binds_cbg_from_compound_count IS NOT NULL RETURN count(n) AS n"
+ ],
+ "views": {
+  "VH_2_01": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_2_01 MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene) WITH g,COUNT(*) AS prefixCount RETURN g,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g:Gene) WHERE id(g)=nid MATCH (c:Compound)-[:BINDS_CbG]-(g) RETURN id(g) AS g,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene) RETURN id(g) AS g,count(*) AS prefixCount"
+   }
+  },
+  "VH_2_02": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_2_02 MATCH (c:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) WITH g,COUNT(*) AS prefixCount RETURN g,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g:Gene) WHERE id(g)=nid MATCH (c:Compound)-[:DOWNREGULATES_CdG]-(g) RETURN id(g) AS g,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) RETURN id(g) AS g,count(*) AS prefixCount"
+   }
+  },
+  "VH_2_03": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_2_03 MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_2_04": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_2_04 MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) WITH d1,COUNT(*) AS prefixCount RETURN d1,prefixCount",
+   "spec": {
+    "label": "Disease",
+    "columns": "d1,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (d1:Disease) WHERE id(d1)=nid MATCH (c:Compound)-[:TREATS_CtD]-(d1) RETURN id(d1) AS d1,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) RETURN id(d1) AS d1,count(*) AS prefixCount"
+   }
+  },
+  "VH_2_05": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_2_05 MATCH (c:Compound)-[:UPREGULATES_CuG]-(g:Gene) WITH g,COUNT(*) AS prefixCount RETURN g,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g:Gene) WHERE id(g)=nid MATCH (c:Compound)-[:UPREGULATES_CuG]-(g) RETURN id(g) AS g,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:UPREGULATES_CuG]-(g:Gene) RETURN id(g) AS g,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_01": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_01 MATCH (c1:Compound)-[:BINDS_CbG]-(g:Gene) MATCH (g:Gene)-[:BINDS_CbG]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:BINDS_CbG]-(g:Gene) MATCH (g:Gene)-[:BINDS_CbG]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:BINDS_CbG]-(g:Gene) MATCH (g:Gene)-[:BINDS_CbG]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_02": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_02 MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene) MATCH (g:Gene)-[:EXPRESSES_AeG]-(a:Anatomy) WITH a,COUNT(*) AS prefixCount RETURN a,prefixCount",
+   "spec": {
+    "label": "Anatomy",
+    "columns": "a,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (a:Anatomy) WHERE id(a)=nid MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene) MATCH (g:Gene)-[:EXPRESSES_AeG]-(a) RETURN id(a) AS a,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:BINDS_CbG]-(g:Gene) MATCH (g:Gene)-[:EXPRESSES_AeG]-(a:Anatomy) RETURN id(a) AS a,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_03": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_03 MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:INTERACTS_GiG]-(g2:Gene) WITH g2,COUNT(*) AS prefixCount RETURN g2,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g2:Gene) WHERE id(g2)=nid MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:INTERACTS_GiG]-(g2) RETURN id(g2) AS g2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:INTERACTS_GiG]-(g2:Gene) RETURN id(g2) AS g2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_04": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_04 MATCH (c1:Compound)-[:CAUSES_CcSE]-(se:SideEffect) WITH se,COUNT(*) AS prefixCount RETURN se,prefixCount",
+   "spec": {
+    "label": "SideEffect",
+    "columns": "se,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (se:SideEffect) WHERE id(se)=nid MATCH (c1:Compound)-[:CAUSES_CcSE]-(se) RETURN id(se) AS se,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:CAUSES_CcSE]-(se:SideEffect) RETURN id(se) AS se,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_05": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_05 MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) MATCH (g:Gene)-[:DOWNREGULATES_CdG]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) MATCH (g:Gene)-[:DOWNREGULATES_CdG]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) MATCH (g:Gene)-[:DOWNREGULATES_CdG]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_06": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_06 MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) MATCH (g:Gene)-[:UPREGULATES_CuG]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) MATCH (g:Gene)-[:UPREGULATES_CuG]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:DOWNREGULATES_CdG]-(g:Gene) MATCH (g:Gene)-[:UPREGULATES_CuG]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_07": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_07 MATCH (c1:Compound)-[:INCLUDES_PCiC]-(pc:PharmacologicClass) MATCH (pc:PharmacologicClass)-[:INCLUDES_PCiC]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:INCLUDES_PCiC]-(pc:PharmacologicClass) MATCH (pc:PharmacologicClass)-[:INCLUDES_PCiC]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:INCLUDES_PCiC]-(pc:PharmacologicClass) MATCH (pc:PharmacologicClass)-[:INCLUDES_PCiC]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_08": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_08 MATCH (c1:Compound)-[:PALLIATES_CpD]-(d1:Disease) MATCH (d1:Disease)-[:PALLIATES_CpD]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:PALLIATES_CpD]-(d1:Disease) MATCH (d1:Disease)-[:PALLIATES_CpD]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:PALLIATES_CpD]-(d1:Disease) MATCH (d1:Disease)-[:PALLIATES_CpD]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_09": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_09 MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) MATCH (c2:Compound)-[:RESEMBLES_CrC]-(c3:Compound) WITH c3,COUNT(*) AS prefixCount RETURN c3,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c3,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c3:Compound) WHERE id(c3)=nid MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) MATCH (c2:Compound)-[:RESEMBLES_CrC]-(c3) RETURN id(c3) AS c3,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) MATCH (c2:Compound)-[:RESEMBLES_CrC]-(c3:Compound) RETURN id(c3) AS c3,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_10": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_10 MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) MATCH (c2:Compound)-[:BINDS_CbG]-(g:Gene) WITH g,COUNT(*) AS prefixCount RETURN g,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g:Gene) WHERE id(g)=nid MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) MATCH (c2:Compound)-[:BINDS_CbG]-(g) RETURN id(g) AS g,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:RESEMBLES_CrC]-(c2:Compound) MATCH (c2:Compound)-[:BINDS_CbG]-(g:Gene) RETURN id(g) AS g,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_11": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_11 MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:DOWNREGULATES_DdG]-(g:Gene) WITH g,COUNT(*) AS prefixCount RETURN g,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g:Gene) WHERE id(g)=nid MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:DOWNREGULATES_DdG]-(g) RETURN id(g) AS g,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:DOWNREGULATES_DdG]-(g:Gene) RETURN id(g) AS g,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_13": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_13 MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:LOCALIZES_DlA]-(a:Anatomy) WITH a,COUNT(*) AS prefixCount RETURN a,prefixCount",
+   "spec": {
+    "label": "Anatomy",
+    "columns": "a,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (a:Anatomy) WHERE id(a)=nid MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:LOCALIZES_DlA]-(a) RETURN id(a) AS a,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:LOCALIZES_DlA]-(a:Anatomy) RETURN id(a) AS a,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_14": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_14 MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:PRESENTS_DpS]-(s:Symptom) WITH s,COUNT(*) AS prefixCount RETURN s,prefixCount",
+   "spec": {
+    "label": "Symptom",
+    "columns": "s,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (s:Symptom) WHERE id(s)=nid MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:PRESENTS_DpS]-(s) RETURN id(s) AS s,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:PRESENTS_DpS]-(s:Symptom) RETURN id(s) AS s,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_15": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_15 MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:UPREGULATES_DuG]-(g:Gene) WITH g,COUNT(*) AS prefixCount RETURN g,prefixCount",
+   "spec": {
+    "label": "Gene",
+    "columns": "g,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (g:Gene) WHERE id(g)=nid MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:UPREGULATES_DuG]-(g) RETURN id(g) AS g,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:TREATS_CtD]-(d1:Disease) MATCH (d1:Disease)-[:UPREGULATES_DuG]-(g:Gene) RETURN id(g) AS g,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_17": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_17 MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene) MATCH (g:Gene)-[:DOWNREGULATES_CdG]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene) MATCH (g:Gene)-[:DOWNREGULATES_CdG]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene) MATCH (g:Gene)-[:DOWNREGULATES_CdG]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_3_18": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_3_18 MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene) MATCH (g:Gene)-[:UPREGULATES_CuG]-(c2:Compound) WITH c2,COUNT(*) AS prefixCount RETURN c2,prefixCount",
+   "spec": {
+    "label": "Compound",
+    "columns": "c2,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (c2:Compound) WHERE id(c2)=nid MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene) MATCH (g:Gene)-[:UPREGULATES_CuG]-(c2) RETURN id(c2) AS c2,count(*) AS prefixCount",
+    "audit_query": "MATCH (c1:Compound)-[:UPREGULATES_CuG]-(g:Gene) MATCH (g:Gene)-[:UPREGULATES_CuG]-(c2:Compound) RETURN id(c2) AS c2,count(*) AS prefixCount"
+   }
+  },
+  "VH_4_02": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_4_02 MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:PARTICIPATES_GpBP]-(bp:BiologicalProcess) WITH bp,COUNT(*) AS prefixCount RETURN bp,prefixCount",
+   "spec": {
+    "label": "BiologicalProcess",
+    "columns": "bp,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (bp:BiologicalProcess) WHERE id(bp)=nid MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:PARTICIPATES_GpBP]-(bp) RETURN id(bp) AS bp,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:PARTICIPATES_GpBP]-(bp:BiologicalProcess) RETURN id(bp) AS bp,count(*) AS prefixCount"
+   }
+  },
+  "VH_4_03": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VH_4_03 MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:PARTICIPATES_GpPW]-(pw:Pathway) WITH pw,COUNT(*) AS prefixCount RETURN pw,prefixCount",
+   "spec": {
+    "label": "Pathway",
+    "columns": "pw,prefixCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (pw:Pathway) WHERE id(pw)=nid MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:PARTICIPATES_GpPW]-(pw) RETURN id(pw) AS pw,count(*) AS prefixCount",
+    "audit_query": "MATCH (c:Compound)-[:BINDS_CbG]-(g1:Gene) MATCH (g1:Gene)-[:PARTICIPATES_GpPW]-(pw:Pathway) RETURN id(pw) AS pw,count(*) AS prefixCount"
+   }
+  }
+ },
+ "dynamic": {},
+ "query_views": {
+  "2-01-CbGaD": [
+   "VH_2_01"
+  ],
+  "2-02-CdGuD": [
+   "VH_2_02"
+  ],
+  "2-03-CrCtD": [
+   "VH_2_03"
+  ],
+  "2-04-CtDrD": [
+   "VH_2_04"
+  ],
+  "2-05-CuGdD": [
+   "VH_2_05"
+  ],
+  "3-01-CbGbCtD": [
+   "VH_3_01"
+  ],
+  "3-02-CbGeAlD": [
+   "VH_3_02"
+  ],
+  "3-03-CbGiGaD": [
+   "VH_3_03"
+  ],
+  "3-04-CcSEcCtD": [
+   "VH_3_04"
+  ],
+  "3-05-CdGdCtD": [
+   "VH_3_05"
+  ],
+  "3-06-CdGuCtD": [
+   "VH_3_06"
+  ],
+  "3-07-CiPCiCtD": [
+   "VH_3_07"
+  ],
+  "3-08-CpDpCtD": [
+   "VH_3_08"
+  ],
+  "3-09-CrCrCtD": [
+   "VH_3_09"
+  ],
+  "3-10-CrCbGaD": [
+   "VH_3_10"
+  ],
+  "3-11-CtDdGdD": [
+   "VH_3_11"
+  ],
+  "3-12-CtDdGuD": [
+   "VH_3_11"
+  ],
+  "3-13-CtDlAlD": [
+   "VH_3_13"
+  ],
+  "3-14-CtDpSpD": [
+   "VH_3_14"
+  ],
+  "3-15-CtDuGdD": [
+   "VH_3_15"
+  ],
+  "3-16-CtDuGuD": [
+   "VH_3_15"
+  ],
+  "3-17-CuGdCtD": [
+   "VH_3_17"
+  ],
+  "3-18-CuGuCtD": [
+   "VH_3_18"
+  ],
+  "4-01-CbGiGiGaD": [
+   "VH_3_03"
+  ],
+  "4-02-CbGpBPpGaD": [
+   "VH_4_02"
+  ],
+  "4-03-CbGpPWpGaD": [
+   "VH_4_03"
+  ]
+ },
+ "index_equivalence": {
+  "VH_2_01": "Gene.het_binds_cbg_from_compound_count (Neo4j/queries/index/hetionet/2-01-CbGaD/index.cypher)",
+  "VH_2_02": "Gene.het_downregulates_cdg_from_compound_count (Neo4j/queries/index/hetionet/2-02-CdGuD/index.cypher)",
+  "VH_2_03": "Compound.het_resembles_crc_from_compound_count (Neo4j/queries/index/hetionet/2-03-CrCtD/index.cypher)",
+  "VH_2_04": "Disease.het_treats_ctd_from_compound_count (Neo4j/queries/index/hetionet/2-04-CtDrD/index.cypher)",
+  "VH_2_05": "Gene.het_upregulates_cug_from_compound_count (Neo4j/queries/index/hetionet/2-05-CuGdD/index.cypher)",
+  "VH_3_01": "Compound.het_binds_cbg_binds_cbg_from_compound_count (Neo4j/queries/index/hetionet/3-01-CbGbCtD/index.cypher)",
+  "VH_3_02": "Anatomy.het_binds_cbg_expresses_aeg_from_compound_count (Neo4j/queries/index/hetionet/3-02-CbGeAlD/index.cypher)",
+  "VH_3_03": "Gene.het_binds_cbg_interacts_gig_from_compound_count (Neo4j/queries/index/hetionet/3-03-CbGiGaD/index.cypher)",
+  "VH_3_04": "SideEffect.het_causes_ccse_from_compound_count (Neo4j/queries/index/hetionet/3-04-CcSEcCtD/index.cypher)",
+  "VH_3_05": "Compound.het_downregulates_cdg_downregulates_cdg_from_compound_count (Neo4j/queries/index/hetionet/3-05-CdGdCtD/index.cypher)",
+  "VH_3_06": "Compound.het_downregulates_cdg_upregulates_cug_from_compound_count (Neo4j/queries/index/hetionet/3-06-CdGuCtD/index.cypher)",
+  "VH_3_07": "Compound.het_includes_pcic_includes_pcic_from_compound_count (Neo4j/queries/index/hetionet/3-07-CiPCiCtD/index.cypher)",
+  "VH_3_08": "Compound.het_palliates_cpd_palliates_cpd_from_compound_count (Neo4j/queries/index/hetionet/3-08-CpDpCtD/index.cypher)",
+  "VH_3_09": "Compound.het_resembles_crc_resembles_crc_from_compound_count (Neo4j/queries/index/hetionet/3-09-CrCrCtD/index.cypher)",
+  "VH_3_10": "Gene.het_resembles_crc_binds_cbg_from_compound_count (Neo4j/queries/index/hetionet/3-10-CrCbGaD/index.cypher)",
+  "VH_3_11": "Gene.het_treats_ctd_downregulates_ddg_from_compound_count (Neo4j/queries/index/hetionet/3-11-CtDdGdD/index.cypher)",
+  "VH_3_13": "Anatomy.het_treats_ctd_localizes_dla_from_compound_count (Neo4j/queries/index/hetionet/3-13-CtDlAlD/index.cypher)",
+  "VH_3_14": "Symptom.het_treats_ctd_presents_dps_from_compound_count (Neo4j/queries/index/hetionet/3-14-CtDpSpD/index.cypher)",
+  "VH_3_15": "Gene.het_treats_ctd_upregulates_dug_from_compound_count (Neo4j/queries/index/hetionet/3-15-CtDuGdD/index.cypher)",
+  "VH_3_17": "Compound.het_upregulates_cug_downregulates_cdg_from_compound_count (Neo4j/queries/index/hetionet/3-17-CuGdCtD/index.cypher)",
+  "VH_3_18": "Compound.het_upregulates_cug_upregulates_cug_from_compound_count (Neo4j/queries/index/hetionet/3-18-CuGuCtD/index.cypher)",
+  "VH_4_02": "BiologicalProcess.het_binds_cbg_participates_gpbp_from_compound_count (Neo4j/queries/index/hetionet/4-02-CbGpBPpGaD/index.cypher)",
+  "VH_4_03": "Pathway.het_binds_cbg_participates_gppw_from_compound_count (Neo4j/queries/index/hetionet/4-03-CbGpPWpGaD/index.cypher)"
+ },
+ "source": "Exp-1 Neo4j+ index set of this checkout (Neo4j/queries/index/hetionet)"
+}

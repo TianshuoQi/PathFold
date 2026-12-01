@@ -1,0 +1,19 @@
+# Copy outside the checkout; all paths are machine inputs.
+timeout_seconds = 1800
+setup_timeout_seconds = 172800
+
+[paths]
+# Parent of sf1/, sf3/, sf10/, sf30/. Each holds <system>/{ic,bi}-optimized.
+database_root = "/path/to/databases"
+# A new directory for every invocation, including subsets.
+results_root = "/path/to/results/exp-6/reproduction-01"
+neo4j_home = "/path/to/software/neo4j-community-5.26.28"
+java_home = "/path/to/software/jdk-21.0.11+10-jre"
+plugin_dirs = []
+neug_root = "/path/to/software/PathFold"
+neug_build_dir = "/path/to/software/PathFold/build"
+
+# Optional path overrides. Never point an optimized job at a baseline.
+# [databases.sf3.kuzu]
+# ic_optimized = "/data/sf3/kuzu/ic-optimized"
+# bi_optimized = "/data/sf3/kuzu/bi-optimized"

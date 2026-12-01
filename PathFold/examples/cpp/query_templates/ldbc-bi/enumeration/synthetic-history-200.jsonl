@@ -1,0 +1,220 @@
+{"execution_id": "bi1-warmup", "template_id": "bi1", "phase": "warmup", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-warmup", "template_id": "bi2", "phase": "warmup", "parameters": {"startDate": "2011-01-01T00:00:00", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-warmup", "template_id": "bi3", "phase": "warmup", "parameters": {"country": "China", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-warmup", "template_id": "bi4", "phase": "warmup", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-warmup", "template_id": "bi5", "phase": "warmup", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-warmup", "template_id": "bi6", "phase": "warmup", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-warmup", "template_id": "bi7", "phase": "warmup", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-warmup", "template_id": "bi8", "phase": "warmup", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00", "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-warmup", "template_id": "bi9", "phase": "warmup", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-warmup", "template_id": "bi10", "phase": "warmup", "parameters": {"country": "China", "maxPathDistance": 3, "minPathDistance": 1, "personId": 1, "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-warmup", "template_id": "bi11", "phase": "warmup", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-warmup", "template_id": "bi12", "phase": "warmup", "parameters": {"languages": ["en"], "lengthThreshold": 100, "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-warmup", "template_id": "bi13", "phase": "warmup", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-warmup", "template_id": "bi14a", "phase": "warmup", "parameters": {"country1": "China", "country2": "India"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-warmup", "template_id": "bi15a", "phase": "warmup", "parameters": {"person1Id": 1, "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-warmup", "template_id": "bi16", "phase": "warmup", "parameters": {"dateA": "2011-01-01T00:00:00", "dateAEnd": "2011-02-01T00:00:00", "dateB": "2011-02-01T00:00:00", "dateBEnd": "2011-03-01T00:00:00", "maxKnowsLimit": 10, "tagA": "Music", "tagB": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-warmup", "template_id": "bi17", "phase": "warmup", "parameters": {"delta": 24, "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-warmup", "template_id": "bi18", "phase": "warmup", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-warmup", "template_id": "bi19a", "phase": "warmup", "parameters": {"city1Id": 1, "city2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-warmup", "template_id": "bi20", "phase": "warmup", "parameters": {"company": "Example Company A", "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p1-r01", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p1-r01", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2011-01-01T00:00:00", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p1-r01", "template_id": "bi3", "phase": "execution", "parameters": {"country": "China", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p1-r01", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p1-r01", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p1-r01", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p1-r01", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p1-r01", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00", "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p1-r01", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p1-r01", "template_id": "bi10", "phase": "execution", "parameters": {"country": "China", "maxPathDistance": 3, "minPathDistance": 1, "personId": 1, "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p1-r01", "template_id": "bi11", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p1-r01", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en"], "lengthThreshold": 100, "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p1-r01", "template_id": "bi13", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p1-r01", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "China", "country2": "India"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p1-r01", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 1, "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p1-r01", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2011-01-01T00:00:00", "dateAEnd": "2011-02-01T00:00:00", "dateB": "2011-02-01T00:00:00", "dateBEnd": "2011-03-01T00:00:00", "maxKnowsLimit": 10, "tagA": "Music", "tagB": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p1-r01", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 24, "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p1-r01", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p1-r01", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 1, "city2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p1-r01", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company A", "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p2-r01", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p2-r01", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2012-01-01T00:00:00", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p2-r01", "template_id": "bi3", "phase": "execution", "parameters": {"country": "Germany", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p2-r01", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p2-r01", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p2-r01", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p2-r01", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p2-r01", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00", "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p2-r01", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p2-r01", "template_id": "bi10", "phase": "execution", "parameters": {"country": "Germany", "maxPathDistance": 4, "minPathDistance": 2, "personId": 101, "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p2-r01", "template_id": "bi11", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p2-r01", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en", "de"], "lengthThreshold": 200, "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p2-r01", "template_id": "bi13", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p2-r01", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "Germany", "country2": "France"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p2-r01", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 101, "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p2-r01", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2012-01-01T00:00:00", "dateAEnd": "2012-02-01T00:00:00", "dateB": "2012-02-01T00:00:00", "dateBEnd": "2012-03-01T00:00:00", "maxKnowsLimit": 20, "tagA": "Sports", "tagB": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p2-r01", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 48, "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p2-r01", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p2-r01", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 101, "city2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p2-r01", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company B", "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p1-r02", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p1-r02", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2011-01-01T00:00:00", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p1-r02", "template_id": "bi3", "phase": "execution", "parameters": {"country": "China", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p1-r02", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p1-r02", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p1-r02", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p1-r02", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p1-r02", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00", "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p1-r02", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p1-r02", "template_id": "bi10", "phase": "execution", "parameters": {"country": "China", "maxPathDistance": 3, "minPathDistance": 1, "personId": 1, "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p1-r02", "template_id": "bi11", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p1-r02", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en"], "lengthThreshold": 100, "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p1-r02", "template_id": "bi13", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p1-r02", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "China", "country2": "India"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p1-r02", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 1, "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p1-r02", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2011-01-01T00:00:00", "dateAEnd": "2011-02-01T00:00:00", "dateB": "2011-02-01T00:00:00", "dateBEnd": "2011-03-01T00:00:00", "maxKnowsLimit": 10, "tagA": "Music", "tagB": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p1-r02", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 24, "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p1-r02", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p1-r02", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 1, "city2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p1-r02", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company A", "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p2-r02", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p2-r02", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2012-01-01T00:00:00", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p2-r02", "template_id": "bi3", "phase": "execution", "parameters": {"country": "Germany", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p2-r02", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p2-r02", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p2-r02", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p2-r02", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p2-r02", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00", "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p2-r02", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p2-r02", "template_id": "bi10", "phase": "execution", "parameters": {"country": "Germany", "maxPathDistance": 4, "minPathDistance": 2, "personId": 101, "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p2-r02", "template_id": "bi11", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p2-r02", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en", "de"], "lengthThreshold": 200, "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p2-r02", "template_id": "bi13", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p2-r02", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "Germany", "country2": "France"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p2-r02", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 101, "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p2-r02", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2012-01-01T00:00:00", "dateAEnd": "2012-02-01T00:00:00", "dateB": "2012-02-01T00:00:00", "dateBEnd": "2012-03-01T00:00:00", "maxKnowsLimit": 20, "tagA": "Sports", "tagB": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p2-r02", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 48, "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p2-r02", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p2-r02", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 101, "city2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p2-r02", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company B", "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p1-r03", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p1-r03", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2011-01-01T00:00:00", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p1-r03", "template_id": "bi3", "phase": "execution", "parameters": {"country": "China", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p1-r03", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p1-r03", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p1-r03", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p1-r03", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p1-r03", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00", "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p1-r03", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p1-r03", "template_id": "bi10", "phase": "execution", "parameters": {"country": "China", "maxPathDistance": 3, "minPathDistance": 1, "personId": 1, "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p1-r03", "template_id": "bi11", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p1-r03", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en"], "lengthThreshold": 100, "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p1-r03", "template_id": "bi13", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p1-r03", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "China", "country2": "India"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p1-r03", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 1, "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p1-r03", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2011-01-01T00:00:00", "dateAEnd": "2011-02-01T00:00:00", "dateB": "2011-02-01T00:00:00", "dateBEnd": "2011-03-01T00:00:00", "maxKnowsLimit": 10, "tagA": "Music", "tagB": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p1-r03", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 24, "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p1-r03", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p1-r03", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 1, "city2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p1-r03", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company A", "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p2-r03", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p2-r03", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2012-01-01T00:00:00", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p2-r03", "template_id": "bi3", "phase": "execution", "parameters": {"country": "Germany", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p2-r03", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p2-r03", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p2-r03", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p2-r03", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p2-r03", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00", "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p2-r03", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p2-r03", "template_id": "bi10", "phase": "execution", "parameters": {"country": "Germany", "maxPathDistance": 4, "minPathDistance": 2, "personId": 101, "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p2-r03", "template_id": "bi11", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p2-r03", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en", "de"], "lengthThreshold": 200, "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p2-r03", "template_id": "bi13", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p2-r03", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "Germany", "country2": "France"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p2-r03", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 101, "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p2-r03", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2012-01-01T00:00:00", "dateAEnd": "2012-02-01T00:00:00", "dateB": "2012-02-01T00:00:00", "dateBEnd": "2012-03-01T00:00:00", "maxKnowsLimit": 20, "tagA": "Sports", "tagB": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p2-r03", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 48, "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p2-r03", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p2-r03", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 101, "city2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p2-r03", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company B", "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p1-r04", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p1-r04", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2011-01-01T00:00:00", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p1-r04", "template_id": "bi3", "phase": "execution", "parameters": {"country": "China", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p1-r04", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p1-r04", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p1-r04", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p1-r04", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p1-r04", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00", "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p1-r04", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p1-r04", "template_id": "bi10", "phase": "execution", "parameters": {"country": "China", "maxPathDistance": 3, "minPathDistance": 1, "personId": 1, "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p1-r04", "template_id": "bi11", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p1-r04", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en"], "lengthThreshold": 100, "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p1-r04", "template_id": "bi13", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p1-r04", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "China", "country2": "India"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p1-r04", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 1, "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p1-r04", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2011-01-01T00:00:00", "dateAEnd": "2011-02-01T00:00:00", "dateB": "2011-02-01T00:00:00", "dateBEnd": "2011-03-01T00:00:00", "maxKnowsLimit": 10, "tagA": "Music", "tagB": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p1-r04", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 24, "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p1-r04", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p1-r04", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 1, "city2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p1-r04", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company A", "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p2-r04", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p2-r04", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2012-01-01T00:00:00", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p2-r04", "template_id": "bi3", "phase": "execution", "parameters": {"country": "Germany", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p2-r04", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p2-r04", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p2-r04", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p2-r04", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p2-r04", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00", "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p2-r04", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p2-r04", "template_id": "bi10", "phase": "execution", "parameters": {"country": "Germany", "maxPathDistance": 4, "minPathDistance": 2, "personId": 101, "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p2-r04", "template_id": "bi11", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p2-r04", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en", "de"], "lengthThreshold": 200, "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p2-r04", "template_id": "bi13", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p2-r04", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "Germany", "country2": "France"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p2-r04", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 101, "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p2-r04", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2012-01-01T00:00:00", "dateAEnd": "2012-02-01T00:00:00", "dateB": "2012-02-01T00:00:00", "dateBEnd": "2012-03-01T00:00:00", "maxKnowsLimit": 20, "tagA": "Sports", "tagB": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p2-r04", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 48, "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p2-r04", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p2-r04", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 101, "city2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p2-r04", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company B", "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p1-r05", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p1-r05", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2011-01-01T00:00:00", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p1-r05", "template_id": "bi3", "phase": "execution", "parameters": {"country": "China", "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p1-r05", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p1-r05", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p1-r05", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p1-r05", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p1-r05", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00", "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p1-r05", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p1-r05", "template_id": "bi10", "phase": "execution", "parameters": {"country": "China", "maxPathDistance": 3, "minPathDistance": 1, "personId": 1, "tagClass": "MusicalArtist"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p1-r05", "template_id": "bi11", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00", "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p1-r05", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en"], "lengthThreshold": 100, "startDate": "2011-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p1-r05", "template_id": "bi13", "phase": "execution", "parameters": {"country": "China", "endDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p1-r05", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "China", "country2": "India"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p1-r05", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 1, "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p1-r05", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2011-01-01T00:00:00", "dateAEnd": "2011-02-01T00:00:00", "dateB": "2011-02-01T00:00:00", "dateBEnd": "2011-03-01T00:00:00", "maxKnowsLimit": 10, "tagA": "Music", "tagB": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p1-r05", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 24, "tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p1-r05", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p1-r05", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 1, "city2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p1-r05", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company A", "person2Id": 2}, "count": 1, "synthetic": true}
+{"execution_id": "bi1-p2-r05", "template_id": "bi1", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi2-p2-r05", "template_id": "bi2", "phase": "execution", "parameters": {"startDate": "2012-01-01T00:00:00", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi3-p2-r05", "template_id": "bi3", "phase": "execution", "parameters": {"country": "Germany", "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi4-p2-r05", "template_id": "bi4", "phase": "execution", "parameters": {"date": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi5-p2-r05", "template_id": "bi5", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi6-p2-r05", "template_id": "bi6", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi7-p2-r05", "template_id": "bi7", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi8-p2-r05", "template_id": "bi8", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00", "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi9-p2-r05", "template_id": "bi9", "phase": "execution", "parameters": {"endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi10-p2-r05", "template_id": "bi10", "phase": "execution", "parameters": {"country": "Germany", "maxPathDistance": 4, "minPathDistance": 2, "personId": 101, "tagClass": "Athlete"}, "count": 1, "synthetic": true}
+{"execution_id": "bi11-p2-r05", "template_id": "bi11", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00", "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi12-p2-r05", "template_id": "bi12", "phase": "execution", "parameters": {"languages": ["en", "de"], "lengthThreshold": 200, "startDate": "2012-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi13-p2-r05", "template_id": "bi13", "phase": "execution", "parameters": {"country": "Germany", "endDate": "2013-01-01T00:00:00"}, "count": 1, "synthetic": true}
+{"execution_id": "bi14a-p2-r05", "template_id": "bi14a", "phase": "execution", "parameters": {"country1": "Germany", "country2": "France"}, "count": 1, "synthetic": true}
+{"execution_id": "bi15a-p2-r05", "template_id": "bi15a", "phase": "execution", "parameters": {"person1Id": 101, "person2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi16-p2-r05", "template_id": "bi16", "phase": "execution", "parameters": {"dateA": "2012-01-01T00:00:00", "dateAEnd": "2012-02-01T00:00:00", "dateB": "2012-02-01T00:00:00", "dateBEnd": "2012-03-01T00:00:00", "maxKnowsLimit": 20, "tagA": "Sports", "tagB": "Music"}, "count": 1, "synthetic": true}
+{"execution_id": "bi17-p2-r05", "template_id": "bi17", "phase": "execution", "parameters": {"delta": 48, "tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi18-p2-r05", "template_id": "bi18", "phase": "execution", "parameters": {"tag": "Sports"}, "count": 1, "synthetic": true}
+{"execution_id": "bi19a-p2-r05", "template_id": "bi19a", "phase": "execution", "parameters": {"city1Id": 101, "city2Id": 102}, "count": 1, "synthetic": true}
+{"execution_id": "bi20-p2-r05", "template_id": "bi20", "phase": "execution", "parameters": {"company": "Example Company B", "person2Id": 102}, "count": 1, "synthetic": true}

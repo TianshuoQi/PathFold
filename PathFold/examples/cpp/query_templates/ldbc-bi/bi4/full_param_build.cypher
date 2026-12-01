@@ -1,0 +1,1 @@
+FILL FORUM({}) FROM (MATCH (country:PLACE)<-[:ISPARTOF]-(:PLACE)<-[:ISLOCATEDIN]-(person:PERSON)<-[:HASMEMBER]-(forum:FORUM) WHERE forum.creationDate > TIMESTAMP('{}') WITH country, forum, count(person) AS numberOfMembers ORDER BY numberOfMembers DESC, forum.id ASC, country.id LIMIT 100 WITH DISTINCT forum RETURN forum.id, 1 AS {});

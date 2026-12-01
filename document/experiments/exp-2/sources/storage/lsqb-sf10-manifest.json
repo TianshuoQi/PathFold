@@ -1,0 +1,94 @@
+{
+  "indexes": {
+    "Forum.lsqb_q1_path_count": {
+      "columns": [
+        [
+          "Forum",
+          "lsqb_q1_path_count"
+        ]
+      ]
+    },
+    "Person_knows_Person.q2_cnt_fwd": {
+      "columns": [
+        [
+          "Person_knows_Person",
+          "q2_cnt_fwd"
+        ]
+      ]
+    },
+    "Person_knows_Person.q2_cnt_rev": {
+      "columns": [
+        [
+          "Person_knows_Person",
+          "q2_cnt_rev"
+        ]
+      ]
+    },
+    "Post.q4_msg_cnt": {
+      "columns": [
+        [
+          "Post",
+          "q4_msg_cnt"
+        ]
+      ]
+    },
+    "Comment.q4_msg_cnt": {
+      "columns": [
+        [
+          "Comment",
+          "q4_msg_cnt"
+        ]
+      ]
+    },
+    "q5_index": {
+      "relations": [
+        "q5_index"
+      ]
+    },
+    "Person.lsqb_q6_neighbor_interest_count": {
+      "columns": [
+        [
+          "Person",
+          "lsqb_q6_neighbor_interest_count"
+        ]
+      ]
+    },
+    "Post.q7_like_cnt": {
+      "columns": [
+        [
+          "Post",
+          "q7_like_cnt"
+        ]
+      ]
+    },
+    "Post.q7_reply_count": {
+      "columns": [
+        [
+          "Post",
+          "q7_reply_count"
+        ]
+      ]
+    },
+    "Comment.q7_like_cnt": {
+      "columns": [
+        [
+          "Comment",
+          "q7_like_cnt"
+        ]
+      ]
+    },
+    "Comment.q7_reply_count": {
+      "columns": [
+        [
+          "Comment",
+          "q7_reply_count"
+        ]
+      ]
+    },
+    "LSQB_Q3_PERSON_COUNTRY": {
+      "relations": [
+        "LSQB_Q3_PERSON_COUNTRY"
+      ]
+    }
+  }
+}

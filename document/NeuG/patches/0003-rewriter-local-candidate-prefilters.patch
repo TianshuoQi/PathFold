@@ -1,0 +1,520 @@
+--- a/src/compiler/binder/rewriter/rewriter_v4.cpp
++++ b/src/compiler/binder/rewriter/rewriter_v4.cpp
+@@ -37,6 +37,7 @@
+ #include "neug/compiler/catalog/catalog_entry/fill_index_aux_info.h"
+ #include "neug/compiler/catalog/catalog_entry/index_catalog_entry.h"
+ #include "neug/compiler/catalog/catalog_entry/rel_table_catalog_entry.h"
++#include "neug/compiler/catalog/catalog_entry/rel_group_catalog_entry.h"
+ #include "neug/compiler/common/assert.h"
+ #include "neug/compiler/common/copier_config/file_scan_info.h"
+ #include "neug/compiler/common/enums/expression_type.h"
+@@ -54,6 +55,14 @@
+ namespace binder {
+ 
+ namespace {
++
++using RelLabelMap = std::unordered_map<table_id_t, std::string>;
++
++static std::string tableLabel(const catalog::TableCatalogEntry* entry,
++                                     const RelLabelMap& labels) {
++  const auto found = labels.find(entry->getTableID());
++  return found == labels.end() ? entry->getName() : found->second;
++}
+ 
+ static std::shared_ptr<Expression> deepCopyShared(const std::shared_ptr<Expression>& expr) {
+   if (expr == nullptr) {
+@@ -711,8 +720,7 @@
+     const std::vector<std::shared_ptr<RelExpression>>& relExpressions,
+     const catalog::FillIndexAuxInfo& indexInfo,
+     const std::vector<std::shared_ptr<NodeExpression>>& endpointNodes,
+-    const catalog::Catalog* catalog,
+-    const transaction::Transaction* transaction) {
++    const RelLabelMap& relLabels) {
+   if (endpointNodes.size() != 2) {
+     return nullptr;
+   }
+@@ -725,7 +733,7 @@
+   auto directedEndpoints = getDirectedFillRelEndpoints(endpointNodes, indexInfo);
+   for (auto& rel : relExpressions) {
+     if (rel == nullptr || rel->getSingleEntry() == nullptr ||
+-        rel->getSingleEntry()->getLabel(catalog, transaction) !=
++        tableLabel(rel->getSingleEntry(), relLabels) !=
+             indexInfo.getTableName()) {
+       continue;
+     }
+@@ -774,8 +782,7 @@
+ 
+ static bool queryPartHasDirectedRelAnchor(
+     NormalizedQueryPart& queryPart, BoundMatchClause& matchClause,
+-    const catalog::FillIndexAuxInfo& indexInfo, const catalog::Catalog* catalog,
+-    const transaction::Transaction* transaction) {
++    const catalog::FillIndexAuxInfo& indexInfo, const RelLabelMap& relLabels) {
+   auto* currentGraph =
+       matchClause.getQueryGraphCollectionUnsafe()->getQueryGraphUnsafe(0);
+   if (currentGraph == nullptr) {
+@@ -805,7 +812,7 @@
+       for (auto& rel : graph->getQueryRels()) {
+         if (rel == nullptr || rel->getSingleEntry() == nullptr ||
+             rel->getDirectionType() != RelDirectionType::SINGLE ||
+-            rel->getSingleEntry()->getLabel(catalog, transaction) !=
++            tableLabel(rel->getSingleEntry(), relLabels) !=
+                 indexInfo.getTableName()) {
+           continue;
+         }
+@@ -884,7 +891,8 @@
+ 
+ static std::optional<SplitRelPattern> splitFillAnchorRelationship(
+     const PatternIR& fullPattern, const catalog::FillIndexAuxInfo& indexInfo,
+-    catalog::Catalog* catalog, const transaction::Transaction* transaction) {
++    catalog::Catalog* catalog, const transaction::Transaction* transaction,
++    const RelLabelMap& relLabels) {
+   if (catalog == nullptr || indexInfo.getFillType() != FillEntryType::REL) {
+     return std::nullopt;
+   }
+@@ -895,7 +903,7 @@
+         rel.relLabels.begin(), rel.relLabels.end(), [&](const auto tableID) {
+           auto* entry = catalog->getTableCatalogEntry(transaction, tableID);
+           return entry != nullptr &&
+-                 entry->getLabel(catalog, transaction) ==
++                 tableLabel(entry, relLabels) ==
+                      indexInfo.getTableName();
+         });
+     if (!isFillAnchor) {
+@@ -1029,7 +1037,7 @@
+ static bool sameNodeAggregateIndexExceptAnchorLabel(
+     const catalog::FillIndexAuxInfo& lhs,
+     const catalog::FillIndexAuxInfo& rhs, catalog::Catalog* catalog,
+-    const transaction::Transaction* transaction) {
++    const transaction::Transaction* transaction, const RelLabelMap& relLabels) {
+   const auto traceReject = [&](std::string_view reason) {
+     VLOG(1) << "Multi-label aggregate group rejected "
+             << lhs.getTableName() << " + " << rhs.getTableName() << ": "
+@@ -1047,8 +1055,7 @@
+     auto* lhsTable = catalog->getTableCatalogEntry(transaction, lhs.getTableName());
+     auto* rhsTable = catalog->getTableCatalogEntry(transaction, rhs.getTableName());
+     if (lhsTable == nullptr || rhsTable == nullptr ||
+-        lhsTable->getLabel(catalog, transaction) !=
+-            rhsTable->getLabel(catalog, transaction) ||
++        tableLabel(lhsTable, relLabels) != tableLabel(rhsTable, relLabels) ||
+         lhs.getDstTableId() != rhs.getDstTableId()) {
+       return traceReject("relationship groups or destination labels differ");
+     }
+@@ -1097,12 +1104,10 @@
+     std::vector<std::string> lhsLabels;
+     std::vector<std::string> rhsLabels;
+     for (const auto label : lhsRel.relLabels) {
+-      lhsLabels.push_back(catalog->getTableCatalogEntry(transaction, label)
+-                              ->getLabel(catalog, transaction));
++      lhsLabels.push_back(tableLabel(catalog->getTableCatalogEntry(transaction, label), relLabels));
+     }
+     for (const auto label : rhsRel.relLabels) {
+-      rhsLabels.push_back(catalog->getTableCatalogEntry(transaction, label)
+-                              ->getLabel(catalog, transaction));
++      rhsLabels.push_back(tableLabel(catalog->getTableCatalogEntry(transaction, label), relLabels));
+     }
+     std::sort(lhsLabels.begin(), lhsLabels.end());
+     std::sort(rhsLabels.begin(), rhsLabels.end());
+@@ -1283,7 +1288,7 @@
+   if (!matchedLocally) {
+     if (auto split = splitFillAnchorRelationship(
+             indexInfo.getPatternIR(), indexInfo, clientContext->getCatalog(),
+-            clientContext->getTransaction());
++            clientContext->getTransaction(), relLabels);
+         split.has_value()) {
+       auto [matchedInteraction, splitStart] = PatternIR::findMatch(
+           nodesIR, split->interactionPattern, entry->getName());
+@@ -1343,7 +1348,7 @@
+   for (auto& rel : queryGraph->getQueryRels()) {
+     if (rel == nullptr || rel->getRecursiveInfo() == nullptr ||
+         rel->getSingleEntry() == nullptr ||
+-        rel->getSingleEntry()->getLabel(catalog, transaction) !=
++        tableLabel(rel->getSingleEntry(), relLabels) !=
+             indexInfo.getTableName()) {
+       continue;
+     }
+@@ -1468,8 +1473,7 @@
+   }
+   for (auto& rel : graph->getQueryRels()) {
+     if (rel != nullptr && rel->getSingleEntry() != nullptr &&
+-        rel->getSingleEntry()->getLabel(clientContext->getCatalog(),
+-                                        clientContext->getTransaction()) ==
++        tableLabel(rel->getSingleEntry(), relLabels) ==
+             indexInfo.getTableName()) {
+       retained.relUniqueNames.insert(rel->getUniqueName());
+     }
+@@ -1493,7 +1497,7 @@
+     }
+     auto split = splitFillAnchorRelationship(
+         indexInfo.getPatternIR(), indexInfo, clientContext->getCatalog(),
+-        clientContext->getTransaction());
++        clientContext->getTransaction(), relLabels);
+     if (!split.has_value() ||
+         split->anchorRelPos >= indexIR.relsInfo.size()) {
+       return false;
+@@ -1534,8 +1538,7 @@
+         auto* graph = collection->getQueryGraph(graphIdx);
+         for (const auto& rel : graph->getQueryRels()) {
+           if (rel == nullptr || rel->getSingleEntry() == nullptr ||
+-              rel->getSingleEntry()->getLabel(clientContext->getCatalog(),
+-                                              clientContext->getTransaction()) !=
++              tableLabel(rel->getSingleEntry(), relLabels) !=
+                   indexInfo.getTableName()) {
+             continue;
+           }
+@@ -1578,9 +1581,7 @@
+             auto* graph = collection->getQueryGraph(graphIdx);
+             for (const auto& rel : graph->getQueryRels()) {
+               if (rel == nullptr || rel->getSingleEntry() == nullptr ||
+-                  rel->getSingleEntry()->getLabel(
+-                      clientContext->getCatalog(),
+-                      clientContext->getTransaction()) !=
++                  tableLabel(rel->getSingleEntry(), relLabels) !=
+                       indexInfo.getTableName()) {
+                 continue;
+               }
+@@ -1642,8 +1643,7 @@
+        matchesUndirectedQueryRel);
+   if (needsDirectionDisambiguation &&
+       !queryPartHasDirectedRelAnchor(
+-          queryPart, matchClause, indexInfo, clientContext->getCatalog(),
+-          clientContext->getTransaction()) &&
++          queryPart, matchClause, indexInfo, relLabels) &&
+       !indexHasDirectionAwareSiblingColumns(clientContext, indexInfo)) {
+     LOG(INFO) << "Skip rel aggregate rewrite for optional same-label edge "
+               << indexInfo.getTableName()
+@@ -1850,7 +1850,7 @@
+     auto* catalog = clientContext->getCatalog();
+     auto* transaction = clientContext->getTransaction();
+     for (auto& rel : patternGraph->getQueryRels()) {
+-      if (rel->getSingleEntry()->getLabel(catalog, transaction) ==
++      if (tableLabel(rel->getSingleEntry(), relLabels) ==
+           indexInfo.getTableName()) {
+         target.newVarUniqueName = rel->getUniqueName();
+         target.newVarRawName = rel->getVariableName();
+@@ -1914,7 +1914,7 @@
+           targetForExpr.directionAwareSameLabelRel = true;
+           if (auto split = splitFillAnchorRelationship(
+                   indexIR, indexInfo, clientContext->getCatalog(),
+-                  clientContext->getTransaction());
++                  clientContext->getTransaction(), relLabels);
+               split.has_value() &&
+               split->anchorRelPos < indexIR.relsInfo.size()) {
+             const auto& anchor = indexIR.relsInfo[split->anchorRelPos];
+@@ -2685,8 +2685,7 @@
+     // variables can have another relationship of the same type in an earlier
+     // clause; reusing that expression would leave this clause's alias dangling.
+     targetRel = findExistingFillRelExpression(
+-        patternGraph->queryRels, indexInfo, endpointNodes, catalog,
+-        transaction);
++        patternGraph->queryRels, indexInfo, endpointNodes, relLabels);
+ 
+     // If the same filled relationship is already scanned by a mandatory
+     // MATCH in this query part, bind the aggregate property to that scan. A
+@@ -2712,21 +2711,20 @@
+            ++graphIdx) {
+         auto* otherGraph = collection->getQueryGraph(graphIdx);
+         aggregateTargetRel = findExistingFillRelExpression(
+-            otherGraph->queryRels, indexInfo, endpointNodes, catalog,
+-            transaction);
++            otherGraph->queryRels, indexInfo, endpointNodes, relLabels);
+       }
+     }
+     if (aggregateTargetRel == nullptr) {
+       aggregateTargetRel = findExistingFillRelExpression(
+-          relExpressions, indexInfo, endpointNodes, catalog, transaction);
++          relExpressions, indexInfo, endpointNodes, relLabels);
+     }
+     if (targetRel == nullptr) {
+       targetRel = findExistingFillRelExpression(
+-          graph.queryRels, indexInfo, endpointNodes, catalog, transaction);
++          graph.queryRels, indexInfo, endpointNodes, relLabels);
+     }
+     if (targetRel == nullptr && aggregateTargetRel == nullptr) {
+       targetRel = findExistingFillRelExpression(
+-          relExpressions, indexInfo, endpointNodes, catalog, transaction);
++          relExpressions, indexInfo, endpointNodes, relLabels);
+       if (targetRel == nullptr || targetRel->getVariableName().empty()) {
+         targetRel = synthesizeFillRelExpression(
+             binder, clientContext, indexInfo, endpointNodes);
+@@ -2784,8 +2782,7 @@
+       NEUG_ASSERT(nodeTables.size() == 2);
+       auto currentRels = patternGraph->getQueryRels();
+       auto existingRel = findExistingFillRelExpression(
+-          currentRels, indexInfo, nodeTables, clientContext->getCatalog(),
+-          clientContext->getTransaction());
++          currentRels, indexInfo, nodeTables, relLabels);
+       if (existingRel != nullptr) {
+           addRelAndEndpoints(graph, existingRel);
+       } else {
+@@ -3508,6 +3505,10 @@
+     // A union-label node is scanned from several physical node tables. Group
+     // otherwise identical aggregate FILL indexes so their table-specific
+     // properties can cover the logical union node in one rewrite.
++    const bool hasUnionNode = std::any_of(
++        nodesIR.nodesInfo.begin(), nodesIR.nodesInfo.end(),
++        [](const auto& node) { return node.nodeLabels.size() > 1; });
++    if (hasUnionNode) {
+     for (auto* rawPrimary : indexEntries) {
+       auto* primaryEntry = rawPrimary->ptrCast<IndexCatalogEntry>();
+       auto& primaryInfo = primaryEntry->getAuxInfoUnsafe()
+@@ -3519,11 +3520,31 @@
+       }
+       const auto primaryAnchor = findAnchorInIndexIR(primaryInfo);
+       const auto& primaryPattern = primaryInfo.getPatternIR();
++      if (primaryPattern.nodesInfo.size() > nodesIR.nodesInfo.size() ||
++          primaryPattern.relsInfo.size() > nodesIR.relsInfo.size()) {
++        continue;
++      }
+       if (primaryAnchor >= primaryPattern.nodesInfo.size() ||
+           primaryPattern.nodesInfo[primaryAnchor].nodeLabels.size() != 1) {
+         continue;
+       }
+-
++      bool labelsPossible = true;
++      for (size_t i = 0; i < primaryPattern.nodesInfo.size(); ++i) {
++        if (i == primaryAnchor) continue;
++        if (std::none_of(nodesIR.nodesInfo.begin(), nodesIR.nodesInfo.end(),
++                         [&](const auto& node) {
++                           return PatternIR::labelsEqual(
++                               node.nodeLabels, primaryPattern.nodesInfo[i].nodeLabels);
++                         })) {
++          labelsPossible = false;
++          break;
++        }
++      }
++      if (!labelsPossible) continue;
++
++      auto [cachedGroup, inserted] = aggregateGroups.try_emplace(primaryEntry);
++      if (inserted) {
++        cachedGroup->second = [&]() -> std::optional<AggregateIndexGroup> {
+       std::vector<FillTableContext> fillTables;
+       std::vector<const PatternIR*> groupedPatterns;
+       std::unordered_set<table_id_t> coveredLabels;
+@@ -3533,7 +3554,7 @@
+                                 .cast<catalog::FillIndexAuxInfo>();
+         if (!sameNodeAggregateIndexExceptAnchorLabel(
+                 primaryInfo, groupedInfo, catalog,
+-                clientContext->getTransaction())) {
++                clientContext->getTransaction(), relLabels)) {
+           continue;
+         }
+         const auto groupedAnchor = findAnchorInIndexIR(groupedInfo);
+@@ -3562,7 +3583,7 @@
+         VLOG(1) << "Multi-label aggregate candidate "
+                 << primaryEntry->getName()
+                 << " covers fewer than two physical labels";
+-        continue;
++        return std::nullopt;
+       }
+ 
+       auto combinedIndexIR = primaryPattern;
+@@ -3600,6 +3621,12 @@
+         }
+       }
+ 
++          return AggregateIndexGroup{std::move(combinedIndexIR), std::move(fillTables)};
++        }();
++      }
++      if (!cachedGroup->second.has_value()) continue;
++      const auto& combinedIndexIR = cachedGroup->second->pattern;
++      const auto& fillTables = cachedGroup->second->fillTables;
+       auto mergedIndexIR = combinedIndexIR;
+       auto [gateMatch, _] = PatternIR::findMatch(
+           mergedQueryIR_, mergedIndexIR, primaryEntry->getName());
+@@ -3662,6 +3689,7 @@
+       additionalFillTables.clear();
+       return;
+     }
++    }
+ 
+     bool appliedInPass = false;
+     for (auto entry : indexEntries) {
+@@ -3676,20 +3704,61 @@
+           fullIndexIR.nodesInfo.size() > mergedQueryIR_.nodesInfo.size()) {
+         continue;
+       }
+-      auto indexCopy = fullIndexIR;
+-      auto [gateMatch, _] = PatternIR::findMatch(
+-          mergedQueryIR_, indexCopy, indexEntry->getName());
+-      if (!gateMatch && indexInfo.getFillType() != FillEntryType::REL) {
++      // A split REL anchor removes one edge, never a node. Weighted recursive
++      // property coverage is the only path that needs no complete local match.
++      const auto minLocalRels = fullIndexIR.relsInfo.size() -
++          (indexInfo.getFillType() == FillEntryType::REL &&
++           !fullIndexIR.relsInfo.empty() ? 1 : 0);
++      const auto missingRels = std::count_if(
++          fullIndexIR.relsInfo.begin(), fullIndexIR.relsInfo.end(),
++          [&](const auto& indexRel) {
++            return std::none_of(nodesIR.relsInfo.begin(), nodesIR.relsInfo.end(),
++                                [&](const auto& rel) {
++                                  return rel.relType == indexRel.relType &&
++                                      (rel.edgeType == indexRel.edgeType ||
++                                       (rel.edgeType == EdgeType::UNDIRECTED &&
++                                        indexRel.edgeType == EdgeType::OUTGOING)) &&
++                                      PatternIR::labelsEqual(rel.relLabels, indexRel.relLabels);
++                                });
++          });
++      const bool localShapePossible =
++          missingRels <= (indexInfo.getFillType() == FillEntryType::REL ? 1 : 0) &&
++          fullIndexIR.nodesInfo.size() <= nodesIR.nodesInfo.size() &&
++          minLocalRels <= nodesIR.relsInfo.size() &&
++          std::all_of(fullIndexIR.nodesInfo.begin(), fullIndexIR.nodesInfo.end(),
++                      [&](const auto& indexNode) {
++                        return std::any_of(
++                            nodesIR.nodesInfo.begin(), nodesIR.nodesInfo.end(),
++                            [&](const auto& node) {
++                              return PatternIR::labelsEqual(
++                                  node.nodeLabels, indexNode.nodeLabels);
++                            });
++                      });
++      if (!localShapePossible && !matchesWeightedRecursiveRelPropertyIndex(
++              IndexRewriteCandidate{indexEntry, &indexInfo, {}, queryGraph})) {
+         continue;
+       }
+-
+-      auto indexInfoCopied = convertGraphPatternToIR(*queryGraph);
++      auto indexInfoCopied = nodesIR;
+       expressionsToRewrite.clear();
+       propertyRewriteTargets.clear();
+       auto candidate =
+-          makeRewriteCandidate(matchClause, indexInfoCopied, indexEntry, indexCopy);
++          makeRewriteCandidate(matchClause, indexInfoCopied, indexEntry, fullIndexIR);
+       if (!candidate.has_value()) {
+         continue;
++      }
++      // Structural REL rewrites consume only the verified local match. Other
++      // FILL kinds retain their global gate; recursive coverage retains its IR.
++      if (indexInfo.getFillType() != FillEntryType::REL ||
++          candidate->weightedRecursiveRelCoverageOnly) {
++        auto indexCopy = fullIndexIR;
++        auto [gateMatch, _] = PatternIR::findMatch(
++            mergedQueryIR_, indexCopy, indexEntry->getName());
++        if (!gateMatch && indexInfo.getFillType() != FillEntryType::REL) {
++          continue;
++        }
++        if (candidate->weightedRecursiveRelCoverageOnly) {
++          candidate->indexIR = std::move(indexCopy);
++        }
+       }
+       if (!validateRewriteCandidate(matchClause, queryPart, indexInfoCopied,
+                                     *candidate)) {
+@@ -4219,6 +4288,8 @@
+ // --- Entry point ---
+ 
+ void RewriterV4::visitSingleQueryUnsafe(NormalizedSingleQuery& query) {
++  aggregateGroups.clear();
++  relLabels.clear();
+   if (binder == nullptr) {
+     return;
+   }
+@@ -4233,6 +4304,14 @@
+   for (auto i = 0u; i < query.getNumQueryParts(); i++) {
+     if (query.getQueryPartUnsafe(i)->hasUpdatingClause()) {
+       return;
++    }
++  }
++
++  // Resolve physical relationship labels once within the timed visit.
++  for (auto* group : clientContext->getCatalog()->getRelGroupEntries(
++           clientContext->getTransaction())) {
++    for (const auto tableID : group->getRelTableIDs()) {
++      relLabels.emplace(tableID, group->getName());
+     }
+   }
+ 
+--- a/include/neug/compiler/binder/rewriter/rewriter_v4.h
++++ b/include/neug/compiler/binder/rewriter/rewriter_v4.h
+@@ -80,6 +80,11 @@
+     QueryGraph* queryGraph;
+     bool weightedRecursiveRelCoverageOnly = false;
+     bool splitRelAnchor = false;
++  };
++
++  struct AggregateIndexGroup {
++    common::PatternIR pattern;
++    std::vector<FillTableContext> fillTables;
+   };
+ 
+   struct RetainedPatternVariables {
+@@ -205,6 +210,10 @@
+   // Additional physical tables covered by one logical multi-label node
+   // aggregate rewrite. The selected index entry remains the primary table.
+   std::vector<FillTableContext> additionalFillTables;
++  // Catalog-only metadata, rebuilt inside every timed single-query visit.
++  std::unordered_map<catalog::IndexCatalogEntry*,
++                     std::optional<AggregateIndexGroup>> aggregateGroups;
++  std::unordered_map<table_id_t, std::string> relLabels;
+ 
+   std::optional<NormalizedQueryPart> pendingPreQueryPart;
+   std::vector<DeferredRebindPredicate> deferredRebindPredicates;
+--- a/src/compiler/common/pattern_ir.cpp
++++ b/src/compiler/common/pattern_ir.cpp
+@@ -601,6 +601,19 @@
+   resetNodeMatches(indexPatternIR);
+   resetRelMatches(patternIR);
+   resetRelMatches(indexPatternIR);
++  // Reject impossible matches before allocating greedy/backtracking state.
++  if (patternIR.nodesInfo.size() < indexPatternIR.nodesInfo.size() ||
++      patternIR.relsInfo.size() < indexPatternIR.relsInfo.size()) {
++    return {false, 0};
++  }
++  for (const auto& indexNode : indexPatternIR.nodesInfo) {
++    if (std::none_of(patternIR.nodesInfo.begin(), patternIR.nodesInfo.end(),
++                     [&](const auto& node) {
++                       return labelsEqual(node.nodeLabels, indexNode.nodeLabels);
++                     })) {
++      return {false, 0};
++    }
++  }
+   auto [nodesMatched, startIdx] =
+       findMatch(patternIR.nodesInfo, indexPatternIR.nodesInfo, indexName);
+   if (!nodesMatched) {
+--- a/tests/unittest/pattern_ir_test.cc
++++ b/tests/unittest/pattern_ir_test.cc
+@@ -59,5 +59,46 @@
+   EXPECT_EQ(index.relsInfo[0].matchedIdx, 1);
+ }
+ 
++TEST(PatternIRTest, EarlyRejectionClearsPreviousMatches) {
++  auto query = makePattern(2, {makeRel(0, 1, EdgeType::OUTGOING, 10)});
++  auto index = query;
++  ASSERT_TRUE(PatternIR::findMatch(query, index, "first").first);
++  index.nodesInfo[1].nodeLabels = {2};
++  EXPECT_FALSE(PatternIR::findMatch(query, index, "missing_label").first);
++  for (const auto* pattern : {&query, &index}) {
++    for (const auto& node : pattern->nodesInfo) {
++      EXPECT_EQ(node.matchedIdx, UINT64_MAX);
++      EXPECT_TRUE(node.indexName.empty());
++    }
++    for (const auto& rel : pattern->relsInfo) {
++      EXPECT_EQ(rel.matchedIdx, UINT64_MAX);
++      EXPECT_TRUE(rel.indexName.empty());
++    }
++  }
++}
++
++TEST(PatternIRTest, UnionLabelsRemainOrderIndependent) {
++  auto query = makePattern(2, {makeRel(0, 1, EdgeType::OUTGOING, 10)});
++  query.nodesInfo[0].nodeLabels = {2, 1};
++  auto index = query;
++  index.nodesInfo[0].nodeLabels = {1, 2};
++  EXPECT_TRUE(PatternIR::findMatch(query, index, "union_labels").first);
++  index.nodesInfo[0].nodeLabels = {1};
++  EXPECT_FALSE(PatternIR::findMatch(query, index, "partial_union").first);
++}
++
++TEST(PatternIRTest, EarlySizeRejectionClearsPreviousMatches) {
++  auto query = makePattern(2, {makeRel(0, 1, EdgeType::OUTGOING, 10)});
++  auto index = query;
++  ASSERT_TRUE(PatternIR::findMatch(query, index, "first").first);
++  index.relsInfo.push_back(makeRel(1, 0, EdgeType::OUTGOING, 20));
++  EXPECT_FALSE(PatternIR::findMatch(query, index, "too_many_edges").first);
++  EXPECT_EQ(query.nodesInfo[0].matchedIdx, UINT64_MAX);
++  EXPECT_EQ(query.relsInfo[0].matchedIdx, UINT64_MAX);
++  index.relsInfo.pop_back();
++  index.nodesInfo.emplace_back(std::vector<common::oid_t>{1});
++  EXPECT_FALSE(PatternIR::findMatch(query, index, "too_many_nodes").first);
++}
++
+ }  // namespace
+ }  // namespace neug::common

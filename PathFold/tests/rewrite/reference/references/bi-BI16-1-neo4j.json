@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI16",
+  "parameters": {
+    "tagA": "David_Hockney",
+    "dateA": "2011-06-14",
+    "tagB": "Thomas_Jefferson",
+    "dateB": "2012-12-11",
+    "maxKnowsLimit": 6
+  },
+  "rows": [],
+  "seconds": 1.1641829500440508
+}

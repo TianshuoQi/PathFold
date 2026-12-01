@@ -1,0 +1,277 @@
+graph: tpch
+loading_config:
+  data_source:
+    scheme: file
+    location: /path/to/data/datasets/tpch/sf10/neug-csv
+  import_option: init
+  format:
+    type: csv
+    metadata:
+      delimiter: "|"
+      header_row: true
+      quoting: false
+      escaping: false
+      batch_reader: true
+      null_values: [""]
+vertex_mappings:
+  - type_name: Region
+    inputs:
+      - region.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+      - column: {index: 2, name: comment}
+        property: comment
+  - type_name: Nation
+    inputs:
+      - nation.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+      - column: {index: 2, name: comment}
+        property: comment
+  - type_name: Supplier
+    inputs:
+      - supplier.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+      - column: {index: 2, name: address}
+        property: address
+      - column: {index: 3, name: phone}
+        property: phone
+      - column: {index: 4, name: acctbal}
+        property: acctbal
+      - column: {index: 5, name: comment}
+        property: comment
+  - type_name: Customer
+    inputs:
+      - customer.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+      - column: {index: 2, name: address}
+        property: address
+      - column: {index: 3, name: phone}
+        property: phone
+      - column: {index: 4, name: acctbal}
+        property: acctbal
+      - column: {index: 5, name: mktsegment}
+        property: mktsegment
+      - column: {index: 6, name: comment}
+        property: comment
+  - type_name: Part
+    inputs:
+      - part.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+      - column: {index: 2, name: mfgr}
+        property: mfgr
+      - column: {index: 3, name: brand}
+        property: brand
+      - column: {index: 4, name: type}
+        property: type
+      - column: {index: 5, name: size}
+        property: size
+      - column: {index: 6, name: container}
+        property: container
+      - column: {index: 7, name: retailprice}
+        property: retailprice
+      - column: {index: 8, name: comment}
+        property: comment
+  - type_name: PartSupp
+    inputs:
+      - partsupp.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: availqty}
+        property: availqty
+      - column: {index: 2, name: supplycost}
+        property: supplycost
+      - column: {index: 3, name: comment}
+        property: comment
+  - type_name: Orders
+    inputs:
+      - orders.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: orderstatus}
+        property: orderstatus
+      - column: {index: 2, name: totalprice}
+        property: totalprice
+      - column: {index: 3, name: orderdate}
+        property: orderdate
+      - column: {index: 4, name: orderpriority}
+        property: orderpriority
+      - column: {index: 5, name: clerk}
+        property: clerk
+      - column: {index: 6, name: shippriority}
+        property: shippriority
+      - column: {index: 7, name: comment}
+        property: comment
+  - type_name: Lineitem
+    inputs:
+      - lineitem.csv
+    column_mappings:
+      - column: {index: 0, name: id}
+        property: id
+      - column: {index: 1, name: linenumber}
+        property: linenumber
+      - column: {index: 2, name: quantity}
+        property: quantity
+      - column: {index: 3, name: extendedprice}
+        property: extendedprice
+      - column: {index: 4, name: discount}
+        property: discount
+      - column: {index: 5, name: tax}
+        property: tax
+      - column: {index: 6, name: returnflag}
+        property: returnflag
+      - column: {index: 7, name: linestatus}
+        property: linestatus
+      - column: {index: 8, name: shipdate}
+        property: shipdate
+      - column: {index: 9, name: commitdate}
+        property: commitdate
+      - column: {index: 10, name: receiptdate}
+        property: receiptdate
+      - column: {index: 11, name: shipinstruct}
+        property: shipinstruct
+      - column: {index: 12, name: shipmode}
+        property: shipmode
+      - column: {index: 13, name: comment}
+        property: comment
+edge_mappings:
+  - type_triplet:
+      edge: N_REGION
+      source_vertex: Nation
+      destination_vertex: Region
+    inputs:
+      - nation_region.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: nation_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: region_id}
+        property: id
+  - type_triplet:
+      edge: C_NATION
+      source_vertex: Customer
+      destination_vertex: Nation
+    inputs:
+      - customer_nation.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: customer_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: nation_id}
+        property: id
+  - type_triplet:
+      edge: S_NATION
+      source_vertex: Supplier
+      destination_vertex: Nation
+    inputs:
+      - supplier_nation.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: supplier_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: nation_id}
+        property: id
+  - type_triplet:
+      edge: PS_PART
+      source_vertex: PartSupp
+      destination_vertex: Part
+    inputs:
+      - partsupp_part.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: partsupp_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: part_id}
+        property: id
+  - type_triplet:
+      edge: PS_SUPP
+      source_vertex: PartSupp
+      destination_vertex: Supplier
+    inputs:
+      - partsupp_supplier.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: partsupp_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: supplier_id}
+        property: id
+  - type_triplet:
+      edge: O_CUST
+      source_vertex: Orders
+      destination_vertex: Customer
+    inputs:
+      - orders_customer.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: order_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: customer_id}
+        property: id
+  - type_triplet:
+      edge: L_ORDER
+      source_vertex: Lineitem
+      destination_vertex: Orders
+    inputs:
+      - lineitem_order.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: lineitem_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: order_id}
+        property: id
+  - type_triplet:
+      edge: L_PART
+      source_vertex: Lineitem
+      destination_vertex: Part
+    inputs:
+      - lineitem_part.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: lineitem_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: part_id}
+        property: id
+  - type_triplet:
+      edge: L_SUPP
+      source_vertex: Lineitem
+      destination_vertex: Supplier
+    inputs:
+      - lineitem_supplier.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: lineitem_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: supplier_id}
+        property: id
+  - type_triplet:
+      edge: L_PS
+      source_vertex: Lineitem
+      destination_vertex: PartSupp
+    inputs:
+      - lineitem_partsupp.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: lineitem_id}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: partsupp_id}
+        property: id

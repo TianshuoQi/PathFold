@@ -1,0 +1,482 @@
+{
+  "root": "..",
+  "templates": {
+    "bi1": {
+      "file": "bi1/baseline.cypher",
+      "sha256": "41745ed0a5a9a99cc5581282817e6bd15512d3f6c6c32d8714d5c68182f7780c",
+      "parameter_types": {
+        "date": "TIMESTAMP"
+      },
+      "substitutions": [
+        {
+          "text": "TIMESTAMP('{}')",
+          "parameter": "date",
+          "count": 2
+        }
+      ]
+    },
+    "bi2": {
+      "file": "bi2/baseline.cypher",
+      "sha256": "626e314f7505311df32d712f07f1d43dfbd696ecd863a7ea2bb5d55d5c71af46",
+      "parameter_types": {
+        "tagClass": "STRING",
+        "startDate": "TIMESTAMP"
+      },
+      "substitutions": [
+        {
+          "text": "TIMESTAMP('{}')",
+          "parameter": "startDate",
+          "count": 1
+        },
+        {
+          "text": "'{}'",
+          "parameter": "tagClass",
+          "count": 1
+        }
+      ]
+    },
+    "bi3": {
+      "file": "bi3/baseline.cypher",
+      "sha256": "de97c2e6ce1a582bbb208041ce421b1330ebe63ab15f6a81d496e0d8de59cd99",
+      "parameter_types": {
+        "country": "STRING",
+        "tagClass": "STRING"
+      },
+      "substitutions": [
+        {
+          "text": "'{}'",
+          "parameter": "country",
+          "count": 1
+        },
+        {
+          "text": "'{}'",
+          "parameter": "tagClass",
+          "count": 1
+        }
+      ]
+    },
+    "bi4": {
+      "file": "bi4/baseline.cypher",
+      "sha256": "fd44ac25c29785367b885b982481a3cb7aee558c1f905db0053e1cf1fb94f6a2",
+      "parameter_types": {
+        "date": "TIMESTAMP"
+      },
+      "substitutions": [
+        {
+          "text": "TIMESTAMP('{}')",
+          "parameter": "date",
+          "count": 1
+        }
+      ]
+    },
+    "bi5": {
+      "file": "bi5/baseline.cypher",
+      "sha256": "15277b16c0cadeff093e341769f348621ea69c0945209f31e98abbfdf5826964",
+      "parameter_types": {
+        "tag": "STRING"
+      },
+      "substitutions": [
+        {
+          "text": "'{}'",
+          "parameter": "tag",
+          "count": 1
+        }
+      ]
+    },
+    "bi6": {
+      "file": "bi6/baseline.cypher",
+      "sha256": "1d4d1d9e8e269ee956c0e46fc4bf6bda547be40ca2b5f326a219c5021ede3a01",
+      "parameter_types": {
+        "tag": "STRING"
+      },
+      "substitutions": [
+        {
+          "text": "'{}'",
+          "parameter": "tag",
+          "count": 1
+        }
+      ]
+    },
+    "bi7": {
+      "file": "bi7/baseline.cypher",
+      "sha256": "5f8312b6f00bc2fd30cf4555c07fe99b2f999635ab034611468261f2f42eaeb5",
+      "parameter_types": {
+        "tag": "STRING"
+      },
+      "substitutions": []
+    },
+    "bi8": {
+      "file": "bi8/baseline.cypher",
+      "sha256": "8e39bef317165a260b74f512a6139ef714383ef6634a53ab3ae07bceac5cd43b",
+      "parameter_types": {
+        "tag": "STRING",
+        "startDate": "TIMESTAMP",
+        "endDate": "TIMESTAMP"
+      },
+      "substitutions": []
+    },
+    "bi9": {
+      "file": "bi9/baseline.cypher",
+      "sha256": "777482ba6f802c37cdaac28d4dd7fe8f2fb88a162fd9397bd49ab4410990aced",
+      "parameter_types": {
+        "startDate": "TIMESTAMP",
+        "endDate": "TIMESTAMP"
+      },
+      "substitutions": []
+    },
+    "bi10": {
+      "file": "bi10/baseline.cypher",
+      "sha256": "2dacdb87e49f2801c8ed27c8c875a417f51f88bf27e24b6745139809de0d200c",
+      "parameter_types": {
+        "personId": "INT64",
+        "minPathDistance": "INT64",
+        "country": "STRING",
+        "tagClass": "STRING"
+      },
+      "substitutions": [
+        {
+          "text": "'{}'",
+          "parameter": "country",
+          "count": 1
+        },
+        {
+          "text": "'{}'",
+          "parameter": "tagClass",
+          "count": 1
+        },
+        {
+          "text": "{}",
+          "parameter": "personId",
+          "count": 1
+        },
+        {
+          "text": "{}",
+          "parameter": "minPathDistance",
+          "count": 1
+        },
+        {
+          "text": "{}",
+          "parameter": "maxPathDistance",
+          "count": 1
+        }
+      ],
+      "structural_parameters": [
+        "maxPathDistance"
+      ]
+    },
+    "bi11": {
+      "file": "bi11/query.cypher",
+      "sha256": "fc0f0543b1bfee376cf2e38b392446175f74aa051b29fe41b4f0b8fda22efcd0",
+      "parameter_types": {
+        "country": "STRING",
+        "startDate": "TIMESTAMP",
+        "endDate": "TIMESTAMP"
+      },
+      "substitutions": [
+        {
+          "text": "'{}'",
+          "parameter": "country",
+          "count": 3
+        }
+      ]
+    },
+    "bi12": {
+      "file": "bi12/baseline.cypher",
+      "sha256": "9fff15f85a07d02e9b6a21933e56e798d82b67b70f4895fb1e4ce2f6508a1c49",
+      "parameter_types": {
+        "lengthThreshold": "INT64",
+        "startDate": "TIMESTAMP",
+        "languages": "STRING[]"
+      },
+      "substitutions": []
+    },
+    "bi13": {
+      "file": "bi13/baseline.cypher",
+      "sha256": "ec50247542b0a93286d3ef30ac4bc4fefdd9784a9114f65700be181d6e247dfc",
+      "parameter_types": {
+        "country": "STRING",
+        "endDate": "TIMESTAMP"
+      },
+      "substitutions": [
+        {
+          "text": "TIMESTAMP('{} 00:00:00')",
+          "parameter": "endDate",
+          "count": 4
+        },
+        {
+          "text": "'{}'",
+          "parameter": "country",
+          "count": 1
+        }
+      ]
+    },
+    "bi14a": {
+      "file": "bi14a/baseline.cypher",
+      "sha256": "bb6dae2caa7ebf8ad2c767cb5dc7400ffb8c4ceaf8a60d9eb151072e9011280c",
+      "parameter_types": {
+        "country1": "STRING",
+        "country2": "STRING"
+      },
+      "substitutions": [
+        {
+          "text": "'{}'",
+          "parameter": "country1",
+          "count": 1
+        },
+        {
+          "text": "'{}'",
+          "parameter": "country2",
+          "count": 1
+        }
+      ]
+    },
+    "bi15a": {
+      "file": "bi15a/baseline.cypher",
+      "sha256": "1b543b4323c807cb148469cf207ae430053597f6d072dbd19d30b3804110a524",
+      "parameter_types": {
+        "person1Id": "INT64",
+        "person2Id": "INT64"
+      },
+      "substitutions": [
+        {
+          "text": "{}",
+          "parameter": "person1Id",
+          "count": 1
+        },
+        {
+          "text": "{}",
+          "parameter": "person2Id",
+          "count": 1
+        }
+      ],
+      "computation_sources": [
+        "bi15-weight"
+      ]
+    },
+    "bi16": {
+      "file": "bi16/baseline.cypher",
+      "sha256": "2272449fab84ad55f51e68110c048009a8805d332893521450522c5bdc1e5fb3",
+      "parameter_types": {
+        "tagA": "STRING",
+        "tagB": "STRING",
+        "dateA": "TIMESTAMP",
+        "dateAEnd": "TIMESTAMP",
+        "dateB": "TIMESTAMP",
+        "dateBEnd": "TIMESTAMP",
+        "maxKnowsLimit": "INT64"
+      },
+      "substitutions": []
+    },
+    "bi17": {
+      "file": "bi17/baseline.cypher",
+      "sha256": "b89eb1ad829ac469d44319a92af05b79b441b642f8531554271c3013b11f6126",
+      "parameter_types": {
+        "tag": "STRING",
+        "delta": "INTERVAL"
+      },
+      "substitutions": [
+        {
+          "text": "INTERVAL('{} HOURS')",
+          "parameter": "delta",
+          "count": 1
+        },
+        {
+          "text": "'{}'",
+          "parameter": "tag",
+          "count": 1
+        }
+      ]
+    },
+    "bi18": {
+      "file": "bi18/baseline.cypher",
+      "sha256": "55a16071d917278e7ca56b40966705c651b34028b5cc4d2953a584c173a62d00",
+      "parameter_types": {
+        "tag": "STRING"
+      },
+      "substitutions": []
+    },
+    "bi19a": {
+      "file": "bi19a/shortest_path.cypher",
+      "sha256": "7f7251c9c174407420cde61ad49085fabe7fa710559172d9e39b331610c9fe38",
+      "parameter_types": {
+        "city1Id": "INT64",
+        "city2Id": "INT64"
+      },
+      "substitutions": [
+        {
+          "text": "{}",
+          "parameter": "city1Id",
+          "count": 1
+        },
+        {
+          "text": "{}",
+          "parameter": "city2Id",
+          "count": 1
+        }
+      ],
+      "computation_sources": [
+        "bi19-weight"
+      ]
+    },
+    "bi20": {
+      "file": "bi20/baseline.cypher",
+      "sha256": "ca0dc960c73f158b8dff67fa674766558584c6f429346cb68f9c0a7c6ecb17b0",
+      "parameter_types": {
+        "company": "STRING",
+        "person2Id": "INT64"
+      },
+      "substitutions": [
+        {
+          "text": "{}",
+          "parameter": "company",
+          "count": 1
+        },
+        {
+          "text": "{}",
+          "parameter": "person2Id",
+          "count": 2
+        }
+      ],
+      "computation_sources": [
+        "bi20-weight"
+      ]
+    }
+  },
+  "aliases": {
+    "bi-1": "bi1",
+    "bi1/baseline.cypher": "bi1",
+    "bi-2": "bi2",
+    "bi2/baseline.cypher": "bi2",
+    "bi-3": "bi3",
+    "bi3/baseline.cypher": "bi3",
+    "bi-4": "bi4",
+    "bi4/baseline.cypher": "bi4",
+    "bi-5": "bi5",
+    "bi5/baseline.cypher": "bi5",
+    "bi-6": "bi6",
+    "bi6/baseline.cypher": "bi6",
+    "bi-7": "bi7",
+    "bi7/baseline.cypher": "bi7",
+    "bi-8": "bi8",
+    "bi8/baseline.cypher": "bi8",
+    "bi-9": "bi9",
+    "bi9/baseline.cypher": "bi9",
+    "bi-10": "bi10",
+    "bi10/baseline.cypher": "bi10",
+    "bi-11": "bi11",
+    "bi11/query.cypher": "bi11",
+    "bi-12": "bi12",
+    "bi12/baseline.cypher": "bi12",
+    "bi-13": "bi13",
+    "bi13/baseline.cypher": "bi13",
+    "bi-14a": "bi14a",
+    "bi14a/baseline.cypher": "bi14a",
+    "bi-15a": "bi15a",
+    "bi15a/baseline.cypher": "bi15a",
+    "bi-16": "bi16",
+    "bi16/baseline.cypher": "bi16",
+    "bi-17": "bi17",
+    "bi17/baseline.cypher": "bi17",
+    "bi-18": "bi18",
+    "bi18/baseline.cypher": "bi18",
+    "bi-19a": "bi19a",
+    "bi19a/shortest_path.cypher": "bi19a",
+    "bi-20": "bi20",
+    "bi20/baseline.cypher": "bi20"
+  },
+  "computation_sources": {
+    "bi15-weight": {
+      "file": "enumeration/computation-sources/bi15-weight.cypher",
+      "sha256": "733e04c6a122912027782021235e26806d8a749f256bcabc14f5e563d6176185",
+      "parameter_types": {},
+      "substitutions": [],
+      "depends_on": [],
+      "origin": "bi15a/baseline_weight.cypher",
+      "provenance": {
+        "file": "bi15a/baseline_weight.cypher",
+        "sha256": "c79840393626b7b45dd452558d77f9241822bb73d0f927f1c7704c6fd5d8ea7b",
+        "normalization": "Read-only producer: replace SET by RETURN; retain endpoint graph keys across WITH. Grouping by endpoints requires the declared unique KNOWS endpoint-pair contract."
+      },
+      "catalog_projections": [
+        {
+          "kind": "edge",
+          "relationship_type": "KNOWS",
+          "property": "weight",
+          "type": "DOUBLE",
+          "key_columns": [
+            0,
+            1
+          ],
+          "value_column": 2
+        }
+      ],
+      "required_constraints": {
+        "unique_relationship_endpoints": [
+          "KNOWS"
+        ]
+      }
+    },
+    "bi19-weight": {
+      "file": "enumeration/computation-sources/bi19-weight.cypher",
+      "sha256": "b5368cf7df74f39dc94cf3feaeb7c67dc426b563b466f0d78ed61b003cd6f61d",
+      "parameter_types": {},
+      "substitutions": [],
+      "depends_on": [],
+      "origin": "bi19a/baseline_weight.cypher",
+      "provenance": {
+        "file": "bi19a/baseline_weight.cypher",
+        "sha256": "67b0150e7b57a03a8ee28f47eace3cb4e90c3eba614dd0a0975acde5588e195b",
+        "normalization": "Read-only producer: replace SET by RETURN; retain endpoint graph keys across WITH. Grouping by endpoints requires the declared unique KNOWS endpoint-pair contract."
+      },
+      "catalog_projections": [
+        {
+          "kind": "edge",
+          "relationship_type": "KNOWS",
+          "property": "weight_bi19",
+          "type": "DOUBLE",
+          "key_columns": [
+            0,
+            1
+          ],
+          "value_column": 2
+        }
+      ],
+      "required_constraints": {
+        "unique_relationship_endpoints": [
+          "KNOWS"
+        ]
+      }
+    },
+    "bi20-weight": {
+      "file": "enumeration/computation-sources/bi20-weight.cypher",
+      "sha256": "7eab2a5024198d3ff9d6fc950e7c2079a2fa66899cd0cfa29463433f30db3743",
+      "parameter_types": {},
+      "substitutions": [],
+      "depends_on": [],
+      "origin": "bi20/baseline_weight.cypher",
+      "provenance": {
+        "file": "bi20/baseline_weight.cypher",
+        "sha256": "c4a80302063bbd6d86869c8a4ff6e93c11985f605b850d237c4092b69fa22c96",
+        "normalization": "Read-only producer: replace SET by RETURN; retain endpoint graph keys across WITH. Grouping by endpoints requires the declared unique KNOWS endpoint-pair contract."
+      },
+      "catalog_projections": [
+        {
+          "kind": "edge",
+          "relationship_type": "KNOWS",
+          "property": "bi20_weight",
+          "type": "DOUBLE",
+          "key_columns": [
+            0,
+            1
+          ],
+          "value_column": 2
+        }
+      ],
+      "required_constraints": {
+        "unique_relationship_endpoints": [
+          "KNOWS"
+        ]
+      }
+    }
+  }
+}

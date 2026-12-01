@@ -1,0 +1,172 @@
+{
+  "2": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      3,
+      4,
+      7
+    ]
+  },
+  "3": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      3,
+      8,
+      10
+    ]
+  },
+  "4": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      2,
+      7,
+      9
+    ]
+  },
+  "5": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      5,
+      6,
+      10
+    ]
+  },
+  "6": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      2,
+      3,
+      7
+    ]
+  },
+  "8": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      5,
+      8,
+      9
+    ]
+  },
+  "9": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      7,
+      8,
+      10
+    ]
+  },
+  "10": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      5,
+      8,
+      10
+    ]
+  },
+  "11": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      1,
+      6,
+      10
+    ]
+  },
+  "12": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      2,
+      4,
+      9
+    ]
+  },
+  "13": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      2,
+      5,
+      7
+    ]
+  },
+  "14": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      3,
+      5,
+      9
+    ]
+  },
+  "15": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      1,
+      9,
+      10
+    ]
+  },
+  "16": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      6,
+      7,
+      8
+    ]
+  },
+  "17": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      1,
+      5,
+      8
+    ]
+  },
+  "19": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      1,
+      9,
+      10
+    ]
+  },
+  "20": {
+    "cases": 3,
+    "warmups": 1,
+    "repetitions": 1,
+    "parameters": [
+      2,
+      3,
+      10
+    ]
+  }
+}

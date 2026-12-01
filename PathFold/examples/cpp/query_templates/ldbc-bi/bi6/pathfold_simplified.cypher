@@ -1,0 +1,6 @@
+MATCH (tag:TAG {name: '{}'})<-[:HASTAG]-(message1:COMMENT:POST)-[:HASCREATOR]->(person1:PERSON)
+OPTIONAL MATCH (message1)<-[:LIKES]-(person2:PERSON)
+WITH DISTINCT person1, person2
+RETURN person1.id, sum(CASE WHEN person2 IS NULL THEN 0 ELSE person2.likeCount END) AS authorityScore
+ORDER BY authorityScore DESC, person1.id ASC
+LIMIT 100;

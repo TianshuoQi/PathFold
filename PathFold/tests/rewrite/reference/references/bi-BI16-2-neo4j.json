@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI16",
+  "parameters": {
+    "tagA": "Ivan_Ljubičić",
+    "dateA": "2012-07-14",
+    "tagB": "Turkey",
+    "dateB": "2012-12-29",
+    "maxKnowsLimit": 3
+  },
+  "rows": [],
+  "seconds": 1.037189750932157
+}

@@ -1,0 +1,161 @@
+{
+  "indexes": {
+    "Supplier.tpchNationR": {
+      "columns": [
+        [
+          "Supplier",
+          "tpchNationR"
+        ]
+      ]
+    },
+    "Supplier.tpchRegion": {
+      "columns": [
+        [
+          "Supplier",
+          "tpchRegion"
+        ]
+      ]
+    },
+    "Orders.tpchRevShippedAfter": {
+      "columns": [
+        [
+          "Orders",
+          "tpchRevShippedAfter"
+        ]
+      ]
+    },
+    "Orders.tpchLateCnt": {
+      "columns": [
+        [
+          "Orders",
+          "tpchLateCnt"
+        ]
+      ]
+    },
+    "TPCH_Q5_LOCAL_REV": {
+      "relations": [
+        "TPCH_Q5_LOCAL_REV"
+      ]
+    },
+    "Orders.tpchCustNation": {
+      "columns": [
+        [
+          "Orders",
+          "tpchCustNation"
+        ]
+      ]
+    },
+    "Orders.tpchCustRegion": {
+      "columns": [
+        [
+          "Orders",
+          "tpchCustRegion"
+        ]
+      ]
+    },
+    "Orders.tpchRetRevenue": {
+      "columns": [
+        [
+          "Orders",
+          "tpchRetRevenue"
+        ]
+      ]
+    },
+    "Orders.tpchRetCnt": {
+      "columns": [
+        [
+          "Orders",
+          "tpchRetCnt"
+        ]
+      ]
+    },
+    "Nation.tpchStockValue": {
+      "columns": [
+        [
+          "Nation",
+          "tpchStockValue"
+        ]
+      ]
+    },
+    "Orders.tpchQ12Mode1": {
+      "columns": [
+        [
+          "Orders",
+          "tpchQ12Mode1"
+        ]
+      ]
+    },
+    "Orders.tpchQ12Mode2": {
+      "columns": [
+        [
+          "Orders",
+          "tpchQ12Mode2"
+        ]
+      ]
+    },
+    "Customer.tpchOrderCntFiltered": {
+      "columns": [
+        [
+          "Customer",
+          "tpchOrderCntFiltered"
+        ]
+      ]
+    },
+    "Part.tpchMonthRev": {
+      "columns": [
+        [
+          "Part",
+          "tpchMonthRev"
+        ]
+      ]
+    },
+    "Supplier.tpchQuarterRev": {
+      "columns": [
+        [
+          "Supplier",
+          "tpchQuarterRev"
+        ]
+      ]
+    },
+    "Orders.tpchQtySum": {
+      "columns": [
+        [
+          "Orders",
+          "tpchQtySum"
+        ]
+      ]
+    },
+    "Part.tpchQ19Rev1": {
+      "columns": [
+        [
+          "Part",
+          "tpchQ19Rev1"
+        ]
+      ]
+    },
+    "Part.tpchQ19Rev2": {
+      "columns": [
+        [
+          "Part",
+          "tpchQ19Rev2"
+        ]
+      ]
+    },
+    "Part.tpchQ19Rev3": {
+      "columns": [
+        [
+          "Part",
+          "tpchQ19Rev3"
+        ]
+      ]
+    },
+    "PartSupp.tpchShipQty": {
+      "columns": [
+        [
+          "PartSupp",
+          "tpchShipQty"
+        ]
+      ]
+    }
+  }
+}

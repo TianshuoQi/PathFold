@@ -1,0 +1,122 @@
+{
+  "format_version": 1,
+  "method": "python-random-sample-without-replacement",
+  "seed": 20260810,
+  "sample_count_per_query": 10,
+  "sources": [
+    {
+      "query": "complex_6",
+      "source_file": "complex_6_param.csv",
+      "source_sha256": "bce23a742d7bed1f667505625daeb89adf24114c7a8f5e14147c43fcf6c85051",
+      "source_rows": 911,
+      "derived_seed": 13888610819977613366,
+      "selected_source_lines": [
+        85,
+        637,
+        907,
+        864,
+        765,
+        350,
+        194,
+        126,
+        800,
+        343
+      ]
+    },
+    {
+      "query": "complex_7",
+      "source_file": "complex_7_param.csv",
+      "source_sha256": "6d574102bf40cc3c89b847a08ea5b7ccaa72daabb55807fec90ec00eaf49fb7a",
+      "source_rows": 1000,
+      "derived_seed": 5482500566165022167,
+      "selected_source_lines": [
+        360,
+        287,
+        560,
+        860,
+        487,
+        216,
+        717,
+        404,
+        763,
+        773
+      ]
+    },
+    {
+      "query": "complex_9",
+      "source_file": "complex_9_param.csv",
+      "source_sha256": "6d574102bf40cc3c89b847a08ea5b7ccaa72daabb55807fec90ec00eaf49fb7a",
+      "source_rows": 1000,
+      "derived_seed": 13569330314872782134,
+      "selected_source_lines": [
+        457,
+        577,
+        340,
+        810,
+        831,
+        716,
+        422,
+        294,
+        47,
+        227
+      ]
+    },
+    {
+      "query": "complex_10",
+      "source_file": "complex_10_param.csv",
+      "source_sha256": "f1def6cafbf25eaa3d37d477b6c39de9e659e38652e6267ee07180398c53f84e",
+      "source_rows": 1000,
+      "derived_seed": 6550783059985478136,
+      "selected_source_lines": [
+        52,
+        71,
+        228,
+        797,
+        509,
+        116,
+        470,
+        684,
+        78,
+        794
+      ]
+    },
+    {
+      "query": "complex_11",
+      "source_file": "complex_11_param.csv",
+      "source_sha256": "7cfd810c3523d9068849c20c7dc86a0b0cb09965cf12c55580075c79154ffc1a",
+      "source_rows": 995,
+      "derived_seed": 4148012207189092549,
+      "selected_source_lines": [
+        530,
+        235,
+        601,
+        779,
+        792,
+        835,
+        824,
+        600,
+        649,
+        23
+      ]
+    },
+    {
+      "query": "complex_12",
+      "source_file": "complex_12_param.csv",
+      "source_sha256": "215ef48dceb67a60a377198d3457f5c638a42cbb3f042a8ad8996bb34d3aa566",
+      "source_rows": 956,
+      "derived_seed": 3612967967045376228,
+      "selected_source_lines": [
+        378,
+        387,
+        887,
+        670,
+        160,
+        322,
+        742,
+        356,
+        877,
+        862
+      ]
+    }
+  ]
+}

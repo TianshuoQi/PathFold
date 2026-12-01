@@ -1,0 +1,46 @@
+{
+  "dataset": "bi-sf10",
+  "queries": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20
+  ],
+  "rows": 170,
+  "cases_per_query": 10,
+  "variants": {
+    "2": "2a",
+    "8": "8a",
+    "10": "10a",
+    "14": "14a",
+    "15": "15a",
+    "16": "16a",
+    "19": "19a",
+    "20": "20a"
+  },
+  "source_manifest": "parameters/bi-sf10/experiment-benchmark.csv",
+  "bi12_source": "official sampled parameters",
+  "excluded_queries": [
+    1,
+    7,
+    18
+  ],
+  "kuzu_additional_exclusions": [
+    15,
+    19,
+    20
+  ]
+}

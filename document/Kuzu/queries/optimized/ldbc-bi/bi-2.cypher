@@ -1,0 +1,1 @@
+MATCH (tag:TAG)-[cico_r2:HASTYPE]->(cico_n1:TAGCLASS) WHERE (cico_n1.name = $tagClass) WITH tag, tag.bi2Window1MessageCount AS countWindow1 WITH tag, countWindow1, tag.bi2Window2MessageCount AS countWindow2 RETURN tag.name AS name, countWindow1, countWindow2, ABS((countWindow1 - countWindow2)) AS diff ORDER BY diff DESC, name LIMIT 100;

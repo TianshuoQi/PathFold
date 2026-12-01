@@ -1,0 +1,60 @@
+--- a/src/compiler/binder/rewriter/rewriter_v3.cpp
++++ b/src/compiler/binder/rewriter/rewriter_v3.cpp
+@@ -3702,6 +3702,31 @@
+                                  columns[0] == "messageCount";
+                         });
+   std::unordered_set<const IndexCatalogEntry*> nonStructuralApplied;
++  const auto hasSamePatternShape = [](const PatternIR& lhs,
++                                      const PatternIR& rhs) {
++    if (lhs.nodesInfo.size() != rhs.nodesInfo.size() ||
++        lhs.relsInfo.size() != rhs.relsInfo.size()) {
++      return false;
++    }
++    for (size_t i = 0; i < lhs.nodesInfo.size(); ++i) {
++      if (lhs.nodesInfo[i].uniqName != rhs.nodesInfo[i].uniqName ||
++          lhs.nodesInfo[i].nodeLabels != rhs.nodesInfo[i].nodeLabels) {
++        return false;
++      }
++    }
++    for (size_t i = 0; i < lhs.relsInfo.size(); ++i) {
++      const auto& left = lhs.relsInfo[i];
++      const auto& right = rhs.relsInfo[i];
++      if (left.uniqName != right.uniqName ||
++          left.srcNodeIdx != right.srcNodeIdx ||
++          left.dstNodeIdx != right.dstNodeIdx ||
++          left.edgeType != right.edgeType || left.relType != right.relType ||
++          left.relLabels != right.relLabels) {
++        return false;
++      }
++    }
++    return true;
++  };
+   bool restartCatalogScan = false;
+   do {
+     restartCatalogScan = false;
+@@ -3734,6 +3759,7 @@
+                                 *candidate)) {
+           THROW_INDEX_EXCEPTION("fail to rewrite");
+         }
++        const auto beforeRewrite = std::move(indexInfoCopied);
+         LOG(INFO) << "Successfully applied index rewrite with index: "
+                   << indexEntry->getName();
+         if (removeCurrentMatchClauseAfterRewrite) {
+@@ -3751,9 +3777,16 @@
+           nonStructuralApplied.insert(indexEntry);
+           break;
+         }
+-        structurallyRewritten = true;
+         indexInfoCopied = convertGraphPatternToIR(
+             *queryGraphCollection->getQueryGraphUnsafe(0));
++        if (hasSamePatternShape(beforeRewrite, indexInfoCopied)) {
++          // Expression-only rewrites consume every target registered for this
++          // candidate in one pass. Reapplying the same FILL cannot expose a
++          // new pattern and otherwise loops forever on the unchanged graph.
++          nonStructuralApplied.insert(indexEntry);
++          break;
++        }
++        structurallyRewritten = true;
+       }
+       if (structurallyRewritten) {
+         restartCatalogScan = true;

@@ -1,0 +1,1 @@
+MATCH (cico_n1:City)-[cico_r5:City_isPartOf_Country]->(cico_n2:Country), (cico_n3:Person)-[cico_r6:Person_isLocatedIn_City]->(cico_n1), (cico_n4:Forum)-[cico_r7:Forum_hasMember_Person]->(cico_n3) WHERE (cico_n4.lsqb_q1_path_count > 0) RETURN COALESCE(CAST(sum(cico_n4.lsqb_q1_path_count) AS INT64), 0) AS `count`;

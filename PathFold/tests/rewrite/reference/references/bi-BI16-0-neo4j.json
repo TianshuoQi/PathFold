@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI16",
+  "parameters": {
+    "tagA": "Marc_Gicquel",
+    "dateA": "2012-07-26",
+    "tagB": "Romania",
+    "dateB": "2012-05-08",
+    "maxKnowsLimit": 4
+  },
+  "rows": [
+    [
+      10995116286390,
+      3,
+      1
+    ]
+  ],
+  "seconds": 1.0316240000538528
+}

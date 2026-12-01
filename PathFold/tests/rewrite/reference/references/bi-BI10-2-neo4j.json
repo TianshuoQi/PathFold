@@ -1,0 +1,70 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI10",
+  "parameters": {
+    "personId": 4398046514714,
+    "country": "Sri_Lanka",
+    "tagClass": "SoccerManager",
+    "minPathDistance": 3,
+    "maxPathDistance": 4
+  },
+  "rows": [
+    [
+      35184372095646,
+      "Alex_Ferguson",
+      2
+    ],
+    [
+      35184372095646,
+      "George_Harrison",
+      1
+    ],
+    [
+      35184372095646,
+      "George_II_of_Great_Britain",
+      1
+    ],
+    [
+      35184372095646,
+      "Honduras",
+      1
+    ],
+    [
+      35184372095646,
+      "Mariah_Carey",
+      1
+    ],
+    [
+      35184372095646,
+      "Mauritius",
+      1
+    ],
+    [
+      35184372095646,
+      "Michael_Bloomberg",
+      1
+    ],
+    [
+      35184372095646,
+      "One_After_909",
+      1
+    ],
+    [
+      35184372095646,
+      "Pakistan",
+      1
+    ],
+    [
+      35184372095646,
+      "Toru_Takemitsu",
+      1
+    ],
+    [
+      35184372095646,
+      "Wolfgang_Amadeus_Mozart",
+      1
+    ]
+  ],
+  "seconds": 0.09320786106400192
+}

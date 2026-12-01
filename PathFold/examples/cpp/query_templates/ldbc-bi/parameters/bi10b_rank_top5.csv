@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+366,country=Dominican_Republic|maxPathDistance=4|minPathDistance=3|personId=4398046517886|tagClass=MemberOfParliament,486,32,15.187500,454
+54,country=Singapore|maxPathDistance=4|minPathDistance=3|personId=4398046513033|tagClass=Athlete,801,62,12.919355,739
+225,country=Israel|maxPathDistance=4|minPathDistance=3|personId=4618|tagClass=Wrestler,132,13,10.153846,119
+88,country=Bosnia_and_Herzegovina|maxPathDistance=4|minPathDistance=3|personId=4618|tagClass=CollegeCoach,130,13,10.000000,117
+87,country=Laos|maxPathDistance=4|minPathDistance=3|personId=6597069770240|tagClass=MartialArtist,136,14,9.714286,122

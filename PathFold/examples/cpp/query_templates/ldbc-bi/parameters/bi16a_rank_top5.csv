@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+8,dateA=2011-10-12|dateB=2012-12-26|maxKnowsLimit=5|tagA=Mariano_Rivera|tagB=Jack_Kerouac,104,24,4.333333,80
+279,dateA=2011-10-06|dateB=2012-11-29|maxKnowsLimit=4|tagA=Sammy_Sosa|tagB=Rumi,115,27,4.259259,88
+177,dateA=2011-10-12|dateB=2012-12-12|maxKnowsLimit=3|tagA=Mariano_Rivera|tagB=Abraham_Lincoln,104,25,4.160000,79
+192,dateA=2011-10-12|dateB=2012-10-28|maxKnowsLimit=6|tagA=Mariano_Rivera|tagB=Christopher_Columbus,104,25,4.160000,79
+66,dateA=2011-10-12|dateB=2012-12-11|maxKnowsLimit=6|tagA=Mariano_Rivera|tagB=Bing_Crosby,108,26,4.153846,82

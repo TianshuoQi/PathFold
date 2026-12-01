@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI11",
+  "parameters": {
+    "country": "India",
+    "startDate": "2012-09-26",
+    "endDate": "2013-01-08"
+  },
+  "rows": [
+    [
+      887
+    ]
+  ],
+  "seconds": 0.3290671450085938
+}

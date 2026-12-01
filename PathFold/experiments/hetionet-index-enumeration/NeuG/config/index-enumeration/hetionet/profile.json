@@ -1,0 +1,88 @@
+{
+  "dataset": "hetionet",
+  "version": 1,
+  "schema": "graph.yaml",
+  "constraints": {
+    "exact_arithmetic": false
+  },
+  "limits": {
+    "path": 3,
+    "columns": 3,
+    "local": 128,
+    "views": 2,
+    "max_generated": 100000,
+    "max_combinations": 100000
+  },
+  "scope": "proper_subpaths",
+  "carriers": [
+    {
+      "name": "Hetionet vertex count properties",
+      "kind": "vertex",
+      "source_labels": [
+        "Anatomy",
+        "BiologicalProcess",
+        "CellularComponent",
+        "Compound",
+        "Disease",
+        "Gene",
+        "MolecularFunction",
+        "Pathway",
+        "PharmacologicClass",
+        "SideEffect",
+        "Symptom"
+      ],
+      "unique_key": true,
+      "covers_all_keys": true,
+      "preserves_null": true,
+      "preserves_group_presence": true,
+      "scalar_types": [
+        "INT64"
+      ]
+    },
+    {
+      "name": "Hetionet typed endpoint-pair count properties",
+      "kind": "derived_edge",
+      "source_labels": [
+        "Anatomy",
+        "BiologicalProcess",
+        "CellularComponent",
+        "Compound",
+        "Disease",
+        "Gene",
+        "MolecularFunction",
+        "Pathway",
+        "PharmacologicClass",
+        "SideEffect",
+        "Symptom"
+      ],
+      "destination_labels": [
+        "Anatomy",
+        "BiologicalProcess",
+        "CellularComponent",
+        "Compound",
+        "Disease",
+        "Gene",
+        "MolecularFunction",
+        "Pathway",
+        "PharmacologicClass",
+        "SideEffect",
+        "Symptom"
+      ],
+      "relationship_type": "IDX_PATH_SUMMARY",
+      "unique_key": true,
+      "covers_all_keys": true,
+      "preserves_null": true,
+      "preserves_group_presence": true,
+      "scalar_types": [
+        "INT64"
+      ]
+    }
+  ],
+  "storage_contract": "Proposed count storage keyed by typed vertex identity or ordered typed endpoint pair, separately namespaced per candidate. Preserve missing-group validity; no source-edge uniqueness or directional functional dependencies are asserted.",
+  "schema_provenance": {
+    "importer": "NeuG/scripts/import/import_hetionet.py",
+    "import_report": "logs/neug/import/hetionet-20260802.json",
+    "import_report_sha256": "790fc28cf8647fcf81a1f78ba55da14bb521672c6ba6874b020b41a756df064b",
+    "reconstruction": "Vertex property definitions from importer; 11 node types and 24 relationship types from import report; endpoint labels decoded from registered metaedge abbreviations."
+  }
+}

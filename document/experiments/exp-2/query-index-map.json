@@ -1,0 +1,380 @@
+{
+  "bi": [
+    {
+      "query": "BI2",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi2/index.cypher"
+      ],
+      "parameter_index": [
+        "NeuG/queries/index/ldbc-bi/bi2/parameter.cypher"
+      ]
+    },
+    {
+      "query": "BI3",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi3/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI4",
+      "index": [
+        "experiments/exp-2/sources/bi4-index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI5",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi5/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI6",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi6/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI8",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi8/index.cypher"
+      ],
+      "parameter_index": [
+        "NeuG/queries/index/ldbc-bi/bi8/parameter.cypher"
+      ]
+    },
+    {
+      "query": "BI9",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi3/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI10",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi3/index.cypher",
+        "NeuG/queries/index/ldbc-bi/bi10/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI11",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi11/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI12",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi3/index.cypher"
+      ],
+      "parameter_index": [
+        "NeuG/queries/index/ldbc-bi/bi12/index.cypher"
+      ]
+    },
+    {
+      "query": "BI13",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi13/index.cypher"
+      ],
+      "parameter_index": [
+        "NeuG/queries/index/ldbc-bi/bi13/parameter.cypher"
+      ]
+    },
+    {
+      "query": "BI14",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi14/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI15",
+      "index": [],
+      "parameter_index": [
+        "experiments/exp-2/sources/formal-indexes/bi15-automatic.cypher"
+      ]
+    },
+    {
+      "query": "BI16",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi16/index.cypher"
+      ],
+      "parameter_index": [
+        "NeuG/queries/index/ldbc-bi/bi16/parameter.cypher"
+      ]
+    },
+    {
+      "query": "BI17",
+      "index": [
+        "NeuG/queries/index/ldbc-bi/bi3/index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI19",
+      "index": [
+        "experiments/exp-2/sources/formal-indexes/weighted-online-index.cypher"
+      ],
+      "parameter_index": []
+    },
+    {
+      "query": "BI20",
+      "index": [
+        "experiments/exp-2/sources/formal-indexes/weighted-online-index.cypher"
+      ],
+      "parameter_index": []
+    }
+  ],
+  "lsqb": [
+    {
+      "query": "q1",
+      "index": [
+        "NeuG/queries/index/lsqb/q1/index.cypher"
+      ]
+    },
+    {
+      "query": "q2",
+      "index": [
+        "NeuG/queries/index/lsqb/q2/index.cypher"
+      ]
+    },
+    {
+      "query": "q4",
+      "index": [
+        "NeuG/queries/index/lsqb/q4/index.cypher"
+      ]
+    },
+    {
+      "query": "q5",
+      "index": [
+        "NeuG/queries/index/lsqb/q5/index.cypher"
+      ]
+    },
+    {
+      "query": "q6",
+      "index": [
+        "NeuG/queries/index/lsqb/q6/index.cypher"
+      ]
+    },
+    {
+      "query": "q7",
+      "index": [
+        "NeuG/queries/index/lsqb/q7/index.cypher"
+      ]
+    },
+    {
+      "query": "q8",
+      "index": [
+        "NeuG/queries/index/lsqb/q8/index.cypher"
+      ]
+    }
+  ],
+  "finbench": [
+    {
+      "query": "tcr10",
+      "index": [
+        "experiments/exp-2/sources/formal-indexes/finbench-tcr10-index.cypher"
+      ]
+    },
+    {
+      "query": "tcr11",
+      "index": [
+        "NeuG/queries/index/finbench/tcr11/index.cypher"
+      ]
+    },
+    {
+      "query": "tcr12",
+      "index": [
+        "NeuG/queries/index/finbench/tcr12/index.cypher"
+      ]
+    },
+    {
+      "query": "tcr13",
+      "index": [
+        "NeuG/queries/index/finbench/tcr13/index.cypher"
+      ]
+    },
+    {
+      "query": "tcr6",
+      "index": [
+        "NeuG/queries/index/finbench/tcr6/index.cypher"
+      ]
+    },
+    {
+      "query": "tcr7",
+      "index": [
+        "NeuG/queries/index/finbench/tcr7/index.cypher"
+      ]
+    },
+    {
+      "query": "tcr9",
+      "index": [
+        "NeuG/queries/index/finbench/tcr9/index.cypher"
+      ]
+    }
+  ],
+  "hetionet": [
+    {
+      "query": "2-01-CbGaD",
+      "index": [
+        "NeuG/queries/index/hetionet/2-01-CbGaD/index.cypher"
+      ]
+    },
+    {
+      "query": "2-02-CdGuD",
+      "index": [
+        "NeuG/queries/index/hetionet/2-02-CdGuD/index.cypher"
+      ]
+    },
+    {
+      "query": "2-03-CrCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/2-03-CrCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "2-04-CtDrD",
+      "index": [
+        "NeuG/queries/index/hetionet/2-04-CtDrD/index.cypher"
+      ]
+    },
+    {
+      "query": "2-05-CuGdD",
+      "index": [
+        "NeuG/queries/index/hetionet/2-05-CuGdD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-01-CbGbCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-01-CbGbCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-02-CbGeAlD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-02-CbGeAlD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-03-CbGiGaD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-03-CbGiGaD/index.cypher"
+      ]
+    },
+    {
+      "query": "4-01-CbGiGiGaD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-03-CbGiGaD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-04-CcSEcCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-04-CcSEcCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-05-CdGdCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-05-CdGdCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-06-CdGuCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-06-CdGuCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-07-CiPCiCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-07-CiPCiCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-08-CpDpCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-08-CpDpCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-09-CrCrCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-09-CrCrCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-10-CrCbGaD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-10-CrCbGaD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-11-CtDdGdD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-11-CtDdGdD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-12-CtDdGuD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-11-CtDdGdD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-13-CtDlAlD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-13-CtDlAlD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-14-CtDpSpD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-14-CtDpSpD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-15-CtDuGdD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-15-CtDuGdD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-16-CtDuGuD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-15-CtDuGdD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-17-CuGdCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-17-CuGdCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "3-18-CuGuCtD",
+      "index": [
+        "NeuG/queries/index/hetionet/3-18-CuGuCtD/index.cypher"
+      ]
+    },
+    {
+      "query": "4-02-CbGpBPpGaD",
+      "index": [
+        "NeuG/queries/index/hetionet/4-02-CbGpBPpGaD/index.cypher"
+      ]
+    },
+    {
+      "query": "4-03-CbGpPWpGaD",
+      "index": [
+        "NeuG/queries/index/hetionet/4-03-CbGpPWpGaD/index.cypher"
+      ]
+    }
+  ]
+}

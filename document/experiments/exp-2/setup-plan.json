@@ -1,0 +1,456 @@
+{
+  "bi": [
+    {
+      "query": "BI2",
+      "path": "NeuG/queries/index/ldbc-bi/bi2/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi2/index.cypher",
+      "source_sha256": "53d5e45f6d5bf4eef948c8d085a213d8f998a245173c5c39edf588554833df79",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI3",
+      "path": "NeuG/queries/index/ldbc-bi/bi3/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi3/index.cypher",
+      "source_sha256": "65696e8c50162029c7e55dc5cab41b8bcaf1f1a102faac0364f817166daee99b",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI4",
+      "path": "experiments/exp-2/sources/bi4-index.cypher",
+      "source_at_measurement": "experiments/exp-2/sources/bi4-index.cypher",
+      "source_sha256": "9e8a4e64ee0a7a8d273462935a6f97dd4037c620402896044512a880aa307348",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI5",
+      "path": "NeuG/queries/index/ldbc-bi/bi5/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi5/index.cypher",
+      "source_sha256": "044d8bbcfbea8d981edd2f93c79f4e0c96022ab99316423099f9d6c11e1072f1",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI6",
+      "path": "NeuG/queries/index/ldbc-bi/bi6/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi6/index.cypher",
+      "source_sha256": "4347b3a72e2f64dacc5413d86de3ed09c252f18426d8f1f6cd286758f5318022",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI8",
+      "path": "NeuG/queries/index/ldbc-bi/bi8/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi8/index.cypher",
+      "source_sha256": "edfdae19a04b99372f3fcabe401ca01112bc537beadd5b760eb3e08a0c35ee99",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI10",
+      "path": "NeuG/queries/index/ldbc-bi/bi10/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi10/index.cypher",
+      "source_sha256": "5b7be733fec8e9fc4878bbc4bb507012f3087e73570d3ab140dffb13c9a3b2b6",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI11",
+      "path": "NeuG/queries/index/ldbc-bi/bi11/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi11/index.cypher",
+      "source_sha256": "b3ae9731b44e522f92026e9a84b32860174877dc99f49bb15afb0592a24d7766",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI13",
+      "path": "NeuG/queries/index/ldbc-bi/bi13/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi13/index.cypher",
+      "source_sha256": "980d05cbcd9216b5579c016ad24779b68a2e6c22c00dab06c1e6d0f1493d92e3",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI14",
+      "path": "NeuG/queries/index/ldbc-bi/bi14/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi14/index.cypher",
+      "source_sha256": "6a29a7eae23c626d83bb4fdaff621432d23cd610ae5569a0a456fd6fda7aa996",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI16",
+      "path": "NeuG/queries/index/ldbc-bi/bi16/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi16/index.cypher",
+      "source_sha256": "dadc1017d2fb02fac50aa7c3916e4b254c85de8435abd9c44aa41ca6b7b9d040",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI19",
+      "path": "experiments/exp-2/sources/formal-indexes/weighted-online-index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/weighted-online/index.cypher",
+      "source_sha256": "dc9c1708701ce7d6560188837672578b7e76591cd90aa420cbe9c7863a3727d2",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "BI2",
+      "path": "NeuG/queries/index/ldbc-bi/bi2/parameter.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi2/parameter.cypher",
+      "source_sha256": "3a340708e128c76b676b0012106f03a76f7d7b3b758d12e494aee76e448b07f3",
+      "parameterized": true,
+      "shared_queries": []
+    },
+    {
+      "query": "BI8",
+      "path": "NeuG/queries/index/ldbc-bi/bi8/parameter.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi8/parameter.cypher",
+      "source_sha256": "4173cc3f8f1716d1a01b0f51ebfd4e121df9e343e3a94c9d2fb0a17b637448cb",
+      "parameterized": true,
+      "shared_queries": []
+    },
+    {
+      "query": "BI12",
+      "path": "NeuG/queries/index/ldbc-bi/bi12/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi12/index.cypher",
+      "source_sha256": "eb74a1b57e9477c4f7b5999ef1d81013f5e5fe51a0e99d52266f69346ca9ec01",
+      "parameterized": true,
+      "shared_queries": []
+    },
+    {
+      "query": "BI13",
+      "path": "NeuG/queries/index/ldbc-bi/bi13/parameter.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi13/parameter.cypher",
+      "source_sha256": "562ee5cab2454a4d1a58ba502cf8febd3ab5a0b61749ffaf5009977dfacb5bec",
+      "parameterized": true,
+      "shared_queries": []
+    },
+    {
+      "query": "BI15",
+      "path": "experiments/exp-2/sources/formal-indexes/bi15-automatic.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi15/automatic.cypher",
+      "source_sha256": "953f2bd17bc99c570d330278882a5d2aef52ccd6989f856f9e83c15f07c088f0",
+      "parameterized": true,
+      "shared_queries": []
+    },
+    {
+      "query": "BI16",
+      "path": "NeuG/queries/index/ldbc-bi/bi16/parameter.cypher",
+      "source_at_measurement": "NeuG/queries/index/ldbc-bi/bi16/parameter.cypher",
+      "source_sha256": "70c9609206d082d94eb9e3a2013f2fdb2db24d2f8d9bac64ff04eab8de477556",
+      "parameterized": true,
+      "shared_queries": []
+    }
+  ],
+  "lsqb": [
+    {
+      "query": "q1",
+      "path": "NeuG/queries/index/lsqb/q1/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q1/index.cypher",
+      "source_sha256": "2695cf60a09f781bff5d92d0fac273b2243a833f241dd32e9e27036a3190e85b",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "q2",
+      "path": "NeuG/queries/index/lsqb/q2/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q2/index.cypher",
+      "source_sha256": "7c4e6737f6d709f4925014afb4e036b6e0250b60caab243e69499fd8cdb500f8",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "q4",
+      "path": "NeuG/queries/index/lsqb/q4/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q4/index.cypher",
+      "source_sha256": "061413ae2de5e10edc5bdc948f0425c2699e61e87a66ffb503fa0eddca6a3e04",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "q5",
+      "path": "NeuG/queries/index/lsqb/q5/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q5/index.cypher",
+      "source_sha256": "8da998b620b319865ea427b378dea107c9500973493c3e57ad9ba4e40c33fad7",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "q6",
+      "path": "NeuG/queries/index/lsqb/q6/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q6/index.cypher",
+      "source_sha256": "f96f05d72a6a2e2776766ed4d079915a26c4fdfd9206f077dc713d867e7d159c",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "q7",
+      "path": "NeuG/queries/index/lsqb/q7/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q7/index.cypher",
+      "source_sha256": "7a737e420cc7bed7bf7a15becb7b8d50b4711fede4f417f473e9324c42160995",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "q8",
+      "path": "NeuG/queries/index/lsqb/q8/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q8/index.cypher",
+      "source_sha256": "3565c1f156df2e0a2d8b4e27af04059752bb240242e21ee49ea1482a7e693a53",
+      "parameterized": false,
+      "shared_queries": []
+    }
+  ],
+  "finbench": [
+    {
+      "query": "tcr10",
+      "path": "experiments/exp-2/sources/formal-indexes/finbench-tcr10-index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr10/index.cypher",
+      "source_sha256": "3132a8a199217ec01fb20e7612ec17b381bac23cf275d91714d3c1d7ae8a8aa9",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "tcr11",
+      "path": "NeuG/queries/index/finbench/tcr11/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr11/index.cypher",
+      "source_sha256": "e2abfc5f619ed7657efd62281dc961c8dc56850c9759cdcaba3bddbde06ca474",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "tcr12",
+      "path": "NeuG/queries/index/finbench/tcr12/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr12/index.cypher",
+      "source_sha256": "1518e6c60a501a9a401db2ea7d14024185ea1ce73216befa403e3a12e0e2a5ff",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "tcr13",
+      "path": "NeuG/queries/index/finbench/tcr13/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr13/index.cypher",
+      "source_sha256": "97d26869398bd83a48f0c5e7b0d2615b36ed7f684285e45bb0847c5b1e7c9819",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "tcr6",
+      "path": "NeuG/queries/index/finbench/tcr6/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr6/index.cypher",
+      "source_sha256": "60e51576cd6cf69a033896573834f0bf667d199a174649a0792a44e2e51c9a5c",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "tcr7",
+      "path": "NeuG/queries/index/finbench/tcr7/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr7/index.cypher",
+      "source_sha256": "d0553da361f676776d1193a9e823d5e82c87c7d8bf578eeafec440be8b0e3f26",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "tcr9",
+      "path": "NeuG/queries/index/finbench/tcr9/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/finbench/tcr9/index.cypher",
+      "source_sha256": "64d2c920569218fc7c6c87c952f1acb33a02f4c47890a7b9689b0914d2f51567",
+      "parameterized": false,
+      "shared_queries": []
+    }
+  ],
+  "hetionet": [
+    {
+      "query": "2-01-CbGaD",
+      "path": "NeuG/queries/index/hetionet/2-01-CbGaD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/2-01-CbGaD/index.cypher",
+      "source_sha256": "0432d206bf8c96686d2673f284e13bddb9ed5ef8df72829c6c5315f3f8f005ab",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "2-02-CdGuD",
+      "path": "NeuG/queries/index/hetionet/2-02-CdGuD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/2-02-CdGuD/index.cypher",
+      "source_sha256": "c6b600acb8eea4b1ec551fcb52f839bc1032241f2026443c7d5ae3030d19a351",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "2-03-CrCtD",
+      "path": "NeuG/queries/index/hetionet/2-03-CrCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/2-03-CrCtD/index.cypher",
+      "source_sha256": "d6de71de3093c40e78d8e4462046598cbd2b55384abc04c7dce2ffc6571e7c83",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "2-04-CtDrD",
+      "path": "NeuG/queries/index/hetionet/2-04-CtDrD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/2-04-CtDrD/index.cypher",
+      "source_sha256": "2fa24b294b7f5c80910d7d10aad84d8546087af94b46703471f55bde0ddd89d6",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "2-05-CuGdD",
+      "path": "NeuG/queries/index/hetionet/2-05-CuGdD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/2-05-CuGdD/index.cypher",
+      "source_sha256": "bc54bc1654bafa5d0cc764da8b2ce02e12218ae56506d4821fa511d44dc7ba02",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-01-CbGbCtD",
+      "path": "NeuG/queries/index/hetionet/3-01-CbGbCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-01-CbGbCtD/index.cypher",
+      "source_sha256": "b95c96d50b97b4b1cd2490d3fb043dcd124b7f7a6566ca8cd618f55acc72dfe8",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-02-CbGeAlD",
+      "path": "NeuG/queries/index/hetionet/3-02-CbGeAlD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-02-CbGeAlD/index.cypher",
+      "source_sha256": "6924875b300f8c655e02cf6c6a43c917f58dab6d27d90ec945107ea7784d7698",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-03-CbGiGaD",
+      "path": "NeuG/queries/index/hetionet/3-03-CbGiGaD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-03-CbGiGaD/index.cypher",
+      "source_sha256": "a88ea9ba4b8f04de0d0cf777b040e969645140e50534725bdee44b6fb6fb7b8c",
+      "parameterized": false,
+      "shared_queries": [
+        "4-01-CbGiGiGaD"
+      ]
+    },
+    {
+      "query": "3-04-CcSEcCtD",
+      "path": "NeuG/queries/index/hetionet/3-04-CcSEcCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-04-CcSEcCtD/index.cypher",
+      "source_sha256": "91c67c3ea02945867e4f6226e92582f7613e34957c9c9e3db5daa6ea81249234",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-05-CdGdCtD",
+      "path": "NeuG/queries/index/hetionet/3-05-CdGdCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-05-CdGdCtD/index.cypher",
+      "source_sha256": "c8e839ad0baf59c5786b35383e57b25da62a977372a40fb74ab2818f940042e0",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-06-CdGuCtD",
+      "path": "NeuG/queries/index/hetionet/3-06-CdGuCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-06-CdGuCtD/index.cypher",
+      "source_sha256": "f14553b953fa651b4ca34836fde237ceca640186b3bd1e08d7ec868849aacd2f",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-07-CiPCiCtD",
+      "path": "NeuG/queries/index/hetionet/3-07-CiPCiCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-07-CiPCiCtD/index.cypher",
+      "source_sha256": "3cee639d39073ea04af9b65a83e57a15d1f61c15ba9b39fcafc56f5fd530af6c",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-08-CpDpCtD",
+      "path": "NeuG/queries/index/hetionet/3-08-CpDpCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-08-CpDpCtD/index.cypher",
+      "source_sha256": "4c275766aedead42b8f1b0f7333713ff01cedb953ca763d5d4dfee37ec9785bc",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-09-CrCrCtD",
+      "path": "NeuG/queries/index/hetionet/3-09-CrCrCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-09-CrCrCtD/index.cypher",
+      "source_sha256": "c7cf386588f5c2413a7a7a4e0ea78d12097eff3acdcdc82a837b889beed7ed7e",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-10-CrCbGaD",
+      "path": "NeuG/queries/index/hetionet/3-10-CrCbGaD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-10-CrCbGaD/index.cypher",
+      "source_sha256": "ac2fd1fc313b558f8157a4df88248985c486b875a06f070563551d6403b9ddc2",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-11-CtDdGdD",
+      "path": "NeuG/queries/index/hetionet/3-11-CtDdGdD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-11-CtDdGdD/index.cypher",
+      "source_sha256": "6315c055252ba06d62bb748168ec78f2c21c7c57bb46567a5f0ce433fd5264bc",
+      "parameterized": false,
+      "shared_queries": [
+        "3-12-CtDdGuD"
+      ]
+    },
+    {
+      "query": "3-13-CtDlAlD",
+      "path": "NeuG/queries/index/hetionet/3-13-CtDlAlD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-13-CtDlAlD/index.cypher",
+      "source_sha256": "df8065646eae15642cf0986b59e265f9e14937f145b2a4ce315d7c4f0836c9f0",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-14-CtDpSpD",
+      "path": "NeuG/queries/index/hetionet/3-14-CtDpSpD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-14-CtDpSpD/index.cypher",
+      "source_sha256": "946974c154ffa32e8a85ce6723d6c8b62430cf5bf743d4ee3773ace8dbf41db3",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-15-CtDuGdD",
+      "path": "NeuG/queries/index/hetionet/3-15-CtDuGdD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-15-CtDuGdD/index.cypher",
+      "source_sha256": "bed973fa9125f3bfceef150b621842617ab22583c154a36560033c8f00209fd9",
+      "parameterized": false,
+      "shared_queries": [
+        "3-16-CtDuGuD"
+      ]
+    },
+    {
+      "query": "3-17-CuGdCtD",
+      "path": "NeuG/queries/index/hetionet/3-17-CuGdCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-17-CuGdCtD/index.cypher",
+      "source_sha256": "3af47d93be6ca9cd91582f88c07cb244a416c5a2bd64a0766a6ae44d845f60f5",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "3-18-CuGuCtD",
+      "path": "NeuG/queries/index/hetionet/3-18-CuGuCtD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/3-18-CuGuCtD/index.cypher",
+      "source_sha256": "5ddb24fbf3047b21ad3b7b3e5f1b8e2b7d5a6eaee9c065b3b2c0f728038e7f56",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "4-02-CbGpBPpGaD",
+      "path": "NeuG/queries/index/hetionet/4-02-CbGpBPpGaD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/4-02-CbGpBPpGaD/index.cypher",
+      "source_sha256": "bcd3a6dc30d44b0557706810b060a0b23d413f405cc354ee2853af86e9d969f2",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
+      "query": "4-03-CbGpPWpGaD",
+      "path": "NeuG/queries/index/hetionet/4-03-CbGpPWpGaD/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/hetionet/4-03-CbGpPWpGaD/index.cypher",
+      "source_sha256": "cb35adf4ce47e3608c0d6c1fbfb164aa9d01e061c99480355be72b007f3b409b",
+      "parameterized": false,
+      "shared_queries": []
+    }
+  ]
+}

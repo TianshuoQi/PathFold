@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/DISLMcGill/GDB_Views_VLDB2025.git",
+  "commit": "66f00e58affc2ecdbefe059083301dbc162f49a9",
+  "patch_sha256": "a40c1cf62f3b1e583c9088b934a53b835591d88b888ee4ab1a7b193da546dd19",
+  "antlr_version": "4.13.2",
+  "antlr_tool_sha256": "eae2dfa119a64327444672aff63e9ec35a20180dc5b8090b7a6ab85125df4d76",
+  "runtime_patch": "G-View/patches/gview-runtime.patch",
+  "part2_runtime_patch": "G-View/patches/gview-part2-runtime.patch",
+  "part2_patch_sha256": "03e14c3cd1d49cb3f29563608ad6f1570166471ff536390e487f849371aec171"
+}

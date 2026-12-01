@@ -1,0 +1,6 @@
+# Candidate generation and catalog estimation.
+PyYAML>=6
+# Only needed for --methods exact or greedy,exact.
+ortools==9.15.6755
+# Exact Lagrangian branch-and-bound driver.
+numpy

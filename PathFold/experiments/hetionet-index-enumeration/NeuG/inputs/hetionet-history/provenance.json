@@ -1,0 +1,53 @@
+{
+  "dataset": "hetionet",
+  "query_count": 26,
+  "execution_count": 78,
+  "source_row_count": 104,
+  "excluded_warmup_count": 26,
+  "path_length_counts": {
+    "2": 5,
+    "3": 18,
+    "4": 3
+  },
+  "history_sha256": "9886c74dbe6f73cc86185e5412232e59f75767f494c5be9ad236da133e16eda2",
+  "provenance": {
+    "kind": "benchmark_history_with_reconstructed_query_text",
+    "execution_log": "../../results/hetionet-index-enumeration-20261030/history.csv",
+    "execution_log_sha256": "e308930fa12554fee98a1054c3befd6026dd0ac3120cedf39589d04d6802fc9f",
+    "query_text_snapshot": "../../results/hetionet-index-enumeration-20261030/candidates.json:queries",
+    "query_text_snapshot_sha256": "380f76f39d442fc07ba550faa1ca8a61fc64539a44ee06cf55d2a9cac329044c",
+    "historical_query_versions_verified": false,
+    "query_sha256_meaning": "Pins the supplied text snapshot, not the text version at historical execution time.",
+    "frequency_meaning": "Recorded benchmark performance executions, not business traffic or result cardinality.",
+    "source_record_rows_meaning": "1-based data record number in execution_log; the CSV header is excluded.",
+    "excluded_warmup_rows": [
+      1,
+      5,
+      9,
+      13,
+      17,
+      21,
+      25,
+      29,
+      33,
+      37,
+      41,
+      45,
+      49,
+      53,
+      57,
+      61,
+      65,
+      69,
+      73,
+      77,
+      81,
+      85,
+      89,
+      93,
+      97,
+      101
+    ],
+    "normalization": "Group identical query text and parameter types/values; preserve Cypher text and MATCH boundaries exactly."
+  }
+}

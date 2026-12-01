@@ -1,0 +1,6 @@
+query_param_index,param_values,baseline_ms,pathfold_ms,speedup,saved_ms
+313,date=2010-06-22|tagClass=ChristianBishop,1325,2,662.500000,1323
+110,date=2010-06-22|tagClass=Artist,1276,2,638.000000,1274
+384,date=2010-06-24|tagClass=ChristianBishop,1264,2,632.000000,1262
+293,date=2010-06-18|tagClass=President,1263,2,631.500000,1261
+389,date=2010-06-10|tagClass=BaseballPlayer,1254,2,627.000000,1252

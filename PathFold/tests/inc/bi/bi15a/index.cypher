@@ -1,0 +1,13 @@
+DROP TABLE IF EXISTS ROOT_POST;
+CREATE REL TABLE IF NOT EXISTS ROOT_POST(from COMMENT to POST, from POST to POST);
+FILL ROOT_POST() FROM (
+  MATCH (post:POST)<-[:REPLYOF*0..]-(message:COMMENT:POST)
+  RETURN message.id, post.id);
+
+ALTER TABLE KNOWS ADD IF NOT EXISTS weight DOUBLE DEFAULT 1.0;
+FILL KNOWS(weight) FROM (
+  MATCH (pA:PERSON)-[knows:KNOWS]->(pB:PERSON),
+        (pA)<-[:HASCREATOR]-(m1:COMMENT:POST)-[:REPLYOF]-(m2:COMMENT:POST)-[:HASCREATOR]->(pB),
+        (m1)-[:ROOT_POST]->(p:POST)<-[:CONTAINEROF]-(forum:FORUM)
+  RETURN pA.id, pB.id,
+      1.0 / (sum(CASE (label(m1) = 'POST' OR label(m2) = 'POST') WHEN TRUE THEN 1.0 ELSE 0.5 END) + 1.0) AS score1);

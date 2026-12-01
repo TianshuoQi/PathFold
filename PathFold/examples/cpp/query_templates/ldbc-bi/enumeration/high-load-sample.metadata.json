@@ -1,0 +1,111 @@
+{
+  "arrival_process": "piecewise Poisson rate; phase fractions partition event count",
+  "base_offered_qps": 1000.0,
+  "coverage_prefix_records": 40,
+  "events": 80,
+  "first_arrival": "2026-10-29T00:00:00.000763Z",
+  "history_kind": "synthetic_timestamped_arrivals",
+  "history_sha256": "9c988e9f1f2c60eb32d2bc7097ffdb934b635763120d32176823fe665d37d298",
+  "last_arrival": "2026-10-29T00:00:00.088398Z",
+  "parameter_history_sha256": "2775ccdebc9f33cbfe9a7ff369938aa3cfe6299de2693acad159e0f6454cad6b",
+  "phase_counts": {
+    "aggregate_shift": 16,
+    "count_hotspot": 20,
+    "mixed": 20,
+    "pair_burst": 24
+  },
+  "phase_details": {
+    "aggregate_shift": {
+      "first_arrival": "2026-10-29T00:00:00.048084Z",
+      "last_arrival": "2026-10-29T00:00:00.088398Z",
+      "offered_qps": 500.0,
+      "template_counts": {
+        "bi12": 2,
+        "bi13": 2,
+        "bi16": 2,
+        "bi17": 1,
+        "bi18": 1,
+        "bi2": 1,
+        "bi20": 2,
+        "bi4": 2,
+        "bi7": 3
+      }
+    },
+    "count_hotspot": {
+      "first_arrival": "2026-10-29T00:00:00.021677Z",
+      "last_arrival": "2026-10-29T00:00:00.039213Z",
+      "offered_qps": 1000.0,
+      "template_counts": {
+        "bi19a": 2,
+        "bi2": 2,
+        "bi20": 2,
+        "bi3": 2,
+        "bi4": 2,
+        "bi5": 2,
+        "bi6": 2,
+        "bi7": 2,
+        "bi8": 2,
+        "bi9": 2
+      }
+    },
+    "mixed": {
+      "first_arrival": "2026-10-29T00:00:00.000763Z",
+      "last_arrival": "2026-10-29T00:00:00.021396Z",
+      "offered_qps": 1000.0,
+      "template_counts": {
+        "bi1": 2,
+        "bi10": 2,
+        "bi11": 2,
+        "bi12": 2,
+        "bi13": 2,
+        "bi14a": 2,
+        "bi15a": 2,
+        "bi16": 2,
+        "bi17": 2,
+        "bi18": 2
+      }
+    },
+    "pair_burst": {
+      "first_arrival": "2026-10-29T00:00:00.039588Z",
+      "last_arrival": "2026-10-29T00:00:00.046008Z",
+      "offered_qps": 4000.0,
+      "template_counts": {
+        "bi11": 3,
+        "bi14a": 5,
+        "bi17": 7,
+        "bi18": 2,
+        "bi20": 1,
+        "bi4": 2,
+        "bi5": 1,
+        "bi7": 3
+      }
+    }
+  },
+  "profile_sha256": "da5d7bb8c23abaf21d785cacd4c58da05eb6c6fc895b400007dad217758d6855",
+  "scope": "Offline synthetic arrivals, not executed queries or database throughput",
+  "seed": 20261029,
+  "simulated_duration_seconds": 0.08839819787563943,
+  "start_time": "2026-10-29T00:00:00+00:00",
+  "template_counts": {
+    "bi1": 2,
+    "bi10": 2,
+    "bi11": 5,
+    "bi12": 4,
+    "bi13": 4,
+    "bi14a": 7,
+    "bi15a": 2,
+    "bi16": 4,
+    "bi17": 10,
+    "bi18": 5,
+    "bi19a": 2,
+    "bi2": 3,
+    "bi20": 5,
+    "bi3": 2,
+    "bi4": 6,
+    "bi5": 3,
+    "bi6": 2,
+    "bi7": 8,
+    "bi8": 2,
+    "bi9": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "derivation": "paired values from TPC-H SF10 qgen parameter set; Q11 fraction adjusted to 0.0001/SF",
+  "scale_factor": 30,
+  "source_parameter_csv": "../tpch-sf10/experiment-benchmark.csv",
+  "source_parameter_sha256": "d9f501be462a1e441976fb10c345d6ade596051840fc122f6e407f7747d1aed2",
+  "source_qgen_sha256": "ba6534b3a98dce69f32bce733565b90d885e7a4d034993183f41f57d82db869e",
+  "source_dists_sha256": "4dc56300de1e5ac5e1900519794538e2b5d1b6caf5cd55703bf53000dd748876",
+  "source_seeds": [
+    2026112101,
+    2026112102,
+    2026112103,
+    2026112104,
+    2026112105,
+    2026112106,
+    2026112107,
+    2026112108,
+    2026112109,
+    2026112110
+  ],
+  "parameter_csv_sha256": "b182fa7c9dc75772279e9fb8212dddb14dffff0c4f43b1477bee9d8b58dafbbb",
+  "query_count": 22,
+  "groups_per_query": 10
+}

@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "workload": "hetionet",
+  "query": "2-01-CbGaD",
+  "parameters": {},
+  "rows": [
+    [
+      46816
+    ]
+  ],
+  "seconds": 0.29230423481203616
+}

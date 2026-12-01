@@ -1,0 +1,45 @@
+--- a/src/main/GViewSnbBiMain.java
++++ b/src/main/GViewSnbBiMain.java
+@@ -16,16 +16,28 @@
+         Main.connector=new Neo4jGraphConnector("record");
+         try {
+             var db=(GraphDatabaseAPI)Neo4jGraphConnector.db;if(db==null)throw new IllegalStateException("Database failed to start");
+-            db.getDependencyResolver().resolveDependency(GlobalProcedures.class).registerProcedure(GViewBoltBridge.class);
++            var procedures=db.getDependencyResolver().resolveDependency(GlobalProcedures.class);
++            procedures.registerProcedure(GViewBoltBridge.class);
++            procedures.registerProcedure(Part2Refresh.class);
++            procedures.registerFunction(Part2ViewAccess.class);
++            procedures.registerProcedure(Part2RecordQuery.class);
++            procedures.registerProcedure(Part2WeightedViews.class);
++            procedures.registerFunction(Part2WeightedViews.class);
+             if(spec.containsKey("fixture_setup"))for(Object q:(List)spec.get("fixture_setup"))try(var tx=db.beginTx()){tx.execute((String)q).close();tx.commit();}
+             for(String query:List.of("MATCH ()-[r:ROOT_POST|BI3_TAG_CLASS|BI4_COUNTRY_FORUM_MEMBER_COUNT]->() RETURN count(r) AS n", "MATCH (m:Message) RETURN count(m.likeCount)+count(m.replyCount) AS n", "MATCH (p:Person) RETURN count(p.likeCount) AS n"))
+                 try(var tx=db.beginTx();var r=tx.execute(query)){if(((Number)r.next().get("n")).longValue()!=0)throw new IllegalStateException("Database is not raw: "+query);}
+             long start=System.nanoTime();Map<String,Object> inventory=new LinkedHashMap<>();
++            boolean sourceAuditDeferred=Boolean.TRUE.equals(spec.get("source_audit_deferred"));
+             for(Object command:(List)spec.get("creates")) {
+                 String view=((String)command).split(" ")[3];
+                 save(output.resolve("build-state.json"),Map.of("status","CONSTRUCTING","view",view,"updated_at",System.currentTimeMillis()/1000.0));
+                 GViewBoltBridge.command((String)command);
+                 var records=Main.recordTable.get(view);if(!(records instanceof FrozenIntegerRecords.Snapshot))throw new IllegalStateException("View construction failed: "+view);
++                if(sourceAuditDeferred) {
++                    inventory.put(view,Map.of("rows",records.size(),"status","BUILT_AUDIT_DEFERRED","source_audit_deferred",true));
++                    save(output.resolve("build-state.json"),Map.of("status","BUILT_AUDIT_DEFERRED","view",view,"rows",records.size(),"updated_at",System.currentTimeMillis()/1000.0));
++                    continue;
++                }
+                 save(output.resolve("build-state.json"),Map.of("status","AUDITING","view",view,"rows",records.size(),"updated_at",System.currentTimeMillis()/1000.0));
+                 Set<List<Integer>> remaining=new HashSet<>(records);if(remaining.size()!=records.size())throw new IllegalStateException("Duplicate view records: "+view);
+                 String audit=(String)ParallelRecords.specs.get(view).get("audit_query");long n=0;
+@@ -44,8 +55,11 @@
+             if(Main.recordTable.containsKey("VF")){var bi4=Bi4ScalarLookup.resolve((String)spec.get("bi4_first_command"));if(bi4==null)throw new IllegalStateException("Unsupported BI4");}
+             for(String view:List.of("VA","VB","VC","VD")){if(Main.recordTable.containsKey(view))PairScalarRecordLookup.prepare(view,Main.recordTable.get(view),new int[]{0,1,2});}
+             if(Main.recordTable.containsKey("VL")&&Main.recordTable.containsKey("VT"))SnbNativeRecords.prepareCounts();
++            if(spec.containsKey("lookup_indexes"))Part2ViewAccess.prepare((Map<String,Integer>)spec.get("lookup_indexes"));
++            if(spec.containsKey("weighted_views"))
++                inventory.putAll(Part2WeightedViews.prepare((Map<String,String>)spec.get("weighted_views")));
+             GViewBoltBridge.conversionEnd=System.nanoTime();GViewBoltBridge.ready=System.nanoTime();
+-            save(output.resolve("preparation.json"),Map.of("status","PASS","inventory",inventory,"view_construction_and_audit_seconds",(built-start)/1e9,"conversion_seconds",(GViewBoltBridge.conversionEnd-built)/1e9,"native_rows_converted",SnbNativeRecords.rowsConverted+Bi4ScalarLookup.rowsConverted+PairScalarRecordLookup.rowsConverted,"workers",ParallelRecords.workers,"ready_ns",GViewBoltBridge.ready));
++            save(output.resolve("preparation.json"),Map.of("status",sourceAuditDeferred?"READY_AUDIT_DEFERRED":"PASS","source_audit_deferred",sourceAuditDeferred,"inventory",inventory,"view_construction_and_audit_seconds",(built-start)/1e9,"conversion_seconds",(GViewBoltBridge.conversionEnd-built)/1e9,"native_rows_converted",SnbNativeRecords.rowsConverted+Bi4ScalarLookup.rowsConverted+PairScalarRecordLookup.rowsConverted,"workers",ParallelRecords.workers,"ready_ns",GViewBoltBridge.ready));
+             save(output.resolve("build-state.json"),Map.of("status","ALL_VIEWS_READY","updated_at",System.currentTimeMillis()/1000.0));
+             Files.writeString(output.resolve("READY"),"ready\n");while(!Files.exists(output.resolve("STOP")))Thread.sleep(1000);
+         } catch(Throwable e) {

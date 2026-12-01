@@ -1,0 +1,25 @@
+{
+  "input": "history.json",
+  "input_sha256": "9886c74dbe6f73cc86185e5412232e59f75767f494c5be9ad236da133e16eda2",
+  "reference_result": "../../results/hetionet-index-enumeration-20261030/candidates.json",
+  "reference_result_sha256": "380f76f39d442fc07ba550faa1ca8a61fc64539a44ee06cf55d2a9cac329044c",
+  "engine": {
+    "library_sha256": "8ec73fcfe044df9abab624210caf9bad7b55345e283c222f993d3997b121f117",
+    "path": "/tmp/neug-enumeration-build/examples/cpp/enumerate_bi_history",
+    "sha256": "b2d5ba5ff5d5b4ac8967c2e4e05d04fa2e285aec2546ca56ba200c1cc4ff58d0"
+  },
+  "normalized_records": 26,
+  "execution_count": 78,
+  "candidate_count": 258,
+  "usage_count": 1923,
+  "checks": {
+    "candidate_definitions_and_frequencies_identical": true,
+    "complete_usage_records_identical": true,
+    "coverage_identical": true,
+    "enumeration_configuration_identical": true,
+    "execution_frequency_preserved": true,
+    "query_texts_preserved": true,
+    "self_contained_query_text": true,
+    "no_search_truncation": true
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "indexes": {
+    "Account.tcr6TransferInCount": {
+      "columns": [
+        [
+          "Account",
+          "tcr6TransferInCount"
+        ]
+      ]
+    },
+    "Account.tcr6TransferInSum": {
+      "columns": [
+        [
+          "Account",
+          "tcr6TransferInSum"
+        ]
+      ]
+    },
+    "Account.tcr7InCount": {
+      "columns": [
+        [
+          "Account",
+          "tcr7InCount"
+        ]
+      ]
+    },
+    "Account.tcr7InAmount": {
+      "columns": [
+        [
+          "Account",
+          "tcr7InAmount"
+        ]
+      ]
+    },
+    "Account.tcr7OutCount": {
+      "columns": [
+        [
+          "Account",
+          "tcr7OutCount"
+        ]
+      ]
+    },
+    "Account.tcr7OutAmount": {
+      "columns": [
+        [
+          "Account",
+          "tcr7OutAmount"
+        ]
+      ]
+    },
+    "Account.tcr9DepositAmount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9DepositAmount"
+        ]
+      ]
+    },
+    "Account.tcr9RepayAmount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9RepayAmount"
+        ]
+      ]
+    },
+    "Account.tcr9LoanPairCount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9LoanPairCount"
+        ]
+      ]
+    },
+    "Account.tcr9TransferInAmount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9TransferInAmount"
+        ]
+      ]
+    },
+    "Account.tcr9TransferInCount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9TransferInCount"
+        ]
+      ]
+    },
+    "Account.tcr9TransferOutAmount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9TransferOutAmount"
+        ]
+      ]
+    },
+    "Account.tcr9TransferOutCount": {
+      "columns": [
+        [
+          "Account",
+          "tcr9TransferOutCount"
+        ]
+      ]
+    },
+    "Person.tcr10InvestCompanyCount": {
+      "columns": [
+        [
+          "Person",
+          "tcr10InvestCompanyCount"
+        ]
+      ]
+    },
+    "FINBENCH_TCR10_INTERSECTION": {
+      "relations": [
+        "FINBENCH_TCR10_INTERSECTION"
+      ]
+    },
+    "Person.tcr11LoanAmount": {
+      "columns": [
+        [
+          "Person",
+          "tcr11LoanAmount"
+        ]
+      ]
+    },
+    "Person.tcr11LoanCount": {
+      "columns": [
+        [
+          "Person",
+          "tcr11LoanCount"
+        ]
+      ]
+    },
+    "FINBENCH_TCR13_TRANSFER_AGG": {
+      "relations": [
+        "FINBENCH_TCR13_TRANSFER_AGG"
+      ]
+    }
+  }
+}

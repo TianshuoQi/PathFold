@@ -1,0 +1,638 @@
+# Binding schema reconstructed from the existing Hetionet importer contract.
+# Node/edge type names verified against hetionet-20260802.json; no data statistics or uniqueness assumptions.
+name: hetionet
+store_type: mutable_csr
+schema:
+  vertex_types:
+  - type_id: 0
+    type_name: Anatomy
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 1
+    type_name: BiologicalProcess
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 2
+    type_name: CellularComponent
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 3
+    type_name: Compound
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 4
+    type_name: Disease
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 5
+    type_name: Gene
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 6
+    type_name: MolecularFunction
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 7
+    type_name: Pathway
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 8
+    type_name: PharmacologicClass
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 9
+    type_name: SideEffect
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  - type_id: 10
+    type_name: Symptom
+    properties:
+    - property_id: 0
+      property_name: id
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 1
+      property_name: identifier
+      property_type:
+        string:
+          var_char:
+            max_length: 64
+    - property_id: 2
+      property_name: name
+      property_type:
+        string:
+          var_char:
+            max_length: 256
+    - property_id: 3
+      property_name: kind
+      property_type:
+        string:
+          var_char:
+            max_length: 32
+    primary_keys:
+    - id
+  edge_types:
+  - type_id: 0
+    type_name: ASSOCIATES_DaG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Disease
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 1
+    type_name: BINDS_CbG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 2
+    type_name: CAUSES_CcSE
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: SideEffect
+      relation: MANY_TO_MANY
+  - type_id: 3
+    type_name: COVARIES_GcG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 4
+    type_name: DOWNREGULATES_AdG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Anatomy
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 5
+    type_name: DOWNREGULATES_CdG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 6
+    type_name: DOWNREGULATES_DdG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Disease
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 7
+    type_name: EXPRESSES_AeG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Anatomy
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 8
+    type_name: INCLUDES_PCiC
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: PharmacologicClass
+      destination_vertex: Compound
+      relation: MANY_TO_MANY
+  - type_id: 9
+    type_name: INTERACTS_GiG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 10
+    type_name: LOCALIZES_DlA
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Disease
+      destination_vertex: Anatomy
+      relation: MANY_TO_MANY
+  - type_id: 11
+    type_name: PALLIATES_CpD
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: Disease
+      relation: MANY_TO_MANY
+  - type_id: 12
+    type_name: PARTICIPATES_GpBP
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: BiologicalProcess
+      relation: MANY_TO_MANY
+  - type_id: 13
+    type_name: PARTICIPATES_GpCC
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: CellularComponent
+      relation: MANY_TO_MANY
+  - type_id: 14
+    type_name: PARTICIPATES_GpMF
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: MolecularFunction
+      relation: MANY_TO_MANY
+  - type_id: 15
+    type_name: PARTICIPATES_GpPW
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: Pathway
+      relation: MANY_TO_MANY
+  - type_id: 16
+    type_name: PRESENTS_DpS
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Disease
+      destination_vertex: Symptom
+      relation: MANY_TO_MANY
+  - type_id: 17
+    type_name: REGULATES_GrG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Gene
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 18
+    type_name: RESEMBLES_CrC
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: Compound
+      relation: MANY_TO_MANY
+  - type_id: 19
+    type_name: RESEMBLES_DrD
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Disease
+      destination_vertex: Disease
+      relation: MANY_TO_MANY
+  - type_id: 20
+    type_name: TREATS_CtD
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: Disease
+      relation: MANY_TO_MANY
+  - type_id: 21
+    type_name: UPREGULATES_AuG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Anatomy
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 22
+    type_name: UPREGULATES_CuG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Compound
+      destination_vertex: Gene
+      relation: MANY_TO_MANY
+  - type_id: 23
+    type_name: UPREGULATES_DuG
+    properties:
+    - property_id: 0
+      property_name: metaedge
+      property_type:
+        string:
+          var_char:
+            max_length: 8
+    vertex_type_pair_relations:
+    - source_vertex: Disease
+      destination_vertex: Gene
+      relation: MANY_TO_MANY

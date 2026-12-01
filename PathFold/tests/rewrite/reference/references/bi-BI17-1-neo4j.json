@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "workload": "bi",
+  "query": "BI17",
+  "parameters": {
+    "tag": "I_Luv_Your_Girl",
+    "delta": 12
+  },
+  "rows": [],
+  "seconds": 0.013799610082060099
+}

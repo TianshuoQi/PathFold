@@ -1,0 +1,103 @@
+{
+ "workload": "finbench",
+ "raw_checks": [
+  "MATCH (p:Person) WHERE p.tcr10InvestCompanyCount IS NOT NULL OR p.tcr11LoanCount IS NOT NULL RETURN count(p) AS n",
+  "MATCH (a:Account) WHERE a.tcr6TransferInCount IS NOT NULL OR a.tcr7InCount IS NOT NULL OR a.tcr9LoanPairCount IS NOT NULL RETURN count(a) AS n",
+  "MATCH ()-[r:FINBENCH_TCR10_INTERSECTION|FINBENCH_TCR13_TRANSFER_AGG]->() RETURN count(r) AS n"
+ ],
+ "views": {
+  "VTCR10_COUNT": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VTCR10_COUNT MATCH (person:Person)-[edge:invest]->(company:Company) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 WITH person,COUNT(DISTINCT(company)) AS companyCount RETURN person,companyCount",
+   "spec": {
+    "label": "Person",
+    "columns": "person,companyCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (person:Person) WHERE id(person)=nid MATCH (person)-[edge:invest]->(company:Company) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 RETURN id(person) AS person,count(DISTINCT company) AS companyCount",
+    "audit_query": "MATCH (person:Person)-[edge:invest]->(company:Company) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 RETURN id(person) AS person,count(DISTINCT company) AS companyCount"
+   }
+  },
+  "VTCR10_PAIR": {
+   "kind": "record",
+   "create": "CREATE VIEW AS VTCR10_PAIR MATCH (person1:Person)-[edge1:invest]->(company:Company)<-[edge2:invest]-(person2:Person) WHERE 1627020616747 < edge1.timestamp AND edge1.timestamp < 1669690342640 AND 1627020616747 < edge2.timestamp AND edge2.timestamp < 1669690342640 WITH person1,person2,COUNT(DISTINCT(company)) AS sharedCompanyCount RETURN person1,person2,sharedCompanyCount",
+   "spec": {
+    "label": "Person",
+    "columns": "person1,person2,sharedCompanyCount",
+    "batch_size": 1000,
+    "partition_query": "UNWIND $ids AS nid MATCH (person1:Person) WHERE id(person1)=nid MATCH (person1)-[edge1:invest]->(company:Company)<-[edge2:invest]-(person2:Person) WHERE 1627020616747 < edge1.timestamp AND edge1.timestamp < 1669690342640 AND 1627020616747 < edge2.timestamp AND edge2.timestamp < 1669690342640 RETURN id(person1) AS person1,id(person2) AS person2,count(DISTINCT company) AS sharedCompanyCount",
+    "audit_query": "MATCH (person1:Person)-[edge1:invest]->(company:Company)<-[edge2:invest]-(person2:Person) WHERE 1627020616747 < edge1.timestamp AND edge1.timestamp < 1669690342640 AND 1627020616747 < edge2.timestamp AND edge2.timestamp < 1669690342640 RETURN id(person1) AS person1,id(person2) AS person2,count(DISTINCT company) AS sharedCompanyCount"
+   }
+  },
+  "VTCR11": {
+   "kind": "table",
+   "query": "MATCH (source:Person) CALL (source) { MATCH path = (source)-[:guarantee*1..5]->(person:Person) WHERE all(edge IN relationships(path) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640) WITH DISTINCT source, person MATCH (person)-[:apply]->(loan:Loan) WITH DISTINCT source, loan RETURN sum(loan.loanAmount) AS loanAmount, count(loan) AS loanCount } WITH source, loanAmount, loanCount WHERE loanCount > 0 RETURN id(source) AS source, loanAmount AS loanAmount, loanCount"
+  },
+  "VTCR13": {
+   "kind": "table",
+   "query": "MATCH (source:Account)-[edge:transfer]->(destination:Account)<-[:own]-(company:Company) USING SCAN edge:transfer USING JOIN ON destination WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 WITH source, destination, sum(edge.amount) AS transferAmount RETURN id(source) AS source, id(destination) AS destination, transferAmount AS transferAmount"
+  },
+  "VTCR6": {
+   "kind": "table",
+   "query": "MATCH (:Account)-[incoming:transfer]->(mid:Account) WHERE 1627020616747 < incoming.timestamp AND incoming.timestamp < 1669690342640 AND incoming.amount > 0.0 WITH mid, count(incoming) AS inCount, sum(incoming.amount) AS inSum RETURN id(mid) AS mid, inCount, inSum AS inSum"
+  },
+  "VTCR7_IN": {
+   "kind": "table",
+   "query": "MATCH (:Account)-[edge:transfer|withdraw]->(account:Account) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 AND edge.amount > 0.0 WITH account, count(edge) AS edgeCount, sum(edge.amount) AS edgeAmount RETURN id(account) AS account, edgeCount, edgeAmount AS edgeAmount"
+  },
+  "VTCR7_OUT": {
+   "kind": "table",
+   "query": "MATCH (account:Account)-[edge:transfer|withdraw]->(:Account) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 AND edge.amount > 0.0 WITH account, count(edge) AS edgeCount, sum(edge.amount) AS edgeAmount RETURN id(account) AS account, edgeCount, edgeAmount AS edgeAmount"
+  },
+  "VTCR9_OUT": {
+   "kind": "table",
+   "query": "MATCH (account:Account)-[edge:transfer]->(:Account) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 AND edge.amount > 0.0 WITH account, count(edge) AS edgeCount, sum(edge.amount) AS edgeAmount RETURN id(account) AS account, edgeCount, edgeAmount AS edgeAmount"
+  },
+  "VTCR9_IN": {
+   "kind": "table",
+   "query": "MATCH (:Account)-[edge:transfer]->(account:Account) WHERE 1627020616747 < edge.timestamp AND edge.timestamp < 1669690342640 AND edge.amount > 0.0 WITH account, count(edge) AS edgeCount, sum(edge.amount) AS edgeAmount RETURN id(account) AS account, edgeCount, edgeAmount AS edgeAmount"
+  },
+  "VTCR9_LOAN": {
+   "kind": "table",
+   "query": "MATCH (loan:Loan)-[deposit:deposit]->(account:Account)-[repay:repay]->(loan) WHERE 1627020616747 < deposit.timestamp AND deposit.timestamp < 1669690342640 AND deposit.amount > 0.0 AND 1627020616747 < repay.timestamp AND repay.timestamp < 1669690342640 AND repay.amount > 0.0 AND 0.0 * repay.amount < deposit.amount AND deposit.amount < 1000000000.0 * repay.amount WITH account, count(*) AS pairCount, sum(deposit.amount) AS depositAmount, sum(repay.amount) AS repayAmount RETURN id(account) AS account, pairCount, depositAmount AS depositAmount, repayAmount AS repayAmount"
+  }
+ },
+ "dynamic": {},
+ "query_views": {
+  "TCR6": [
+   "VTCR6"
+  ],
+  "TCR7": [
+   "VTCR7_IN",
+   "VTCR7_OUT"
+  ],
+  "TCR9": [
+   "VTCR9_LOAN",
+   "VTCR9_IN",
+   "VTCR9_OUT"
+  ],
+  "TCR10": [
+   "VTCR10_COUNT",
+   "VTCR10_PAIR"
+  ],
+  "TCR11": [
+   "VTCR11"
+  ],
+  "TCR13": [
+   "VTCR13"
+  ]
+ },
+ "index_equivalence": {
+  "VTCR6": "Account.tcr6TransferInCount/tcr6TransferInSum (finbench/tcr6/index.cypher); accounts with incoming transfers",
+  "VTCR7_IN": "Account.tcr7InCount/tcr7InAmount (finbench/tcr7/index.cypher)",
+  "VTCR7_OUT": "Account.tcr7OutCount/tcr7OutAmount (finbench/tcr7/index.cypher)",
+  "VTCR9_IN": "Account.tcr9TransferInCount/Amount (finbench/tcr9/index.cypher)",
+  "VTCR9_OUT": "Account.tcr9TransferOutCount/Amount (finbench/tcr9/index.cypher)",
+  "VTCR9_LOAN": "Account.tcr9LoanPairCount/DepositAmount/RepayAmount (finbench/tcr9/index.cypher)",
+  "VTCR10_COUNT": "Person.tcr10InvestCompanyCount (finbench/tcr10/index.cypher); persons with invests",
+  "VTCR10_PAIR": "FINBENCH_TCR10_INTERSECTION {sharedCompanyCount} (finbench/tcr10/index.cypher)",
+  "VTCR11": "Person.tcr11LoanAmount/tcr11LoanCount (finbench/tcr11/index.cypher); sources with loans",
+  "VTCR13": "FINBENCH_TCR13_TRANSFER_AGG {transferAmount} (finbench/tcr13/index.cypher)"
+ },
+ "defaults": "Neo4j+ sets 0 / 0.0 on every key the index does not reach; the queries apply the same default.",
+ "source": "Exp-1 Neo4j+ index set of this checkout (Neo4j/queries/index/finbench)"
+}

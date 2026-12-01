@@ -1,0 +1,28 @@
+MATCH (startPerson:PERSON)
+WHERE startPerson.id = {}
+WITH startPerson, {} AS minPathDistance
+MATCH (startPerson)-[path:KNOWS* SHORTEST 1..{}]-(expertCandidatePerson:PERSON)
+WITH expertCandidatePerson, length(path) AS distance, minPathDistance
+WHERE distance >= minPathDistance
+WITH DISTINCT expertCandidatePerson
+MATCH
+  (expertCandidatePerson)-[:ISLOCATEDIN]->(:PLACE)-[:ISPARTOF]->(country:PLACE),
+  (expertCandidatePerson)<-[:HASCREATOR]-(message:COMMENT:POST)-[:HASTAG]->(:TAG)-[:HASTYPE]->
+  (tagClass:TAGCLASS)
+WHERE country.name = '{}'
+  AND tagClass.name = '{}'
+MATCH
+  (message)-[:HASTAG]->(tag:TAG)
+WITH
+  expertCandidatePerson.id AS personId,
+  tag.name AS tagName,
+  count(DISTINCT message) AS messageCount
+RETURN
+  personId,
+  tagName,
+  messageCount
+ORDER BY
+  messageCount DESC,
+  tagName ASC,
+  personId ASC
+LIMIT 100

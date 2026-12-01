@@ -1,0 +1,2 @@
+FILL /* parallel_index_task: bi2_window_1 */ TAG({}) FROM (MATCH (message1:COMMENT:POST)-[:HASTAG]->(tag:TAG) WHERE TIMESTAMP('{}') <= message1.creationDate AND message1.creationDate < TIMESTAMP('{}') + INTERVAL('100 DAYS') RETURN tag.id, count(message1) AS {});
+FILL /* parallel_index_task: bi2_window_2 */ TAG({}) FROM (MATCH (message2:COMMENT:POST)-[:HASTAG]->(tag:TAG) WHERE TIMESTAMP('{}') + INTERVAL('100 DAYS') <= message2.creationDate AND message2.creationDate < TIMESTAMP('{}') + INTERVAL('200 DAYS') RETURN tag.id, count(message2) AS {});

@@ -1,0 +1,98 @@
+graph: graphdblp_core
+loading_config:
+  data_source:
+    scheme: file
+    location: /path/to/datasets/lsqb/dblp-neug-pipe-csv
+  import_option: init
+  format:
+    type: csv
+    metadata:
+      delimiter: "|"
+      header_row: true
+      quoting: false
+      escaping: false
+      batch_reader: true
+      null_values: [""]
+vertex_mappings:
+  - type_name: author
+    inputs:
+      - authors.csv
+    column_mappings:
+      - column: {index: 0, name: "id:ID(author)"}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+  - type_name: publication
+    inputs:
+      - publications.csv
+    column_mappings:
+      - column: {index: 0, name: "id:ID(publication)"}
+        property: id
+      - column: {index: 1, name: key}
+        property: key
+      - column: {index: 2, name: title}
+        property: title
+      - column: {index: 3, name: "year:int"}
+        property: year
+      - column: {index: 4, name: type}
+        property: type
+      - column: {index: 5, name: venue}
+        property: venue
+  - type_name: venue
+    inputs:
+      - venues.csv
+    column_mappings:
+      - column: {index: 0, name: "id:ID(venue)"}
+        property: id
+      - column: {index: 1, name: name}
+        property: name
+      - column: {index: 2, name: type}
+        property: type
+  - type_name: keyword
+    inputs:
+      - keywords.csv
+    column_mappings:
+      - column: {index: 0, name: "id:ID(keyword)"}
+        property: id
+      - column: {index: 1, name: key}
+        property: key
+edge_mappings:
+  - type_triplet:
+      edge: authored
+      source_vertex: publication
+      destination_vertex: author
+    inputs:
+      - authored.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: ":START_ID(publication)"}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: ":END_ID(author)"}
+        property: id
+    column_mappings:
+      - column: {index: 2, name: "author_order:int"}
+        property: author_order
+  - type_triplet:
+      edge: contains
+      source_vertex: publication
+      destination_vertex: keyword
+    inputs:
+      - contains.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: ":START_ID(publication)"}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: ":END_ID(keyword)"}
+        property: id
+  - type_triplet:
+      edge: contributed_to
+      source_vertex: author
+      destination_vertex: venue
+    inputs:
+      - contributed_to.csv
+    source_vertex_mappings:
+      - column: {index: 0, name: ":START_ID(author)"}
+        property: id
+    destination_vertex_mappings:
+      - column: {index: 1, name: ":END_ID(venue)"}
+        property: id

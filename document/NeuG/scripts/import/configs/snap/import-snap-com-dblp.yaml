@@ -1,0 +1,41 @@
+graph: snap_com_dblp
+loading_config:
+  data_source:
+    scheme: file
+    location: /path/to/data/datasets/snap/com-dblp/neug
+  import_option: init
+  format:
+    type: csv
+    metadata:
+      delimiter: ","
+      header_row: false
+      quoting: false
+      escaping: false
+      batch_reader: true
+      null_values: [""]
+vertex_mappings:
+  - type_name: Node
+    inputs:
+      - nodes.csv
+    column_mappings:
+      - column:
+          index: 0
+          name: f0
+        property: id
+edge_mappings:
+  - type_triplet:
+      edge: Connected
+      source_vertex: Node
+      destination_vertex: Node
+    inputs:
+      - edges.csv
+    source_vertex_mappings:
+      - column:
+          index: 0
+          name: f0
+        property: id
+    destination_vertex_mappings:
+      - column:
+          index: 1
+          name: f1
+        property: id
