@@ -3,7 +3,6 @@
 PathFold accelerates analytical graph queries by folding paths into the graph.
 This repository is the artifact of the paper
 *Accelerating Graph Queries by Folding Paths into the Graph*.
-It is meant for downloading the system and for reproducing the paper's results.
 
 > **Status:** the repository is being populated. The system code, index definitions, queries,
 > configurations, scripts and results listed under [Contents](#contents) are added as they are
