@@ -1,5 +1,1 @@
-OPTIONAL MATCH (source:Person {id: $id})
-USING INDEX source:Person(id)
-RETURN round(1000.0 * coalesce(source.tcr11LoanAmount, 0.0)) / 1000
-         AS sumLoanAmount,
-       toInteger(coalesce(source.tcr11LoanCount, 0)) AS numLoans
+MATCH (source:Person) WHERE ((source.id = $id) AND (source.tcr11LoanCount > 0)) RETURN (round((1000.000000 * coalesce(sum(source.tcr11LoanAmount), 0.000000)), 0) / toFloat(1000)) AS sumLoanAmount, CASE WHEN (max(source.tcr11LoanCount) IS NULL) THEN 0 ELSE max(source.tcr11LoanCount) END AS numLoans

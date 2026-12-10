@@ -2173,3 +2173,131 @@ def fill_node_values(source):
         return None
     items = [_compact_token_spacing(render(i)) for i in _items(body)]
     return items[1:] if len(items) > 1 else None
+
+
+def fill_public_row_count(fill):
+    """Public FILL column equal to the source row count of each group.
+
+    COUNT(*) is a row count by definition. COUNT(<bare variable>) is the same
+    count when the source has no OPTIONAL MATCH, because every matched
+    variable is non-NULL on every witness row. This mirrors the compiler's
+    public-row-count check and lets generated queries avoid CICO's private
+    ``__neug_fill_state_n_rows_*`` carrier when a public count exists.
+    """
+    if re.search(r'\bOPTIONAL\b', fill.source, re.I):
+        return None
+    values = fill_node_values(fill.source)
+    if values is None or len(values) != len(fill.columns):
+        return None
+    ident = r'(?:`[^`]+`|[A-Za-z_][A-Za-z0-9_]*)'
+    for column, value in zip(fill.columns, values):
+        if re.fullmatch(rf'count\s*\(\s*(?:\*|{ident})\s*\)', value, re.I):
+            return column
+    return None
+
+
+def replace_state_guards_with_public_counts(text, public_counts):
+    """Replace private FILL presence guards with public row-count columns.
+
+    ``public_counts`` maps each state column to a FILL column whose value is
+    the same per-group source row count (see fill_public_row_count). Only the
+    canonical ``v.<state> > 0`` guard is changed; other uses remain private
+    and keep the conservative safety guard.
+    """
+    ident = r'(?:`[^`]+`|[A-Za-z_][A-Za-z0-9_]*)'
+    out, used = text, []
+    for state, public in public_counts.items():
+        guard = re.compile(
+            rf'(?P<var>{ident})\s*\.\s*(?:`{re.escape(state)}`|{re.escape(state)})'
+            rf'\s*>\s*0\b', re.I)
+
+        def replace(match):
+            used.append(f'{match["var"]}.{public}')
+            return f'{match["var"]}.{public} > 0'
+
+        out = guard.sub(replace, out)
+    return (out, sorted(set(used))) if used else None
+
+
+def push_reusable_aggregate_threshold(text, fills):
+    """Push a reusable aggregate threshold in front of later scans.
+
+    Recognises CICO's ``MATCH anchor [state guard] WITH anchor, value AS alias
+    WITH anchor, alias WHERE alias > $bound tail`` shape. The value predicate
+    moves to the first MATCH so the target can reject rows before later scans
+    and sorts. The private state guard is removed.
+
+    A public FILL key may have a default instead of NULL. For a negative bound,
+    a strictly positive comparison could then admit a missing group. The
+    replacement keeps a graph-existence fallback for that case only; positive
+    bounds short-circuit it after the value filter. Missing keys in the
+    shipped hand-written indexes remain NULL and fail the value predicate.
+    """
+    ident = r'[A-Za-z_][A-Za-z0-9_]*'
+    value_expr = (
+        rf'(?:(?P=node)\.{ident}|'
+        rf'CASE WHEN \(*(?P=node)\.{ident} IS NOT NULL\)* '
+        rf'THEN (?P=node)\.{ident} ELSE toFloat\(0\) END)'
+    )
+    pattern = (
+        rf'^MATCH \((?P<node>{ident}):(?P<label>{ident})\) '
+        rf'WHERE \(*(?P=node)\.(?P<state>{re.escape(STATE_ROW_COUNT_PREFIX)}[A-Za-z0-9_]+) > 0\)* '
+        rf'WITH (?P=node), (?P<value>{value_expr}) AS (?P<alias>{ident}) '
+        rf'WITH (?P=node), (?P=alias) WHERE \(*(?P=alias) > toFloat\(\$(?P<bound>{ident})\)\)* '
+        rf'(?P<tail>MATCH .+)$'
+    )
+    match = re.fullmatch(pattern, _compact_token_spacing(text), re.I)
+    if match is None:
+        return None
+    p = match.groupdict()
+    value_ref = re.search(rf'\b{re.escape(p["node"])}\.{ident}', p['value']).group()
+
+    witness = None
+    pattern_re = re.compile(
+        rf'\((?P<left>{ident})(?::(?P<left_label>{ident}))?\)-'
+        rf'\[(?::(?P<rel>{ident}))?\]->'
+        rf'\((?P<right>{ident})(?::(?P<right_label>{ident}))?\)'
+    )
+    tokenize, render = _tok()
+    for texts in fills.values():
+        for fill_text in texts:
+            from .statements import parse_fill
+            fill = parse_fill(fill_text)
+            if fill is None or fill.table.upper() != p['label'].upper():
+                continue
+            source = _compact_token_spacing(fill.source)
+            if re.search(r'\b(?:OPTIONAL|WHERE|UNION)\b', source, re.I):
+                continue
+            tokens = tokenize(fill.source)
+            returns = [i for i, word in _top_level(tokens) if word == 'RETURN']
+            if not returns:
+                continue
+            keys = [_compact_token_spacing(render(item)) for item in _items(tokens[returns[-1] + 1:])]
+            if not keys:
+                continue
+            key = re.fullmatch(rf'(?P<var>{ident})\.{ident}', keys[0])
+            if key is None:
+                continue
+            source_patterns = list(pattern_re.finditer(source))
+            for source_pattern in source_patterns:
+                q = source_pattern.groupdict()
+                if not q['rel']:
+                    continue
+                if q['right'] == key['var'] and q['right_label'] and \
+                        q['right_label'].upper() == p['label'].upper() and q['left_label']:
+                    witness = f'({p["node"]})<-[:{q["rel"]}]-(:{q["left_label"]})'
+                elif q['left'] == key['var'] and q['left_label'] and \
+                        q['left_label'].upper() == p['label'].upper() and q['right_label']:
+                    witness = f'({p["node"]})-[:{q["rel"]}]->(:{q["right_label"]})'
+                if witness:
+                    break
+            if witness:
+                break
+        if witness:
+            break
+    if witness is None:
+        return None
+    return (f'MATCH ({p["node"]}:{p["label"]}) '
+            f'WHERE {value_ref} > toFloat(${p["bound"]}) '
+            f'AND (toFloat(${p["bound"]}) > 0 OR EXISTS {{ MATCH {witness} }}) '
+            f'WITH {p["node"]}, {value_ref} AS {p["alias"]} {p["tail"]}')

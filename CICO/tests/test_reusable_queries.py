@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT)]
 
 import kuzu_optimized_coverage as coverage  # noqa: E402
+import workloads as W  # noqa: E402
 from cico.reusable_parameters import restore_node_key  # noqa: E402
 from cico.statements import classify, split_script  # noqa: E402
 from cico.two_hop_counts import rewrite as rewrite_two_hop_count  # noqa: E402
@@ -40,6 +41,35 @@ def result_for(system, workload, name):
 
 
 class ReusableQueries(unittest.TestCase):
+    def test_reusable_rewrites_on_every_manifest_group(self):
+        # One stored file serves every parameter group. Missing public
+        # carriers and silently empty answers can depend on the selected
+        # graph key, so cover all 10 groups for each system/query pair.
+        for system, workload, name, parameter in (
+                ('neo4j', 'finbench', 'tcr-11', 'id'),
+                ('kuzu', 'finbench', 'tcr-11', 'id'),
+                ('neo4j', 'tpch', 'q18', 'quantity')):
+            coverage.SYSTEM = system
+            baseline = coverage.baseline_file(workload, name)
+            source = baseline.read_text()
+            samples = W.samples(workload, baseline)
+            with self.subTest(system=system, workload=workload, query=name):
+                self.assertGreaterEqual(samples, 10)
+                with coverage.new_middleware(workload) as mw:
+                    coverage.register_indexes(
+                        mw, workload, {coverage.index_key(workload, name)})
+                    for sample in range(samples):
+                        result = mw.execute(
+                            source, parameters=W.parameters(workload, baseline, source, sample))
+                        self.assertTrue(result.rewritten, result.to_dict())
+                        self.assertIn('$' + parameter, result.cypher)
+                        self.assertNotIn(parameter, result.specialized)
+                        self.assertNotIn('__neug_fill_state_n_rows_', result.cypher)
+                        if name == 'tcr-11':
+                            self.assertIn('tcr11LoanCount > 0', result.cypher)
+                        else:
+                            self.assertIn('o.tpchQtySum > toFloat($quantity)', result.cypher)
+
     def test_six_queries_read_the_index_without_fixing_runtime_parameters(self):
         for system, workload, name, parameter, index in CASES:
             with self.subTest(system=system, workload=workload, query=name):
@@ -50,8 +80,13 @@ class ReusableQueries(unittest.TestCase):
                     self.assertIn('$' + parameter, source)
                     self.assertIn('$' + parameter, result.cypher)
                     self.assertNotIn(parameter, result.specialized)
+                if name in ('tcr-11', 'q18'):
+                    self.assertNotIn('__neug_fill_state_n_rows_', result.cypher)
+                if name == 'tcr-11':
+                    self.assertIn('tcr11LoanCount > 0', result.cypher)
                 if name == 'q18':
-                    self.assertIn('__neug_fill_state_n_rows_', result.cypher)
+                    self.assertIn('o.tpchQtySum > toFloat($quantity)', result.cypher)
+                    self.assertIn('EXISTS { MATCH (o)<-[:L_ORDER]-(:Lineitem) }', result.cypher)
                 if name == 'q6':
                     self.assertEqual(result.route, 'two_hop_count_exclusion')
 
@@ -142,6 +177,28 @@ class ReusableQueries(unittest.TestCase):
                     expected = original.get_next() if original.has_next() else None
                     actual = rewritten.get_next() if rewritten.has_next() else None
                     self.assertEqual(actual, expected)
+
+    @unittest.skipUnless(kuzu is not None, 'Kuzu Python is optional')
+    def test_tcr11_public_count_handles_present_empty_and_missing_keys(self):
+        _, result = result_for('kuzu', 'finbench', 'tcr-11')
+        with tempfile.TemporaryDirectory() as directory:
+            connection = kuzu.Connection(kuzu.Database(str(Path(directory) / 'graph')))
+            connection.execute(
+                'CREATE NODE TABLE Person(id INT64, tcr11LoanAmount DOUBLE, '
+                'tcr11LoanCount INT64, PRIMARY KEY(id))')
+            connection.execute(
+                'CREATE (:Person {id: 1, tcr11LoanAmount: 12.34, tcr11LoanCount: 2}), '
+                '(:Person {id: 2})')
+            expected = {
+                1: [12.34, 2],
+                2: [0.0, 0],
+                99: [0.0, 0],
+            }
+            for person_id, row in expected.items():
+                with self.subTest(person_id=person_id):
+                    actual = connection.execute(
+                        result.cypher, {'id': person_id}).get_next()
+                    self.assertEqual(actual, row)
 
 
 if __name__ == '__main__':

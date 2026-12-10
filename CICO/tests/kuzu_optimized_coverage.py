@@ -86,33 +86,33 @@ def baseline_file(workload, name):
     return W.input_file(path) or path
 
 
-def query_params(workload, path):
-    return W.parameters(workload, str(path), Path(path).read_text()) if Path(path).is_file() else {}
+def query_params(workload, path, sample=0):
+    return W.parameters(workload, str(path), Path(path).read_text(), sample) if Path(path).is_file() else {}
 
 
 PARAMETER = re.compile(r'\$[A-Za-z_]\w*')   # a FILL source stated with query parameters
 
 
-def index_parameters(workload, key):
-    """Values for a NeuG parameter.cypher, from sample 0 of the owning query
-    (same derivation as the Kuzu parameter scripts)."""
+def index_parameters(workload, key, sample=0):
+    """Values for a NeuG parameter.cypher, from manifest row `sample` (default 0)
+    of the owning query (same derivation as the Kuzu parameter scripts)."""
     name = {'ldbc-bi': lambda k: 'bi-' + k[2:]}.get(workload, lambda k: k)(owner_key(workload, key))
     path = W.DOCS / system_dir() / 'queries/baseline' / workload / f'{name}.cypher'
     if workload == 'tpch':
         # Every value of the sample: the systems' query texts differ (Kuzu Q13
         # has no commentCore), the index parameter keys are fixed.
-        raw = W.parameters(workload, path, None)
+        raw = W.parameters(workload, path, None, sample)
     elif key == 'bi15w':
         # The shortest-path query reads a precomputed weight, so its text
         # does not mention the dates needed to build the index.
-        raw = W.parameters(workload, path, '$startDate $endDate')
+        raw = W.parameters(workload, path, '$startDate $endDate', sample)
     else:
-        raw = query_params(workload, path)
+        raw = query_params(workload, path, sample)
         if not raw and system_dir() != 'NeuG':
             # The system's text of the owning query may carry no parameters
             # (Kuzu bi-15 reads a precomputed weight); sample 0 is shared, so
             # derive them from the NeuG text, which states the window.
-            raw = query_params(workload, W.DOCS / 'NeuG/queries/baseline' / workload / f'{name}.cypher')
+            raw = query_params(workload, W.DOCS / 'NeuG/queries/baseline' / workload / f'{name}.cypher', sample)
     p = dict(raw)
     if key == 'bi2':        # Kuzu bi2: [date, date+100d), [date+100d, date+200d)
         p.update(windowStart=raw['date'], windowMid=raw['date'] + 100 * DAY, windowEnd=raw['date'] + 200 * DAY)
@@ -209,13 +209,14 @@ def index_scripts(directory):
     return sorted(directory.glob('*.cypher'), key=lambda p: (order.get(p.name, 1), p.name))
 
 
-def register_indexes(mw, workload, keys=None, files=None):
+def register_indexes(mw, workload, keys=None, files=None, sample=0):
     """DDL first, then FILLs; FILLs with more target columns first, so that a
     multi-column definition (e.g. bi15's KNOWS(bi14_case1_fwd, bi15_post_fwd))
     owns its carriers before a single-column definition of the same column
     (bi14's KNOWS(bi14_case1_fwd)) is offered (stable order otherwise).
     `files`: only these scripts (paths relative to the workload's index
-    directory, e.g. 'bi4/forum-country.cypher'), see catalog_files."""
+    directory, e.g. 'bi4/forum-country.cypher'), see catalog_files.
+    `sample`: manifest row whose values fill parameterized index scripts."""
     root = W.DOCS / 'NeuG/queries/index' / workload
     out, ddl, fills = [], [], []
     for directory in sorted(p for p in root.iterdir() if p.is_dir()):
@@ -227,7 +228,7 @@ def register_indexes(mw, workload, keys=None, files=None):
             if files is not None and f'{key}/{script}' not in files:
                 continue
             text = path.read_text()
-            params, raw = (index_parameters(workload, key)
+            params, raw = (index_parameters(workload, key, sample)
                            if script == 'parameter.cypher' or '{}' in text or PARAMETER.search(strip_comments(text))
                            else ({}, {}))
             template_error = None

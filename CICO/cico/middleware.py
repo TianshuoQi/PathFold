@@ -705,6 +705,17 @@ class IndexMiddleware:
                                                              checks=['declared_endpoint_domains'])])
         reusable_threshold = (result.rewritten and not result.specialized
                               and _reusable_aggregate_threshold(cypher, result.cypher))
+        if result.rewritten and result.cypher and self.profile.dialect.name == 'neo4j' \
+                and queryparts.STATE_ROW_COUNT_PREFIX in result.cypher:
+            pushed_reusable = queryparts.push_reusable_aggregate_threshold(result.cypher, self.fills)
+            if pushed_reusable and self._binds(pushed_reusable, parameters, parameter_types) is True:
+                result = replace(result, cypher=pushed_reusable,
+                                 route='reusable_threshold_pushdown:' + result.route,
+                                 proofs=[*result.proofs, dict(
+                                     rule='reusable_threshold_pushdown',
+                                     checks=['strict_value_filter', 'parameter_retained',
+                                             'missing_public_group_rejected',
+                                             'private_state_removed'])])
         if (result.rewritten and self.profile.dialect.name == 'neo4j' and self.specialize
                 and parameters and not reusable_threshold):
             pushed = queryparts.push_nonnegative_fill_filter(result.cypher, parameters)
@@ -795,6 +806,17 @@ class IndexMiddleware:
                                  specialized=list(dict.fromkeys([*result.specialized, *consulted])),
                                  proofs=[*result.proofs, dict(rule='implied_state_guard',
                                                              checks=['absent_group_rejected'])])
+            # A guard that another predicate implies is dropped first, so only the
+            # remaining presence guards are moved to a public count column.
+            if queryparts.STATE_ROW_COUNT_PREFIX in result.cypher:
+                publicized = queryparts.replace_state_guards_with_public_counts(
+                    result.cypher, self._public_state_columns())
+                if publicized and self._binds(publicized[0], parameters, parameter_types) is True:
+                    text, columns = publicized
+                    result = replace(result, cypher=text, route='public_state_guard:' + result.route,
+                                     proofs=[*result.proofs, dict(
+                                         rule='public_state_guard', columns=columns,
+                                         checks=['same_source_row_count', 'declared_carrier'])])
         if result.rewritten and result.cypher and self.profile.dialect.name == 'kuzu' and 'sum(' in result.cypher:
             collapsed = queryparts.collapse_keyed_product(result.cypher, self._is_primary_key)
             if collapsed and self._binds(collapsed, parameters, parameter_types) is True:
@@ -1212,6 +1234,36 @@ class IndexMiddleware:
                     if c.startswith(queryparts.STATE_ROW_COUNT_PREFIX):
                         out[c] = defaults
         self._state_columns_cache = (key, out)
+        return out
+
+    def _public_state_columns(self):
+        """{private row-count state column: public column with the same count}.
+
+        A public COUNT(*) (or COUNT of a bare variable in a source without
+        OPTIONAL MATCH) lets a generated query carry the FILL's group-presence
+        test through the published index instead of CICO's private state.
+        """
+        key = tuple((index, tuple(fills)) for index, fills in self.fills.items())
+        cached = getattr(self, '_public_state_columns_cache', None)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        out = {}
+        for fills in self.fills.values():
+            for text in fills:
+                fill = parse_fill(text)
+                if fill is None:
+                    continue
+                public = queryparts.fill_public_row_count(fill)
+                if public is None:
+                    continue
+                try:
+                    described = self.engine.request('describe_fill', fill=fill.text)
+                except EngineError:
+                    continue
+                for column in described.get('target_columns') or []:
+                    if column.startswith(queryparts.STATE_ROW_COUNT_PREFIX):
+                        out[column] = public
+        self._public_state_columns_cache = (key, out)
         return out
 
     def _rollup_distinct_relationship_count(self, result, parameters, parameter_types):

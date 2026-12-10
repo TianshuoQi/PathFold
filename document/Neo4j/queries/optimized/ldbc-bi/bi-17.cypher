@@ -1,17 +1,1 @@
-MATCH
-  (tag:Tag {name: $tag}),
-  (person1:Person)<-[:HAS_CREATOR]-(message1:Message)-[:ROOT_POST]->(post1:Post)<-[:CONTAINER_OF]-(forum1:Forum),
-  (message1)-[:HAS_TAG]->(tag),
-
-  (forum1)<-[:HAS_MEMBER]->(person2:Person)<-[:HAS_CREATOR]-(comment:Comment)-[:HAS_TAG]->(tag),
-  (forum1)<-[:HAS_MEMBER]->(person3:Person)<-[:HAS_CREATOR]-(message2:Message),
-  (comment)-[:REPLY_OF]->(message2)-[:ROOT_POST]->(post2:Post)<-[:CONTAINER_OF]-(forum2:Forum)
-
-MATCH (comment)-[:HAS_TAG]->(tag)
-MATCH (message2)-[:HAS_TAG]->(tag)
-WHERE forum1 <> forum2
-  AND message2.creationDate > message1.creationDate + duration({hours: $delta})
-  AND NOT (forum2)-[:HAS_MEMBER]->(person1)
-RETURN person1.id, count(DISTINCT message2) AS messageCount
-ORDER BY messageCount DESC, person1.id ASC
-LIMIT 10
+MATCH (message2:Message)-[cico_r2:HAS_TAG]->(tag:Tag) MATCH (comment:Comment)-[cico_r3:HAS_TAG]->(tag) MATCH (comment)-[cico_r4:REPLY_OF]->(message2) MATCH (message2)-[cico_r5:ROOT_FORUM]->(forum2:Forum) MATCH (forum1:Forum)-[cico_u7:HAS_MEMBER]-(person3:Person) MATCH (message2)-[cico_u3:HAS_CREATOR]->(person3) MATCH (forum1)-[cico_u6:HAS_MEMBER]-(person2:Person) MATCH (comment)-[cico_u2:HAS_CREATOR]->(person2) MATCH (comment)-[cico_u5:HAS_TAG]->(tag) MATCH (message1:Message)-[cico_u4:HAS_TAG]->(tag) MATCH (message1)-[cico_u1:HAS_CREATOR]->(person1:Person) MATCH (message1)-[cico_r6:ROOT_FORUM]->(forum1) WHERE (((tag.name = $tag) AND ((((cico_u1 <> cico_u2) AND (cico_u1 <> cico_u3)) AND (cico_u4 <> cico_u5)) AND (cico_u6 <> cico_u7))) AND (((forum1 <> forum2) AND (message2.creationDate > (message1.creationDate + duration({hours: $delta})))) AND (NOT EXISTS { MATCH (forum2)-[cico_r1:HAS_MEMBER]->(person1) }))) RETURN person1.id, count(DISTINCT message2) AS messageCount ORDER BY messageCount DESC, person1.id LIMIT 10

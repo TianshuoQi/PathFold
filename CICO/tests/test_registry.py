@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cico import IndexMiddleware  # noqa: E402
 from cico.registry import IndexRegistry, RegistryError  # noqa: E402
 from cico.schema import Schema  # noqa: E402
-from test_middleware import schema_yaml  # noqa: E402
+from test_middleware import loopback_sockets_available, schema_yaml  # noqa: E402
 
 A = 'FILL Person(cached) FROM (MATCH (p:Person)-[:LIVES_IN]->(c:City) RETURN p.id, count(c))'
 A2 = 'FILL Person(cached) FROM (MATCH (p:Person)-[:LIVES_IN]->(c:City) WHERE c.id >= 2 RETURN p.id, count(c))'
@@ -234,6 +234,7 @@ class RegistryTests(unittest.TestCase):
         # The same FILL sent later keeps the declared carrier: nothing changes.
         self.assertEqual(mw.execute(A).reason, 'unchanged:active')
 
+    @unittest.skipUnless(loopback_sockets_available(), 'loopback sockets are disabled')
     def test_http_entry(self):
         from cico.server import make_handler
         mw, registry = self.populated()

@@ -1,8 +1,1 @@
-MATCH (person1:Person {id: $id1}), (person2:Person {id: $id2})
-OPTIONAL MATCH (person1)-[intersection:FINBENCH_TCR10_INTERSECTION]->(person2)
-WITH person1.tcr10InvestCompanyCount AS count1, person2.tcr10InvestCompanyCount AS count2,
-     CASE WHEN person1.id = person2.id THEN person1.tcr10InvestCompanyCount
-          ELSE coalesce(intersection.sharedCompanyCount, 0) END AS intersectionCount
-WITH count1 + count2 - intersectionCount AS unionCount, intersectionCount
-RETURN CASE WHEN unionCount = 0 THEN 0.0
-            ELSE round(1.0 * intersectionCount / unionCount, 3) END AS jaccardSimilarity
+OPTIONAL MATCH (cico_n1:Person {id: $id1}) WITH coalesce(cico_n1.tcr10InvestCompanyCount, 0) AS p1Count MATCH (cico_n2:Person) WHERE ((cico_n2.id = $id2) AND (cico_n2.tcr10InvestCompanyCount <> 0)) WITH p1Count, cico_n2.tcr10InvestCompanyCount AS p2Count OPTIONAL MATCH (cico_n3:Person)-[FINBENCH_TCR10_INTERSECTION:FINBENCH_TCR10_INTERSECTION]->(cico_n4:Person) WHERE ((cico_n3.id = $id1) AND (cico_n4.id = $id2)) WITH p1Count, p2Count, max(CASE WHEN ((cico_n3.id = $id1) AND (cico_n4.id = $id2)) THEN CASE WHEN (FINBENCH_TCR10_INTERSECTION.sharedCompanyCount IS NULL) THEN 0 ELSE FINBENCH_TCR10_INTERSECTION.sharedCompanyCount END ELSE 0 END) AS intersectionCount RETURN CASE WHEN (((p1Count + p2Count) - intersectionCount) = 0) THEN 0.000000 ELSE ROUND((CAST(intersectionCount AS DOUBLE) / CAST(((p1Count + p2Count) - intersectionCount) AS DOUBLE)), 3) END AS jaccardSimilarity

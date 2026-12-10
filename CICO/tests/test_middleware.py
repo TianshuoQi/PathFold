@@ -4,6 +4,7 @@
 """
 import json
 import re
+import socket
 import sys
 import tempfile
 import threading
@@ -52,6 +53,16 @@ FILL = ('FILL Person(iv_count) FROM (MATCH (a:Person)-[:LIVES_IN]->(b:City)-[:HA
         '(c:Restaurant) RETURN a.id, count(*))')
 PATH = 'MATCH (x:Person)-[:LIVES_IN]->(y:City)-[:HAS_RESTAURANT]->(z:Restaurant) '
 PROFILE_DIR = Path(__file__).resolve().parents[1] / 'profiles'
+
+
+def loopback_sockets_available():
+    """False in sandboxes that deny socket(2) or loopback bind(2)."""
+    try:
+        with socket.socket() as probe:
+            probe.bind(('127.0.0.1', 0))
+        return True
+    except OSError:
+        return False
 
 
 class UnitTests(unittest.TestCase):
@@ -375,6 +386,7 @@ class MiddlewareTests(unittest.TestCase):
                                 'RETURN count(*) AS n')['ir']
         self.assertIsNone(first_difference(canonical(a, raw_names(a)), canonical(b, raw_names(b))))
 
+    @unittest.skipUnless(loopback_sockets_available(), 'loopback sockets are disabled')
     def test_http_server(self):
         from http.server import ThreadingHTTPServer
         from cico.server import make_handler

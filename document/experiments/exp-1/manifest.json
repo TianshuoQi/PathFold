@@ -8120,7 +8120,7 @@
           },
           "optimized": {
             "path": "Neo4j/queries/optimized/ldbc-bi/bi-17.cypher",
-            "sha256": "04507971384766545f4a0bb1781e1fff4a8b97943ad02a5696a837ec86e848cd",
+            "sha256": "270b44b64f3280b0f63cbd9c8356e0c9de1ae04b7896f9ae6c14c888c6ffd290",
             "relation": "bi-17.cypher"
           },
           "cases": [
@@ -9564,7 +9564,7 @@
           },
           "optimized": {
             "path": "Kuzu/queries/optimized/lsqb/q6.cypher",
-            "sha256": "757e9c4869984062822d4ca2526723f3a566899dc47ac1a147d983dce25ee48e",
+            "sha256": "27df9dc19ad8dddbe3bfee0cadf6746426bb213e2bf6e07b4f636820e10e20e3",
             "relation": "q6.cypher"
           },
           "cases": [
@@ -12307,7 +12307,7 @@
           },
           "optimized": {
             "path": "Kuzu/queries/optimized/finbench/tcr-10.cypher",
-            "sha256": "a545254eadab21f60accfe9619c679e50b340df75bd473d70d9c7fa4c81b4d4d",
+            "sha256": "3c95f9ff927fd78bd24a2c014f32ea51b375d7eb111f1e32fb1b1e6c60db94ce",
             "relation": "tcr-10.cypher"
           },
           "cases": [
@@ -12783,7 +12783,7 @@
           },
           "optimized": {
             "path": "Neo4j/queries/optimized/finbench/tcr-11.cypher",
-            "sha256": "c313f3267d99cec8931beab46a731f5397f65c03e50609f8c31d13644d717d82",
+            "sha256": "ce72f2d501e8179f56b33bf3e41e765d99c0aacf310583bb0edaf2c2cd9327b3",
             "relation": "tcr-11.cypher"
           },
           "cases": [
@@ -13027,7 +13027,7 @@
           },
           "optimized": {
             "path": "Kuzu/queries/optimized/finbench/tcr-11.cypher",
-            "sha256": "eb108274350e8e05e828443eebe4a3ce7a12d8f144659df3a086b215a94ea31c",
+            "sha256": "fe1b61da94dea8b0cf7c1adf5efbc9098727a74ec3957bcfbd51ae7b8a3bdd77",
             "relation": "tcr-11.cypher"
           },
           "cases": [

@@ -22,7 +22,7 @@ when a carrying WITH would turn a global aggregate (no key, one row on no
 input) into a grouped one.  EXISTS { } is cico_hk > 0.
 
 Each stage is then a global count a per-node or per-edge count index can
-replace (LSQB Q4/Q5/Q7/Q8 in Kuzu, which writes the union of labels as a
+replace (LSQB Q4/Q5/Q7 in Kuzu, which writes the union of labels as a
 sum of count subqueries).
 """
 from .neo4j import render, tokenize
