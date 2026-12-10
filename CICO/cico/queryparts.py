@@ -2219,7 +2219,7 @@ def replace_state_guards_with_public_counts(text, public_counts):
     return (out, sorted(set(used))) if used else None
 
 
-def push_reusable_aggregate_threshold(text, fills):
+def push_reusable_aggregate_threshold(text, fills, state_columns):
     """Push a reusable aggregate threshold in front of later scans.
 
     Recognises CICO's ``MATCH anchor [state guard] WITH anchor, value AS alias
@@ -2227,11 +2227,14 @@ def push_reusable_aggregate_threshold(text, fills):
     moves to the first MATCH so the target can reject rows before later scans
     and sorts. The private state guard is removed.
 
-    A public FILL key may have a default instead of NULL. For a negative bound,
-    a strictly positive comparison could then admit a missing group. The
-    replacement keeps a graph-existence fallback for that case only; positive
-    bounds short-circuit it after the value filter. Missing keys in the
-    shipped hand-written indexes remain NULL and fail the value predicate.
+    The guard must belong to the FILL that defines the value
+    (``state_columns`` maps each state column to its FILL's value columns),
+    and the value expression is kept as written, so a present group whose
+    value is NULL still reads as the query's default. A missing group may
+    hold a default instead of NULL, so for a bound that is not positive the
+    replacement asks the graph whether the group exists. That test is exact
+    only when the defining FILL's source is one unfiltered edge, so other
+    sources are not rewritten.
     """
     ident = r'[A-Za-z_][A-Za-z0-9_]*'
     value_expr = (
@@ -2250,54 +2253,46 @@ def push_reusable_aggregate_threshold(text, fills):
     if match is None:
         return None
     p = match.groupdict()
-    value_ref = re.search(rf'\b{re.escape(p["node"])}\.{ident}', p['value']).group()
-
-    witness = None
-    pattern_re = re.compile(
-        rf'\((?P<left>{ident})(?::(?P<left_label>{ident}))?\)-'
-        rf'\[(?::(?P<rel>{ident}))?\]->'
-        rf'\((?P<right>{ident})(?::(?P<right_label>{ident}))?\)'
-    )
-    tokenize, render = _tok()
-    for texts in fills.values():
-        for fill_text in texts:
-            from .statements import parse_fill
-            fill = parse_fill(fill_text)
-            if fill is None or fill.table.upper() != p['label'].upper():
-                continue
-            source = _compact_token_spacing(fill.source)
-            if re.search(r'\b(?:OPTIONAL|WHERE|UNION)\b', source, re.I):
-                continue
-            tokens = tokenize(fill.source)
-            returns = [i for i, word in _top_level(tokens) if word == 'RETURN']
-            if not returns:
-                continue
-            keys = [_compact_token_spacing(render(item)) for item in _items(tokens[returns[-1] + 1:])]
-            if not keys:
-                continue
-            key = re.fullmatch(rf'(?P<var>{ident})\.{ident}', keys[0])
-            if key is None:
-                continue
-            source_patterns = list(pattern_re.finditer(source))
-            for source_pattern in source_patterns:
-                q = source_pattern.groupdict()
-                if not q['rel']:
-                    continue
-                if q['right'] == key['var'] and q['right_label'] and \
-                        q['right_label'].upper() == p['label'].upper() and q['left_label']:
-                    witness = f'({p["node"]})<-[:{q["rel"]}]-(:{q["left_label"]})'
-                elif q['left'] == key['var'] and q['left_label'] and \
-                        q['left_label'].upper() == p['label'].upper() and q['right_label']:
-                    witness = f'({p["node"]})-[:{q["rel"]}]->(:{q["right_label"]})'
-                if witness:
-                    break
-            if witness:
-                break
-        if witness:
-            break
-    if witness is None:
+    node, label, bound = p['node'], p['label'], p['bound']
+    column = re.search(rf'\b{re.escape(node)}\.(?P<column>{ident})', p['value'])['column']
+    ref = f'{node}.{column}'
+    if p['value'] == ref:
+        condition = f'{ref} > toFloat(${bound})'
+    elif re.fullmatch(rf'CASE WHEN \(*{re.escape(ref)} IS NOT NULL\)* THEN {re.escape(ref)} '
+                      r'ELSE toFloat\(0\) END', p['value']):
+        # CASE ... END > bound, with one read of the column.
+        condition = f'coalesce({ref}, toFloat(0)) > toFloat(${bound})'
+    else:
         return None
-    return (f'MATCH ({p["node"]}:{p["label"]}) '
-            f'WHERE {value_ref} > toFloat(${p["bound"]}) '
-            f'AND (toFloat(${p["bound"]}) > 0 OR EXISTS {{ MATCH {witness} }}) '
-            f'WITH {p["node"]}, {value_ref} AS {p["alias"]} {p["tail"]}')
+    if column not in (state_columns.get(p['state']) or {}):
+        return None
+    from .statements import parse_fill
+    defining = [fill for texts in fills.values() for fill in map(parse_fill, texts)
+                if fill is not None and fill.table.upper() == label.upper()
+                and column in fill.columns]
+    if len(defining) != 1:
+        return None
+    edge = re.fullmatch(
+        rf'MATCH \((?P<left>{ident})(?::(?P<left_label>{ident}))?\) ?'
+        rf'(?P<into><?)-\[(?:{ident})?:(?P<rel>{ident})\]-(?P<out>>?) ?'
+        rf'\((?P<right>{ident})(?::(?P<right_label>{ident}))?\) '
+        rf'RETURN (?P<key>{ident})\.{ident}, .+',
+        _compact_token_spacing(defining[0].source))
+    if edge is None or (edge['into'] and edge['out']) or \
+            re.search(r'\b(?:MATCH|WHERE|WITH|OPTIONAL|UNION)\b', edge.group()[len('MATCH'):], re.I):
+        return None
+    if edge['key'] == edge['right'] and (edge['right_label'] or '').upper() == label.upper():
+        other = edge['left_label']
+        arrow = ('<-', '-') if edge['out'] else ('-', '->') if edge['into'] else ('-', '-')
+    elif edge['key'] == edge['left'] and (edge['left_label'] or '').upper() == label.upper():
+        other = edge['right_label']
+        arrow = ('<-', '-') if edge['into'] else ('-', '->') if edge['out'] else ('-', '-')
+    else:
+        return None
+    if edge['left'] == edge['right']:
+        return None
+    witness = f'({node}){arrow[0]}[:{edge["rel"]}]{arrow[1]}({":" + other if other else ""})'
+    return (f'MATCH ({node}:{label}) '
+            f'WHERE {condition} '
+            f'AND (toFloat(${bound}) > 0 OR EXISTS {{ MATCH {witness} }}) '
+            f'WITH {node}, {p["value"]} AS {p["alias"]} {p["tail"]}')

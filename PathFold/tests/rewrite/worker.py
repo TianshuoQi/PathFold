@@ -22,6 +22,7 @@ for workload in ['bi','finbench','lsqb','hetionet']:
  target=(B/('db' if workload=='bi' else 'db-'+workload)).resolve(strict=True)
  assert target.is_relative_to(B.resolve())
  db=Database(str(B/('db' if workload=='bi' else 'db-'+workload)),mode='w',max_thread_num=1,checkpoint_on_close=workload=='bi');c=db.connect()
+ failed=False
  try:
   for case in selected:
    key=case['id'];out=B/'results'/(version+'-'+key+'-'+mode+'.json');q,params=prepared(case)
@@ -39,6 +40,8 @@ for workload in ['bi','finbench','lsqb','hetionet']:
    texts={on:'// '+version+' '+key+' '+str(on)+'\n'+q for on in [False,True]}
    def execute(on):
     os.environ['NEUG_DISABLE_INDEX_REWRITE']='0' if on else '1'
+    if on and case.get('rewrite_targets'):os.environ['NEUG_INDEX_REWRITE_ALLOW_TARGETS']=case['rewrite_targets']
+    else:os.environ.pop('NEUG_INDEX_REWRITE_ALLOW_TARGETS',None)
     start=time.perf_counter();rows=canonical(list(c.execute(texts[on],parameters=params)));elapsed=(time.perf_counter()-start)*1000
     assert equal(rows,expected),(key,on,rows,expected)
     return rows,elapsed
@@ -70,7 +73,9 @@ for workload in ['bi','finbench','lsqb','hetionet']:
   sys.stderr.flush()
   # Record the failed assertion before interpreter finalization can obscure it.
   (B/'results'/(version+'-'+key+'-'+mode+'-failure.json')).write_text(json.dumps({'case':key,'phase':mode,'error':traceback.format_exc()}))
-  os._exit(2)
+  failed=True
  finally:
   c.close();db._connections.clear();c=None;gc.collect();db.close();del db;gc.collect()
+ # Exit only after closing, so the database lock does not outlive a failed case.
+ if failed:os._exit(2)
 os._exit(0)

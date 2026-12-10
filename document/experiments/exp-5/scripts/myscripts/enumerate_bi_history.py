@@ -462,8 +462,11 @@ def computation_registry(manifest, root):
                     from .index_terminal_source_normalization import derive_terminal_edge_source
                     from .rewrite_index_query import Unsupported
                 else:
-                    from index_terminal_source_normalization import derive_terminal_edge_source
-                    from rewrite_index_query import Unsupported
+                    # Run as a script: import through the package, as the helper does.
+                    import sys
+                    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+                    from myscripts.index_terminal_source_normalization import derive_terminal_edge_source
+                    from myscripts.rewrite_index_query import Unsupported
                 spec = dict(spec)
                 registry[name] = spec
                 try:

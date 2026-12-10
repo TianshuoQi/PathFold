@@ -157,7 +157,7 @@ def main():
                         help='directory holding references/<case>-neo4j.json')
     parser.add_argument('--db-root', type=Path,
                         default=os.environ.get('PATHFOLD_REWRITE_DB_ROOT'),
-                        help='SF1 databases db, db-lsqb, db-finbench, db-hetionet '
+                        help='index-free SF1 databases db, db-lsqb, db-finbench, db-hetionet '
                              '(default: $PATHFOLD_REWRITE_DB_ROOT); copied before use')
     parser.add_argument('--docs', type=Path, default=os.environ.get('PATHFOLD_EXPERIMENT_DOCS'),
                         help='experiment package checkout (default: $PATHFOLD_EXPERIMENT_DOCS)')
@@ -236,6 +236,11 @@ def main():
             for key, source in databases.items():
                 command(['cp', '-a', '--reflink=auto', '--sparse=always', source, run / key],
                         run / 'logs' / (key + '-copy.log'), env, args.timeout)
+            # The databases hold no indexes: build the experiment's NeuG indexes into the copies.
+            for workload in dict.fromkeys(c['workload'] for c in cases):
+                key = 'db' if workload == 'bi' else 'db-' + workload
+                command([sys.executable, '-B', HERE / 'build_indexes.py', run / key, workload],
+                        run / 'logs' / (key + '-indexes.log'), env, args.timeout)
             passed, failures = [], []
             for case in cases:
                 try:

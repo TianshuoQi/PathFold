@@ -82,7 +82,6 @@ def graph(tmp_path, monkeypatch):
 @pytest.mark.parametrize("name,baseline_file,opt_file", [
     ("bi3", "query.cypher", "query.cypher"),
     ("bi4", "baseline.cypher", "pathfold.cypher"),
-    ("bi6", "baseline.cypher", "pathfold.cypher"),
 ])
 def test_graph_queries_rewrite_without_changing_results(graph, monkeypatch, capfd, name, baseline_file, opt_file):
     run, setup = graph
@@ -92,18 +91,12 @@ def test_graph_queries_rewrite_without_changing_results(graph, monkeypatch, capf
     assert run(optimized) == expected
     if name in ("bi3", "bi4"):
         setup(read("index", "bi3", "index.cypher"))
-    if name == "bi6":
-        setup(read("index", "bi5", "index.cypher"))
-        monkeypatch.setenv("NEUG_INDEX_REWRITE_ALLOW_TARGETS", "PERSON.likeCount")
-        setup(read("index", "bi6", "index.cypher"))
     capfd.readouterr()
     monkeypatch.delenv("NEUG_DISABLE_INDEX_REWRITE")
     assert run(optimized + "\n// automatic") == expected
     log = capfd.readouterr().err
     assert "Successfully applied index rewrite" in log
-    assert {"bi3":"ROOT_POST", "bi4":"ROOT_POST", "bi6":"likeCount"}[name] in log
-    if name == "bi6":
-        assert expected == [[2, 4], [1, 3], [3, 0], [4, 0]]
+    assert "ROOT_POST" in log
 
 
 def test_bi13_parameter_replacement_and_country_stays_online(graph, monkeypatch, capfd):

@@ -18,7 +18,7 @@ def prepared(case):
  if case['workload']=='bi':
   if q in ['BI2','BI8','BI16']:return F.render(q.lower(),p)['query'],{}
   if q=='BI12':return text,parameters(case,'neug')
-  text=H.fill_template(H.WORKLOADS['bi-sf1'],str(pathlib.Path(case['neug_source']).parent.name)+'/'+pathlib.Path(case['neug_source']).name,text,p)
+  text=H.fill_template(H.WORKLOADS['bi-sf1'],pathlib.Path(case['neug_source']).name,text,p)
  ps=parameters(case,'neug');needed=set(re.findall(r'\$([A-Za-z_]\w*)',text));return text,{k:v for k,v in ps.items() if k in needed}
 
 def canonical(value):

@@ -2,7 +2,7 @@
 
 import pytest
 
-from test_fill_base_aggregate_matching import GraphPair
+from graph_pair import GraphPair
 
 
 @pytest.fixture

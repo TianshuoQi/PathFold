@@ -707,7 +707,8 @@ class IndexMiddleware:
                               and _reusable_aggregate_threshold(cypher, result.cypher))
         if result.rewritten and result.cypher and self.profile.dialect.name == 'neo4j' \
                 and queryparts.STATE_ROW_COUNT_PREFIX in result.cypher:
-            pushed_reusable = queryparts.push_reusable_aggregate_threshold(result.cypher, self.fills)
+            pushed_reusable = queryparts.push_reusable_aggregate_threshold(
+                result.cypher, self.fills, self._state_columns())
             if pushed_reusable and self._binds(pushed_reusable, parameters, parameter_types) is True:
                 result = replace(result, cypher=pushed_reusable,
                                  route='reusable_threshold_pushdown:' + result.route,

@@ -64,9 +64,12 @@ Each test runs with its fixtures read from the source tree and scratch files und
 `build/test-tmp`. The `benchmark` label marks timing programs and `upstream` the plan tests
 inherited from NeuG (`tests/compiler`), whose expected plans predate this planner's plan
 encoding; the command above leaves both out. The JSON extension test is built only with
-`-DBUILD_EXTENSIONS=json`. `check_rewrite_correctness` runs the Exp-3 queries on SF1 copies of
-the BI, LSQB, FinBench and Hetionet databases: set `PATHFOLD_REWRITE_DB_ROOT` and
-`PATHFOLD_EXPERIMENT_DOCS` (see below).
+`-DBUILD_EXTENSIONS=json`. `check_rewrite_correctness` runs 90 SF1 cases of the BI, LSQB,
+FinBench and Hetionet queries of Exp-1 with automatic rewriting off and on, and compares both with
+stored Neo4j results. It copies index-free SF1 databases and builds the Exp-1 NeuG indexes into the
+copies: set `PATHFOLD_REWRITE_DB_ROOT` and `PATHFOLD_EXPERIMENT_DOCS` (see below). After a query or
+index definition changes, run `tests/rewrite/refresh_config.py` and then
+`tests/rewrite/neo4j_references.py` against Neo4j holding the same SF1 data.
 
 `verify_<query> <db> <update_pct>` checks one index on a database: it compares incremental
 maintenance after deletes and inserts with a full rebuild, value by value. The runners modify the
@@ -80,7 +83,7 @@ No tool assumes a machine-specific location. Paths come from arguments or from:
 |---|---|
 | `PATHFOLD_DATA_DIR` | Loaded NeuG databases (`bi_sf1`, `ic_sf0.1`, `finbench_sf1`, ...) and parameter files. `tests/inc` verify/bench drivers default to `$PATHFOLD_DATA_DIR/<db>` and **modify it in place**: pass a copy. Without the variable they require an explicit database argument. Example programs default to `./data`. |
 | `PATHFOLD_EXPERIMENT_DOCS` | Checkout of the experiment package (index definitions, baseline queries, query renderers). |
-| `PATHFOLD_REWRITE_DB_ROOT` | SF1 databases for `check_rewrite_*` (`db`, `db-lsqb`, `db-finbench`, `db-hetionet`); copied before use. |
+| `PATHFOLD_REWRITE_DB_ROOT` | Index-free SF1 databases for `check_rewrite_*` (`db`, `db-lsqb`, `db-finbench`, `db-hetionet`); copied before use. |
 | `PATHFOLD_WORK_DIR` | Optional. When set, run outputs, scratch copies and temporary files must resolve beneath it. |
 
 Dataset import configs under `tests/resources/*/configs` use `/path/to/datasets/...` placeholders; point `location` at your CSV snapshot.

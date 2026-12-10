@@ -34,6 +34,8 @@ def assert_index_read(log, inventory, query):
         targets.update(properties or [table])
     reads = sorted(target for target in targets
                    if re.search(r'(?<!\w)' + re.escape(target) + r'(?!\w)', plan, re.I))
+    # A FILL's hidden row-count column (e.g. BI14's counts) exists only in the index.
+    reads += sorted(set(re.findall(r'__neug_fill_state_\w+', plan)))
     if not reads:
         raise AssertionError('Rewrite was explored but final plan reads no FILL target')
     if query == 'BI13' and not any(t.lower() == 'bi13messagecount' for t in reads):

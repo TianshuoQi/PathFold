@@ -2,7 +2,7 @@
 
 import pytest
 
-from test_fill_base_aggregate_matching import GraphPair
+from graph_pair import GraphPair
 
 
 @pytest.fixture
@@ -76,7 +76,8 @@ def test_hidden_count_ignores_old_values_on_previously_absent_groups(graphs):
 @pytest.mark.parametrize("aggregation", ["COUNT(paths)", "SUM(paths + 1)"])
 def test_non_distributive_count_pipelines_are_rejected(graphs, aggregation):
     invalid = SOURCE.replace("SUM(paths)", aggregation)
-    with pytest.raises(Exception, match="Correlated EXISTS FILL"):
+    # SUM(paths + 1) already fails the canonical-aggregate check.
+    with pytest.raises(Exception, match="Correlated EXISTS FILL|canonical base aggregates"):
         graphs.fill("FILL P(n, present) FROM (" + invalid + ")")
 
 
@@ -88,7 +89,7 @@ def test_reused_variable_name_does_not_identify_dropped_with_binding(graphs):
         "MATCH (a:P)-[:K]->(b) "
         "RETURN b.id, SUM(paths)"
     )
-    with pytest.raises(Exception, match="Correlated EXISTS FILL"):
+    with pytest.raises(Exception, match="cannot reuse a variable name"):
         graphs.fill("FILL P(n) FROM (" + source + ")")
 
 

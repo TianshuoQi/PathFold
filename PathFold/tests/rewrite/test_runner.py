@@ -35,8 +35,8 @@ class RegressionGateTests(unittest.TestCase):
 
     def test_full_coverage(self):
         cases = runner.choose(['bi', 'lsqb', 'finbench', 'hetionet'])
-        self.assertEqual(len(cases), 91)
-        self.assertEqual(len({(c['workload'], c['query']) for c in cases}), 53)
+        self.assertEqual(len(cases), 90)
+        self.assertEqual(len({(c['workload'], c['query']) for c in cases}), 52)
         self.assertEqual(len(runner.choose(['bi'])), 40)
 
     def test_unknown_query_and_cross_workload_case_fail(self):

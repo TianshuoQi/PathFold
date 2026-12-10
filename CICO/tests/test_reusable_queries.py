@@ -68,7 +68,7 @@ class ReusableQueries(unittest.TestCase):
                         if name == 'tcr-11':
                             self.assertIn('tcr11LoanCount > 0', result.cypher)
                         else:
-                            self.assertIn('o.tpchQtySum > toFloat($quantity)', result.cypher)
+                            self.assertIn('coalesce(o.tpchQtySum, toFloat(0)) > toFloat($quantity)', result.cypher)
 
     def test_six_queries_read_the_index_without_fixing_runtime_parameters(self):
         for system, workload, name, parameter, index in CASES:
@@ -85,7 +85,7 @@ class ReusableQueries(unittest.TestCase):
                 if name == 'tcr-11':
                     self.assertIn('tcr11LoanCount > 0', result.cypher)
                 if name == 'q18':
-                    self.assertIn('o.tpchQtySum > toFloat($quantity)', result.cypher)
+                    self.assertIn('coalesce(o.tpchQtySum, toFloat(0)) > toFloat($quantity)', result.cypher)
                     self.assertIn('EXISTS { MATCH (o)<-[:L_ORDER]-(:Lineitem) }', result.cypher)
                 if name == 'q6':
                     self.assertEqual(result.route, 'two_hop_count_exclusion')

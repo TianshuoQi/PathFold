@@ -26,6 +26,14 @@ Q18 = (
 )
 
 
+STATE = {'__neug_fill_state_n_rows_0123456789ab': {'tpchQtySum': None}}
+THRESHOLD = (
+    'MATCH (o:Orders) WHERE (o.__neug_fill_state_n_rows_0123456789ab > 0) '
+    'WITH o, o.{column} AS v WITH o, v WHERE (v > toFloat($t)) '
+    'MATCH (c:Customer)<-[:O_CUST]-(o) RETURN c.name, v'
+)
+
+
 class PublicPresenceRewrites(unittest.TestCase):
     def test_public_count_column_is_reused(self):
         fill = parse_fill(TCR11)
@@ -57,15 +65,41 @@ class PublicPresenceRewrites(unittest.TestCase):
             'RETURN c.name AS c_name, total_qty'
         )
         rewritten = queryparts.push_reusable_aggregate_threshold(
-            text, {'Orders(tpchQtySum)': [Q18]})
+            text, {'Orders(tpchQtySum)': [Q18]}, STATE)
         self.assertIsNotNone(rewritten)
         self.assertNotIn('__neug_fill_state', rewritten)
         self.assertIn('$quantity', rewritten)
-        self.assertIn('o.tpchQtySum > toFloat($quantity)', rewritten)
-        self.assertNotIn('WITH o, CASE WHEN', rewritten)
-        self.assertLess(rewritten.index('o.tpchQtySum > toFloat($quantity)'),
-                        rewritten.index('WITH o, o.tpchQtySum AS total_qty'))
+        self.assertIn('coalesce(o.tpchQtySum, toFloat(0)) > toFloat($quantity)', rewritten)
+        self.assertLess(rewritten.index('coalesce(o.tpchQtySum, toFloat(0)) > toFloat($quantity)'),
+                        rewritten.index('MATCH (c:Customer)'))
         self.assertIn('EXISTS { MATCH (o)<-[:L_ORDER]-(:Lineitem) }', rewritten)
+
+    def push(self, fills, column='tpchQtySum', state=None):
+        return queryparts.push_reusable_aggregate_threshold(
+            THRESHOLD.replace('{column}', column), fills, STATE if state is None else state)
+
+    def test_witness_comes_from_the_defining_fill_only(self):
+        other = 'FILL Orders(custCount) FROM (MATCH (o:Orders)-[:O_CUST]->(c:Customer) RETURN o.id, count(*))'
+        filtered = ('FILL Orders(tpchQtySum) FROM (MATCH (l:Lineitem)-[:L_ORDER]->(o:Orders) '
+                    "WHERE l.returnflag = 'R' RETURN o.id, sum(l.quantity))")
+        self.assertIsNone(self.push({'a': [filtered], 'b': [other]}))
+        two_hops = ('FILL Orders(tpchQtySum) FROM (MATCH (p:Part)<-[:L_PART]-(l:Lineitem)'
+                    '-[:L_ORDER]->(o:Orders) RETURN o.id, sum(l.quantity))')
+        self.assertIsNone(self.push({'a': [two_hops], 'b': [other]}))
+        rewritten = self.push({'a': [Q18], 'b': [other]})
+        self.assertIn('EXISTS { MATCH (o)<-[:L_ORDER]-(:Lineitem) }', rewritten)
+        self.assertNotIn('O_CUST]->(:Customer) }', rewritten)
+
+    def test_guard_of_another_fill_is_kept(self):
+        self.assertIsNone(self.push({'a': [Q18]}, state={
+            '__neug_fill_state_n_rows_0123456789ab': {'otherColumn': None}}))
+
+    def test_witness_follows_the_edge_direction(self):
+        reverse = ('FILL Orders(tpchQtySum) FROM (MATCH (o:Orders)<-[:L_ORDER]-(l:Lineitem) '
+                   'RETURN o.id, sum(l.quantity))')
+        self.assertIn('EXISTS { MATCH (o)<-[:L_ORDER]-(:Lineitem) }', self.push({'a': [reverse]}))
+        outgoing = 'FILL Orders(tpchQtySum) FROM (MATCH (o:Orders)-[:O_CUST]->(c:Customer) RETURN o.id, count(c))'
+        self.assertIn('EXISTS { MATCH (o)-[:O_CUST]->(:Customer) }', self.push({'a': [outgoing]}))
 
 
 if __name__ == '__main__':
