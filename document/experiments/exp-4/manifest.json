@@ -1178,76 +1178,6 @@
       ]
     },
     {
-      "workload": "lsqb",
-      "query": "Q8",
-      "index": "lsqb_q8",
-      "directory": "q8",
-      "definition": "tests/inc/index/lsqb/q8/index.cypher",
-      "definition_sha256": "3565c1f156df2e0a2d8b4e27af04059752bb240242e21ee49ea1482a7e693a53",
-      "groups": [
-        {
-          "name": "Post_hasTag_Tag",
-          "targets": [
-            "q8_tag_pair_index()"
-          ],
-          "variants": [
-            {
-              "source": "Post",
-              "edge": "Post_hasTag_Tag",
-              "destination": "Tag",
-              "properties": [],
-              "delete_by_properties": false
-            }
-          ]
-        },
-        {
-          "name": "Comment_hasTag_Tag",
-          "targets": [
-            "q8_tag_pair_index()"
-          ],
-          "variants": [
-            {
-              "source": "Comment",
-              "edge": "Comment_hasTag_Tag",
-              "destination": "Tag",
-              "properties": [],
-              "delete_by_properties": false
-            }
-          ]
-        },
-        {
-          "name": "Comment_replyOf_Post",
-          "targets": [
-            "q8_tag_pair_index()"
-          ],
-          "variants": [
-            {
-              "source": "Comment",
-              "edge": "Comment_replyOf_Post",
-              "destination": "Post",
-              "properties": [],
-              "delete_by_properties": false
-            }
-          ]
-        },
-        {
-          "name": "Comment_replyOf_Comment",
-          "targets": [
-            "q8_tag_pair_index()"
-          ],
-          "variants": [
-            {
-              "source": "Comment",
-              "edge": "Comment_replyOf_Comment",
-              "destination": "Comment",
-              "properties": [],
-              "delete_by_properties": false
-            }
-          ]
-        }
-      ]
-    },
-    {
       "workload": "finbench",
       "query": "TCR6",
       "index": "finbench_tcr6",
@@ -2508,12 +2438,6 @@
     },
     {
       "index": "lsqb_q7",
-      "workload": "lsqb",
-      "end_date": "",
-      "expected_rows": 16
-    },
-    {
-      "index": "lsqb_q8",
       "workload": "lsqb",
       "end_date": "",
       "expected_rows": 16

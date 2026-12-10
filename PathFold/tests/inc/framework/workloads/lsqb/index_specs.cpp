@@ -108,17 +108,6 @@ std::vector<IndexSpec> lsqbIndexSpecs() {
                        {"Post", "q7_reply_count"},
                        {"Comment", "q7_like_cnt"},
                        {"Comment", "q7_reply_count"}})},
-      {"lsqb_q8",
-       {"MATCH (a:Tag)-[e:q8_tag_pair_index]->(b:Tag) RETURN a.TagId, b.TagId, "
-        "e.pathCount"},
-       {relation("Post", "Post_hasTag_Tag", "Tag", {"q8_tag_pair_index()"}),
-        relation("Comment", "Comment_hasTag_Tag", "Tag",
-                 {"q8_tag_pair_index()"}),
-        relation("Comment", "Comment_replyOf_Post", "Post",
-                 {"q8_tag_pair_index()"}),
-        relation("Comment", "Comment_replyOf_Comment", "Comment",
-                 {"q8_tag_pair_index()"})},
-       dropTables({"q8_tag_pair_index"})},
   };
 }
 

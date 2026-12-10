@@ -170,22 +170,14 @@ def lsqb():
                       'MATCH (message:Message) RETURN id(message) AS message,count { MATCH (message)<-[:LIKES]-(:Person) } AS likeCount,'
                       'count { MATCH (message)<-[:REPLY_OF]-(:Comment) } AS replyCount',
                       batch=10000)
-    q8 = ('MATCH (tag1:Tag)<-[:HAS_TAG]-(message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) '
-          'WHERE NOT EXISTS { MATCH (comment)-[:HAS_TAG]->(tag1) } AND tag1 <> tag2')
-    v['VQ8'] = record('VQ8', 'CREATE VIEW AS VQ8 MATCH (tag1:Tag)<-[:HAS_TAG]-(message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag) '
-                      'WITH tag1,tag2,COUNT(*) AS pathCount RETURN tag1,tag2,pathCount',
-                      'Tag', 'tag1,tag2,pathCount',
-                      'UNWIND $ids AS nid MATCH (tag1:Tag) WHERE id(tag1)=nid ' + q8.replace('MATCH (tag1:Tag)', 'MATCH (tag1)', 1) +
-                      ' RETURN id(tag1) AS tag1,id(tag2) AS tag2,count(*) AS pathCount',
-                      q8 + ' RETURN id(tag1) AS tag1,id(tag2) AS tag2,count(*) AS pathCount', batch=10)
     return {'workload': 'lsqb', 'raw_checks': [
         'MATCH (f:Forum) WHERE f.lsqb_q1_path_count IS NOT NULL RETURN count(f) AS n',
-        'MATCH ()-[r:LSQB_Q5_TAG2|LSQB_Q8_TAG_PAIR]->() RETURN count(r) AS n',
+        'MATCH ()-[r:LSQB_Q5_TAG2]->() RETURN count(r) AS n',
         'MATCH (m:Message) WHERE m.q4_msg_cnt IS NOT NULL OR m.q7_like_cnt IS NOT NULL RETURN count(m) AS n',
         'MATCH (p:Person) WHERE p.lsqb_q3_country_id IS NOT NULL RETURN count(p) AS n'],
         'views': v, 'dynamic': {},
         'query_views': {'Q1': ['VQ1'], 'Q2': ['VQ2F', 'VQ2R'], 'Q3': ['VQ3'], 'Q4': ['VQ4'], 'Q5': ['VQ5'], 'Q6': ['VQ6'],
-                        'Q7': ['VQ7'], 'Q8': ['VQ8']},
+                        'Q7': ['VQ7']},
         'index_equivalence': {
             'VQ1': 'Forum.lsqb_q1_path_count (lsqb/q1/index.cypher)',
             'VQ2F': 'KNOWS.q2_cnt_fwd (lsqb/q2/index.cypher), keyed by the KNOWS id',
@@ -194,8 +186,7 @@ def lsqb():
             'VQ4': 'Message.q4_msg_cnt (lsqb/q4/index.cypher)',
             'VQ5': 'LSQB_Q5_TAG2 {pathCount} (lsqb/q5/index.cypher) as (message, tag2) records',
             'VQ6': 'Person.lsqb_q6_neighbor_interest_count (lsqb/q6/index.cypher), every person',
-            'VQ7': 'Message.q7_like_cnt, Message.q7_reply_count (lsqb/q7/index.cypher), every message',
-            'VQ8': 'LSQB_Q8_TAG_PAIR {pathCount} (lsqb/q8/index.cypher) as (tag1, tag2) records'}}
+            'VQ7': 'Message.q7_like_cnt, Message.q7_reply_count (lsqb/q7/index.cypher), every message'}}
 
 
 # ----------------------------------------------------------------------------------- FinBench

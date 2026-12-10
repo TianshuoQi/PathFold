@@ -54,11 +54,6 @@ def manifest_queries(manifest: Path, workload, wanted):
         e = q['engines']['neo4j']
         out.append({'query': q['query'], 'file': Path(e['optimized']['path']).name,
                     'baseline': e['baseline']['path'], 'cases': e['cases']})
-    # The shared Exp1 manifest ends at Q7. The native LSQB catalog also ships Q8.
-    if (workload == 'lsqb' and manifest.resolve() == ROOT / 'experiments/exp-1/manifest.json'
-            and (not wanted or 'Q8' in wanted) and not any(q['query'] == 'Q8' for q in out)):
-        out.append({'query': 'Q8', 'file': 'q8.cypher', 'baseline': 'Neo4j/queries/baseline/lsqb/q8.cypher',
-                    'cases': [{'bindings': {}, 'raw': {}}]})
     return out
 
 

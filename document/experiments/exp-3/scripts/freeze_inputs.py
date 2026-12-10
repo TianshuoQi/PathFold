@@ -94,9 +94,6 @@ module.main()
 manifest = json.loads(OUT.read_text())
 selected = []
 for case in manifest['cases']:
-    if case['workload'] == 'lsqb' and case['query'] == 'q8':
-        (OUT.parent / case['sql_path']).unlink()
-        continue
     if case['workload'] == 'finbench':
         # Keep the current NeuG SQL parameterized; FILL's two rewrite passes
         # depend on the original $parameter expressions.

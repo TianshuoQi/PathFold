@@ -193,14 +193,6 @@
       "source_sha256": "7a737e420cc7bed7bf7a15becb7b8d50b4711fede4f417f473e9324c42160995",
       "parameterized": false,
       "shared_queries": []
-    },
-    {
-      "query": "q8",
-      "path": "NeuG/queries/index/lsqb/q8/index.cypher",
-      "source_at_measurement": "NeuG/queries/index/lsqb/q8/index.cypher",
-      "source_sha256": "3565c1f156df2e0a2d8b4e27af04059752bb240242e21ee49ea1482a7e693a53",
-      "parameterized": false,
-      "shared_queries": []
     }
   ],
   "finbench": [

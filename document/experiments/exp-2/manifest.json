@@ -248,16 +248,6 @@
           "path": "experiments/exp-2/sources/neug/plans-lsqb-q7-sql.cypher"
         },
         "prepare": []
-      },
-      {
-        "id": "q8",
-        "engine": "current",
-        "workers": 1,
-        "sql": {
-          "sha256": "f74f4a91b3ea541365f81f8b9c6435c31a148631ac3ac0d6f7805b4192223726",
-          "path": "experiments/exp-2/sources/neug/plans-lsqb-q8-sql.cypher"
-        },
-        "prepare": []
       }
     ],
     "finbench": [
@@ -928,20 +918,6 @@
           ]
         ],
         "relations": []
-      },
-      "shared_with": ""
-    },
-    {
-      "workload": "lsqb",
-      "scale": "SF10",
-      "query": "Q8",
-      "construction_tasks": [
-        "q8"
-      ],
-      "storage": {
-        "relations": [
-          "q8_tag_pair_index"
-        ]
       },
       "shared_with": ""
     },

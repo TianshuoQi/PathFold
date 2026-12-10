@@ -167,12 +167,6 @@
       "index": [
         "NeuG/queries/index/lsqb/q7/index.cypher"
       ]
-    },
-    {
-      "query": "q8",
-      "index": [
-        "NeuG/queries/index/lsqb/q8/index.cypher"
-      ]
     }
   ],
   "finbench": [

@@ -100,8 +100,6 @@ def config_cases(config_path: Path):
         raise ValueError(f'expected the complete 71-query five-workload manifest, got {counts}')
     if any(c['workload'] == 'finbench' and c.get('baseline_sql_path') for c in cases):
         raise ValueError('FinBench must use the same baseline and optimized SQL text')
-    if any(c['id'] == 'lsqb-q8' for c in cases):
-        raise ValueError('LSQB Q8 must be absent')
     q3 = next(c for c in cases if c['id'] == 'lsqb-q3')
     if (q3.get('manual_optimized_query') or q3.get('baseline_sql_path')
             or q3['expected_indexes'] != ['fill_Person_countryId']):
@@ -466,7 +464,7 @@ def main():
         from collections import Counter
         print(json.dumps({'cases':len(cases),'workloads':dict(Counter(c['workload'] for c in cases)),
                           'manual_cases':[c['id'] for c in cases if c.get('manual_optimized_query')],
-                          'targets_present':len(inventory),'excluded':['lsqb-q8']},ensure_ascii=False))
+                          'targets_present':len(inventory)},ensure_ascii=False))
     elif args.worker:
         if not args.case or len(args.case)!=1 or not args.side:
             raise ValueError('worker needs one --case and --side')

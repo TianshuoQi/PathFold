@@ -232,11 +232,6 @@
       "require_stable": true,
       "deferred": false
     },
-    "lsqb-Q8-0": {
-      "speedup": 1.583254036292021,
-      "require_stable": true,
-      "deferred": false
-    },
     "finbench-TCR6-0": {
       "speedup": 1.328163792260712,
       "require_stable": true,

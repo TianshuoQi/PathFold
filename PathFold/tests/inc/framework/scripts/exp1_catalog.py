@@ -22,8 +22,8 @@ def load_query_catalog() -> dict[str, tuple[str, str, str]]:
         if index in entries:
             raise ValueError(f"duplicate Exp1 index: {index}")
         entries[index] = (workload, paper_query, directory)
-    if len(entries) != 48:
-        raise ValueError(f"Exp1 requires 48 queries, found {len(entries)}")
+    if len(entries) != 47:
+        raise ValueError(f"Exp1 requires 47 queries, found {len(entries)}")
     return entries
 
 

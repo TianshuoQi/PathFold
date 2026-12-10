@@ -31,7 +31,6 @@ PLANS: dict[str, tuple[IndexGroup, ...]] = {
         IndexGroup("lsqb/q5/index.cypher", ("q5",)),
         IndexGroup("lsqb/q6/index.cypher", ("q6",)),
         IndexGroup("lsqb/q7/index.cypher", ("q7",)),
-        IndexGroup("lsqb/q8/index.cypher", ("q8",)),
     ),
     "bi": (
         # BI3 creates countryName and ROOT_POST, reused by BI4/9/10/11.

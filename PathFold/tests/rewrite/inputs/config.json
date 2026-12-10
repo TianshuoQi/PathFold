@@ -878,17 +878,6 @@
       "neo4j_query": "MATCH (:Tag)<-[:HAS_TAG]-(message:Message)-[:HAS_CREATOR]->(creator:Person)\nOPTIONAL MATCH (message)<-[:LIKES]-(liker:Person)\nOPTIONAL MATCH (message)<-[:REPLY_OF]-(comment:Comment)\nRETURN count(*) AS count\n"
     },
     {
-      "id": "lsqb-Q8-0",
-      "workload": "lsqb",
-      "query": "Q8",
-      "parameters": {},
-      "parameter_source": {},
-      "neug_source": "NeuG/queries/baseline/lsqb/q8/query.cypher",
-      "neo4j_source": "Neo4j/queries/baseline/lsqb/q8.cypher",
-      "neug_template": "MATCH (tag1:Tag)<-[:Post_hasTag_Tag|:Comment_hasTag_Tag]-(message:Post:Comment)<-[:Comment_replyOf_Post|:Comment_replyOf_Comment]-(comment:Comment)-[:Comment_hasTag_Tag]->(tag2:Tag)\nWHERE NOT EXISTS { MATCH (comment)-[:Comment_hasTag_Tag]->(tag1) }\n  AND id(tag1) <> id(tag2)\nRETURN count(*) AS count;\n",
-      "neo4j_query": "MATCH (tag1:Tag)<-[:HAS_TAG]-(message:Message)<-[:REPLY_OF]-(comment:Comment)-[:HAS_TAG]->(tag2:Tag)\nWHERE NOT (comment)-[:HAS_TAG]->(tag1)\n  AND tag1 <> tag2\nRETURN count(*) AS count\n"
-    },
-    {
       "id": "finbench-TCR6-0",
       "workload": "finbench",
       "query": "TCR6",
@@ -1808,10 +1797,6 @@
       {
         "path": "NeuG/queries/index/lsqb/q7/index.cypher",
         "sql": "ALTER TABLE Post ADD IF NOT EXISTS q7_like_cnt int64 DEFAULT 0;\nALTER TABLE Post ADD IF NOT EXISTS q7_reply_count int64 DEFAULT 0;\nALTER TABLE Comment ADD IF NOT EXISTS q7_like_cnt int64 DEFAULT 0;\nALTER TABLE Comment ADD IF NOT EXISTS q7_reply_count int64 DEFAULT 0;\nFILL Post(q7_like_cnt) FROM (\n  MATCH (message:Post)<-[:Person_likes_Post]-(liker:Person)\n  RETURN message.PostId, count(liker) AS like_cnt\n);\nFILL Post(q7_reply_count) FROM (\n  MATCH (message:Post)<-[:Comment_replyOf_Post]-(comment:Comment)\n  RETURN message.PostId, count(comment) AS reply_count\n);\nFILL Comment(q7_like_cnt) FROM (\n  MATCH (message:Comment)<-[:Person_likes_Comment]-(liker:Person)\n  RETURN message.CommentId, count(liker) AS like_cnt\n);\nFILL Comment(q7_reply_count) FROM (\n  MATCH (message:Comment)<-[:Comment_replyOf_Comment]-(comment:Comment)\n  RETURN message.CommentId, count(comment) AS reply_count\n);\n"
-      },
-      {
-        "path": "NeuG/queries/index/lsqb/q8/index.cypher",
-        "sql": "// Store the full Q8 path count per ordered Tag1 -> Tag2 pair.\n// The anti-edge and both tag-edge multiplicities are part of setup.\n// Comment has Tag2, so the anti-edge already implies Tag1 != Tag2.\n// Group vertices before projecting primary keys to avoid per-path ID reads.\n// Reuse a validated table. This entry creates the index on a prepared copy.\nCREATE REL TABLE q8_tag_pair_index(FROM Tag TO Tag, pathCount INT64 DEFAULT 0);\nFILL q8_tag_pair_index() FROM (\n  MATCH (tag1:Tag)<-[:Post_hasTag_Tag|:Comment_hasTag_Tag]-(message:Post:Comment)\n        <-[:Comment_replyOf_Post|:Comment_replyOf_Comment]-(comment:Comment)\n        -[:Comment_hasTag_Tag]->(tag2:Tag)\n  WHERE NOT EXISTS { MATCH (comment)-[:Comment_hasTag_Tag]->(tag1) }\n  WITH tag1, tag2, count(*) AS pathCount\n  RETURN tag1.TagId, tag2.TagId, pathCount\n);\n"
       }
     ],
     "finbench": [
@@ -1935,8 +1920,8 @@
       }
     ]
   },
-  "query_count": 53,
-  "case_count": 91,
+  "query_count": 52,
+  "case_count": 90,
   "threads": 1,
   "warmups": 2,
   "trials": 3,
