@@ -84,7 +84,7 @@ def test_variadic_rel_build_supports_bounded_paths(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("name", "edges", "error_fragment"),
+    ("name", "edges", "expected"),
     [
         (
             "multiple_parents",
@@ -92,7 +92,7 @@ def test_variadic_rel_build_supports_bounded_paths(tmp_path):
                 ("COMMENT", 1, "POST", 10),
                 ("COMMENT", 1, "POST", 11),
             ],
-            "multiple parents",
+            [[1, 10], [1, 11], [10, 10], [11, 11]],
         ),
         (
             "cycle",
@@ -100,20 +100,22 @@ def test_variadic_rel_build_supports_bounded_paths(tmp_path):
                 ("COMMENT", 1, "COMMENT", 2),
                 ("COMMENT", 2, "COMMENT", 1),
             ],
-            "cycle detected",
+            [[10, 10], [11, 11]],
         ),
     ],
 )
-def test_variadic_rel_build_rejects_non_tree_input_without_partial_edges(
-    tmp_path, name, edges, error_fragment
+def test_variadic_rel_build_keeps_distinct_reachability_on_non_tree_input(
+    tmp_path, monkeypatch, name, edges, expected
 ):
+    # The FILL returns DISTINCT endpoint pairs, which are defined on any input.
     db, conn = create_reply_graph(tmp_path, name, 4, edges)
+    monkeypatch.setenv("NEUG_DISABLE_INDEX_REWRITE", "1")
+    source = FILL_ROOT_POST[FILL_ROOT_POST.index("MATCH"):FILL_ROOT_POST.rindex(")")]
+    assert sorted(map(list, conn.execute(source))) == expected
 
-    with pytest.raises(RuntimeError, match=error_fragment):
-        conn.execute(FILL_ROOT_POST)
+    conn.execute(FILL_ROOT_POST)
 
-    assert root_post_rows(conn) == []
-    assert list(conn.execute("CALL show_indexes() RETURN *;")) == []
+    assert root_post_rows(conn) == expected
     conn.close()
     db.close()
 
@@ -152,7 +154,7 @@ def test_non_recursive_relation_fill_uses_regular_rel_index(tmp_path):
     db.close()
 
 
-def test_empty_relation_fill_skips_rewrite_index_and_can_be_rebuilt(tmp_path):
+def test_empty_relation_fill_keeps_index_and_is_maintained(tmp_path):
     db_dir = tmp_path / "empty_relation_fill"
     db_dir.mkdir()
     db = Database(db_path=str(db_dir), mode="w", max_thread_num=4)
@@ -177,13 +179,16 @@ def test_empty_relation_fill_skips_rewrite_index_and_can_be_rebuilt(tmp_path):
                 access_mode="r",
             )
         ) == []
-        assert list(conn.execute("CALL show_indexes() RETURN *;")) == []
+        indexes = list(conn.execute("CALL show_indexes() RETURN *;"))
+        assert [(i[0], i[2]) for i in indexes] == [("KNOWS_COPY", "FILL")]
 
         conn.execute(
             "MATCH (a:PERSON {id: 1}), (b:PERSON {id: 2}) "
             "CREATE (a)-[:KNOWS]->(b);"
         )
-        conn.execute(fill_query)
+        # The kept index is maintained on insert; a second FILL of it is refused.
+        with pytest.raises(RuntimeError, match="owned by only one FILL definition"):
+            conn.execute(fill_query)
 
         assert list(
             conn.execute(
@@ -199,29 +204,3 @@ def test_empty_relation_fill_skips_rewrite_index_and_can_be_rebuilt(tmp_path):
     finally:
         conn.close()
         db.close()
-
-
-def test_empty_relation_fill_can_be_retained_explicitly(tmp_path, monkeypatch):
-    monkeypatch.setenv("NEUG_KEEP_EMPTY_FILL_INDEX", "1")
-    db_dir = tmp_path / "retained_empty_relation_fill"
-    db_dir.mkdir()
-    db = Database(db_path=str(db_dir), mode="w", max_thread_num=4)
-    conn = db.connect()
-    try:
-        conn.execute("CREATE NODE TABLE PERSON(id INT64, PRIMARY KEY(id));")
-        conn.execute("CREATE REL TABLE KNOWS(FROM PERSON TO PERSON);")
-        conn.execute("CREATE REL TABLE KNOWS_COPY(FROM PERSON TO PERSON);")
-        conn.execute("CREATE (:PERSON {id: 1});")
-        conn.execute("CREATE (:PERSON {id: 2});")
-
-        conn.execute(
-            "FILL KNOWS_COPY() FROM ("
-            "MATCH (a:PERSON)-[:KNOWS]->(b:PERSON) RETURN a.id, b.id);"
-        )
-
-        indexes = list(conn.execute("CALL show_indexes() RETURN *;"))
-        assert len(indexes) == 1
-        assert indexes[0][0] == "KNOWS_COPY"
-        assert indexes[0][2] == "FILL"
-    finally:
-        conn.close()

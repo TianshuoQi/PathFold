@@ -437,48 +437,15 @@ run_python_tests() {
     fi
     print_success "tinysnb test data prepared"
     
-    # Tests that require the ldbc dataset (only available in CI)
-    local ldbc_deselect=(
-        "--deselect=tests/test_db_query.py::test_length"
-        "--deselect=tests/test_db_query.py::test_nodes_rels"
-        "--deselect=tests/test_db_query.py::test_case_expression"
-        "--deselect=tests/test_db_query.py::test_to_tuple"
-        "--deselect=tests/test_db_query.py::test_dummy_scan"
-        "--deselect=tests/test_db_query.py::test_date_time_to_string"
-        "--deselect=tests/test_db_query.py::test_start_end_node"
-        "--deselect=tests/test_db_query.py::test_shortest_path"
-        "--deselect=tests/test_db_query.py::test_properties"
-        "--deselect=tests/test_db_query.py::test_internal_id_filter"
-    )
+    # The binding tests cover FILL build, rewrite and maintenance on graphs they create.
+    print_info "Running tests/..."
+    if $PYTHON_CMD -m pytest -q tests 2>&1; then
+        print_success "tests passed"
+    else
+        print_error "Python binding tests failed"
+        return 1
+    fi
 
-    # Run a subset of quick tests
-    local tests=(
-        "tests/test_db_connection.py"
-        "tests/test_db_query.py"
-        "tests/test_tp_service.py"
-        "tests/test_ddl.py"
-        "tests/test_db_init.py"
-        "tests/test_db_transaction.py"
-    )
-    
-    for test in "${tests[@]}"; do
-        if [ -f "$test" ]; then
-            print_info "Running $test..."
-            local deselect_args=()
-            for ds in "${ldbc_deselect[@]}"; do
-                if [[ "$ds" == *"$test"* ]]; then
-                    deselect_args+=("$ds")
-                fi
-            done
-            if $PYTHON_CMD -m pytest -sv "$test" "${deselect_args[@]}" 2>&1; then
-                print_success "$test passed"
-            else
-                print_error "$test failed — aborting remaining Python tests"
-                return 1
-            fi
-        fi
-    done
-    
     # Run complex_test.py (comprehensive capability test script)
     local complex_test="example/complex_test.py"
     if [ -f "$complex_test" ]; then
