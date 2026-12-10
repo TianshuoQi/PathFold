@@ -5,10 +5,10 @@ The `baseline`, `index`, and `optimized` directories under `queries/` correspond
 | Dataset | Main precomputed structures |
 | --- | --- |
 | BI | Reply-chain root posts, message and interaction counts, country mapping, and parameter-window aggregates |
-| IC | Counts, paths, and relationship properties declared by each query |
 | LSQB | Multihop pattern counts and intermediate associations |
 | FinBench | Relationship aggregates, counts, amounts, and risk-propagation structures within time windows |
 | Hetionet | Prefix counts and shared subpatterns for multihop paths |
+| TPC-H | Join attributes pushed onto orders, suppliers and parts, and per-parameter-group revenue and count aggregates |
 
 Preserve duplicate rows, path multiplicity, filters, and null semantics when building these structures. Build shared structures once and refresh parameterized structures for each input group. Do not overwrite a materialized property while another parameter group still uses it. Prepare the complete workload in an optimized database separate from the baseline.
 

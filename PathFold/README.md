@@ -81,7 +81,7 @@ No tool assumes a machine-specific location. Paths come from arguments or from:
 
 | Variable | Meaning |
 |---|---|
-| `PATHFOLD_DATA_DIR` | Loaded NeuG databases (`bi_sf1`, `ic_sf0.1`, `finbench_sf1`, ...) and parameter files. `tests/inc` verify/bench drivers default to `$PATHFOLD_DATA_DIR/<db>` and **modify it in place**: pass a copy. Without the variable they require an explicit database argument. Example programs default to `./data`. |
+| `PATHFOLD_DATA_DIR` | Loaded NeuG databases (`bi_sf1`, `lsqb_sf1`, `finbench_sf1`, ...) and parameter files. `tests/inc` verify/bench drivers default to `$PATHFOLD_DATA_DIR/<db>` and **modify it in place**: pass a copy. Without the variable they require an explicit database argument. Example programs default to `./data`. |
 | `PATHFOLD_EXPERIMENT_DOCS` | Checkout of the experiment package (index definitions, baseline queries, query renderers). |
 | `PATHFOLD_REWRITE_DB_ROOT` | Index-free SF1 databases for `check_rewrite_*` (`db`, `db-lsqb`, `db-finbench`, `db-hetionet`); copied before use. |
 | `PATHFOLD_WORK_DIR` | Optional. When set, run outputs, scratch copies and temporary files must resolve beneath it. |

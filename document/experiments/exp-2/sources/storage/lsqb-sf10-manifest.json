@@ -24,6 +24,14 @@
         ]
       ]
     },
+    "Person.countryId": {
+      "columns": [
+        [
+          "Person",
+          "countryId"
+        ]
+      ]
+    },
     "Post.q4_msg_cnt": {
       "columns": [
         [

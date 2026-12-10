@@ -15,7 +15,7 @@ Paths are relative to the repository root. Baseline and optimized query files si
 | Dataset | Compared queries |
 | --- | --- |
 | BI | 2–6, 8–17, 19–20 (17 queries) |
-| LSQB | 1, 2, 4–8 |
+| LSQB | 1–7 |
 | FinBench | TCR6, TCR7, TCR9, TCR10, TCR11, TCR13 |
 | TPC-H | 2–5, 7, 8, 10–15, 18–20 |
 | Hetionet | All 26 metapath queries |

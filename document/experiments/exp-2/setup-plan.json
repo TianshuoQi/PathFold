@@ -163,6 +163,14 @@
       "shared_queries": []
     },
     {
+      "query": "q3",
+      "path": "NeuG/queries/index/lsqb/q3/index.cypher",
+      "source_at_measurement": "NeuG/queries/index/lsqb/q3/index.cypher",
+      "source_sha256": "2f310206d6595d721606bdf35af1b5e934c89db069279ca871443273ca6723a9",
+      "parameterized": false,
+      "shared_queries": []
+    },
+    {
       "query": "q4",
       "path": "NeuG/queries/index/lsqb/q4/index.cypher",
       "source_at_measurement": "NeuG/queries/index/lsqb/q4/index.cypher",

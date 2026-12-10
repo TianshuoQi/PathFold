@@ -10,7 +10,7 @@
     "current": {
       "repository": "PathFold development history (not published; the released source is PathFold/ in this repository)",
       "commit": "ef290069de3ce62fca3708ca6dc8993127281bd6",
-      "note": "Published consolidated runtime, including the Q8 construction paths. Newly compiled libraries need their own hashes; historical libraries differ."
+      "note": "Published consolidated runtime. Newly compiled libraries need their own hashes; historical libraries differ."
     }
   },
   "protocol": {
@@ -22,10 +22,6 @@
     "storage": "checkpoint st_size; selected property and derived-relation files; exclude original graph, WAL and shared metadata"
   },
   "dataset_counts": {
-    "ic": [
-      29987835,
-      176623433
-    ],
     "bi": [
       27231349,
       170343945
@@ -44,58 +40,6 @@
     ]
   },
   "plans": {
-    "ic": [
-      {
-        "id": "ic1",
-        "engine": "perf",
-        "workers": 1,
-        "sql": {
-          "sha256": "ce723f926feac5516aa9ce62fdc22a5480e9e46015db12d90f6b58c35bcc48e0",
-          "path": "experiments/exp-2/sources/neug/plans-ic-ic1-sql.cypher"
-        },
-        "prepare": []
-      },
-      {
-        "id": "ic3",
-        "engine": "perf",
-        "workers": 1,
-        "sql": {
-          "sha256": "e0b87f43b2a2e544f0ddb851b2935272ebad675226333be49c85f189f2a878c1",
-          "path": "experiments/exp-2/sources/neug/plans-ic-ic3-sql.cypher"
-        },
-        "prepare": []
-      },
-      {
-        "id": "ic5",
-        "engine": "perf",
-        "workers": 1,
-        "sql": {
-          "sha256": "235ad5b37e72c9c39842c9fd7c611c89755e4d450d6492ef322b7333ca233e59",
-          "path": "experiments/exp-2/sources/neug/plans-ic-ic5-sql.cypher"
-        },
-        "prepare": []
-      },
-      {
-        "id": "ic12",
-        "engine": "perf",
-        "workers": 1,
-        "sql": {
-          "sha256": "810647b37d14595c2db3020c2004d14bd47a8c02b8f8446f4039d824e689515d",
-          "path": "experiments/exp-2/sources/neug/plans-ic-ic12-sql.cypher"
-        },
-        "prepare": []
-      },
-      {
-        "id": "ic14",
-        "engine": "perf",
-        "workers": 1,
-        "sql": {
-          "sha256": "3d9a78761a4d605676c03efcc69bd0fdad68e519e9012ae1f48925d8d8bffa79",
-          "path": "experiments/exp-2/sources/neug/plans-ic-ic14-sql.cypher"
-        },
-        "prepare": []
-      }
-    ],
     "bi": [
       {
         "id": "bi3",
@@ -581,42 +525,6 @@
     ]
   },
   "points": [
-    {
-      "workload": "ic",
-      "scale": "SF10",
-      "query": "IC5",
-      "construction_tasks": [
-        "ic5"
-      ],
-      "storage": {
-        "columns": [
-          [
-            "HASMEMBER",
-            "postCount"
-          ]
-        ],
-        "relations": []
-      },
-      "shared_with": ""
-    },
-    {
-      "workload": "ic",
-      "scale": "SF10",
-      "query": "IC14",
-      "construction_tasks": [
-        "ic14"
-      ],
-      "storage": {
-        "columns": [
-          [
-            "KNOWS",
-            "ic14_weight_v2"
-          ]
-        ],
-        "relations": []
-      },
-      "shared_with": ""
-    },
     {
       "workload": "bi",
       "scale": "SF10",

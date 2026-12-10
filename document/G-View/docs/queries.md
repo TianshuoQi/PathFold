@@ -3,7 +3,7 @@
 | Workload | Queries | View definitions |
 | --- | --- | --- |
 | BI (17) | [Cypher](../queries/optimized/ldbc-bi/) | [Catalog](../queries/index/ldbc-bi/views.json) |
-| LSQB (8) | [Cypher](../queries/optimized/lsqb/) | [Catalog](../queries/index/lsqb/views.json) |
+| LSQB (7) | [Cypher](../queries/optimized/lsqb/) | [Catalog](../queries/index/lsqb/views.json) |
 | FinBench TCR (6) | [Cypher](../queries/optimized/finbench/) | [Catalog](../queries/index/finbench/views.json) |
 | Hetionet (26) | [Cypher](../queries/optimized/hetionet/) | [Catalog](../queries/index/hetionet/views.json) |
 | TPC-H (15) | [Cypher](../queries/optimized/tpch/) | [Catalog](../queries/index/tpch/views.json) |

@@ -1,6 +1,6 @@
 # Build Kuzu and run native benchmarks
 
-This guide builds Kuzu, imports LDBC BI/LSQB data, runs their queries, and runs LDBC SNB IC benchmark queries. Replace the example paths for your machine.
+This guide builds Kuzu, imports LDBC BI/LSQB data, and runs their queries. Replace the example paths for your machine.
 
 ## Paths
 
@@ -202,69 +202,6 @@ while res.has_next():
 print("compile_ms =", res.get_compiling_time())
 print("execute_ms =", res.get_execution_time())
 PY
-```
-
-## IC query locations
-
-LDBC SNB IC queries are in the general benchmark tree, including these files.
-
-```text
-benchmark/queries/ldbc-sf100/ldbc_snb_ic/q35.benchmark
-benchmark/queries/ldbc-sf100/ldbc_snb_ic/q36.benchmark
-```
-
-Interactive Short queries are adjacent.
-
-```text
-benchmark/queries/ldbc-sf100/ldbc_snb_is/q32.benchmark
-benchmark/queries/ldbc-sf100/ldbc_snb_is/q33.benchmark
-benchmark/queries/ldbc-sf100/ldbc_snb_is/q34.benchmark
-```
-
-The general runner is `benchmark/benchmark_runner.py`. It expects CSV input at `$CSV_DIR/ldbc-100/csv`, with names matching `benchmark/serialize.cypher`, for example:
-
-```text
-person_0_0.csv
-forum_0_0.csv
-post_0_0.csv
-comment_0_0.csv
-person_knows_person_0_0.csv
-post_hasCreator_person_0_0.csv
-```
-
-## Import IC and run queries
-
-Set the paths and dry-run mode.
-
-```bash
-cd "$KUZU_HOME"
-
-mkdir -p "$SERIALIZED_DIR"
-
-export CSV_DIR="$DATA_ROOT/ldbc"
-export SERIALIZED_DIR="$SERIALIZED_DIR"
-export DRY_RUN=true
-```
-
-`DRY_RUN=true` prevents the runner from requesting a `JWT_TOKEN` and benchmark server URL or attempting a result upload.
-
-Run the LDBC SF100 benchmark.
-
-```bash
-python3 benchmark/benchmark_runner.py --dataset ldbc-sf100 --thread "$THREADS"
-```
-
-The runner imports CSV via `benchmark/serializer.py` and the Kuzu shell, serializes the database to `$SERIALIZED_DIR/ldbc-sf100-serialized/db.kz`, then runs every group under `benchmark/queries/ldbc-sf100`, including IC and Interactive Short. Logs go to the runner's configured log directory. To run only IC, call the benchmark executable directly.
-
-```bash
-"$BUILD_DIR/tools/benchmark/kuzu_benchmark" \
-  --dataset="$SERIALIZED_DIR/ldbc-sf100-serialized/db.kz" \
-  --benchmark="$KUZU_HOME/benchmark/queries/ldbc-sf100/ldbc_snb_ic" \
-  --warmup=1 \
-  --run=5 \
-  --out="$SCRATCH_DIR/benchmark_logs/ldbc_snb_ic" \
-  --thread="$THREADS" \
-  --profile
 ```
 
 ## Troubleshooting

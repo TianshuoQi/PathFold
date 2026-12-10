@@ -145,6 +145,12 @@
       ]
     },
     {
+      "query": "q3",
+      "index": [
+        "NeuG/queries/index/lsqb/q3/index.cypher"
+      ]
+    },
+    {
       "query": "q4",
       "index": [
         "NeuG/queries/index/lsqb/q4/index.cypher"
